@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adalyn Lou · Product designer who writes the code</title>
+  <meta name="description" content="Adalyn Lou designs and builds software for the moment someone gets stuck. Five years in product design, now M.S. CS at Northeastern. Seeking a Summer 2027 SDE internship.">
+  <meta property="og:title" content="Adalyn Lou · Product designer who writes the code">
+  <meta property="og:description" content="I design and build software for the moment someone gets stuck, and I try to be kind to them while they are.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://homiel.github.io/">
+  <meta property="og:image" content="https://homiel.github.io/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply a saved theme before first paint, so the page never flashes the wrong one.
+    (function () {
+      var saved = localStorage.getItem("theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to work</a>
+
+  <header class="nav wrap">
+    <a class="nav__name" href="#top" aria-label="Adalyn Lou, back to top">Adalyn Lou</a>
+    <nav aria-label="Sections">
+      <ul class="nav__links">
+        <li><a href="#work">Work</a></li>
+        <li><a href="#path">Path</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch color theme">
+      <span class="theme__label" aria-hidden="true">Light</span>
+    </button>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="hero__intro">
+        <p class="label">Product designer → software engineer</p>
+        <h1 id="hero-title" class="display">Hi, I’m Adalyn.</h1>
+        <p class="lead">I design and build software for the moment someone gets stuck, and I try to be <mark class="kind">kind</mark> to them while they are.</p>
+      </div>
+      <dl class="facts">
+        <div class="facts__row"><dt>Now</dt><dd>M.S. Computer Science at Northeastern, GPA 4.0</dd></div>
+        <div class="facts__row"><dt>Before</dt><dd>Five years in product design, at Comcast and startups</dd></div>
+        <div class="facts__row"><dt>Seeking</dt><dd><span class="dot" aria-hidden="true"></span>Summer 2027 SDE internship</dd></div>
+        <div class="facts__row"><dt>Based</dt><dd>San Francisco Bay Area</dd></div>
+      </dl>
+    </section>
+
+    <!-- Work -->
+    <section id="work" class="section wrap" aria-labelledby="work-title">
+      <div class="section__head">
+        <h2 id="work-title" class="title">Selected work</h2>
+        <p class="label">Four projects, annotated</p>
+      </div>
+
+      <!-- 01 TCF Coach -->
+      <article class="case" id="tcf" aria-labelledby="tcf-title">
+        <header class="case__head">
+          <p class="label case__index">01</p>
+          <p class="label case__meta"><span class="dot" aria-hidden="true"></span>Live · Next.js · Postgres · Claude</p>
+          <h3 id="tcf-title" class="case__title">TCF Coach</h3>
+          <p class="case__sub">A French exam coach that remembers what you got wrong.</p>
+        </header>
+        <div class="case__body" data-notes>
+          <figure class="window">
+            <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>tcf-coach-dun.vercel.app</span></div>
+            <div class="window__view">
+              <img src="img/tcf.jpg" width="1600" height="1000" loading="lazy" alt="TCF Coach's landing page, headlined 'French practice that remembers what you got wrong.', with a 'Try it now, no sign-up' button and a four-step explanation of a day of practice.">
+              <button class="spot" data-spot="1" style="--x:94%;--y:14.9%" aria-label="Note 1"></button>
+              <button class="spot" data-spot="2" style="--x:12.3%;--y:47.9%" aria-label="Note 2"></button>
+              <button class="spot" data-spot="3" style="--x:73.3%;--y:81.3%" aria-label="Note 3"></button>
+            </div>
+          </figure>
+          <div class="notes">
+            <p class="label">Fig. 1</p>
+            <p class="notes__caption">The landing page</p>
+            <ol class="notes__list">
+              <li data-spot="1" tabindex="0">The promise, in the learner’s own words, not a feature list</li>
+              <li data-spot="2" tabindex="0">Start as a guest; progress follows you if you sign up later</li>
+              <li data-spot="3" tabindex="0">Each session is planned from your own recurring mistakes</li>
+            </ol>
+          </div>
+          <svg class="leaders" aria-hidden="true"></svg>
+        </div>
+        <div class="case__detail">
+          <div class="tabs" role="tablist" aria-label="TCF Coach details">
+            <button role="tab" id="tcf-tab-d" aria-controls="tcf-design" aria-selected="true">Design decisions</button>
+            <button role="tab" id="tcf-tab-e" aria-controls="tcf-eng" aria-selected="false" tabindex="-1">How it’s built</button>
+          </div>
+          <div class="panel" role="tabpanel" id="tcf-design" aria-labelledby="tcf-tab-d">
+            <ul>
+              <li>Written for people preparing for Canadian immigration on a full-time schedule: short sessions, a plan for today, nothing to configure</li>
+              <li>No sign-up wall. You can practise as a guest, and an account only adds sync</li>
+              <li>The coach shows how confident it is, instead of sounding certain about everything</li>
+              <li>When the daily AI budget runs out, feedback falls back to rules rather than an error screen</li>
+            </ul>
+          </div>
+          <div class="panel" role="tabpanel" id="tcf-eng" aria-labelledby="tcf-tab-e" hidden>
+            <ul>
+              <li>Next.js, Postgres on Neon, Vercel; Claude grades the writing tasks</li>
+              <li>A persistent learner model: mastery per concept, an error library, spaced-review state</li>
+              <li>Exam facts come from a provenance-tracked rule store, never from the model’s memory</li>
+              <li>63 lessons in 19 units, 3,956 core words with native recordings</li>
+              <li>Per-user and global daily spend caps; unit, integration and Playwright tests</li>
+            </ul>
+          </div>
+          <p class="links"><a href="https://tcf-coach-dun.vercel.app">Try it, no sign-up <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL/tcf-french-agent">Source <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </article>
+
+      <!-- 02 Kueue -->
+      <article class="case case--flip" id="kueue" aria-labelledby="kueue-title">
+        <header class="case__head">
+          <p class="label case__index">02</p>
+          <p class="label case__meta">Open source · Kubernetes · Python</p>
+          <h3 id="kueue-title" class="case__title">A Kueue toolset for HolmesGPT</h3>
+          <p class="case__sub">Helps an open-source AI on-call agent explain why a GPU job is stuck.</p>
+        </header>
+        <div class="case__body" data-notes>
+          <figure class="window window--term">
+            <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div>
+            <div class="window__view term" data-type>
+              <pre aria-label="Transcript of a real HolmesGPT run on a kind cluster"><span class="tl"><span class="spot spot--line" data-spot="1" role="button" tabindex="-1" aria-label="Note 1"></span><b class="ok">$</b> holmes ask "Why is the Job gpu-train in ml-team stuck Pending?"</span>
+<span class="tl"> </span>
+<span class="tl">The Job gpu-train in namespace ml-team is stuck because</span>
+<span class="tl">insufficient GPU quota is available in the ClusterQueue.</span>
+<span class="tl"> </span>
+<span class="tl dim">Evidence from Workload job-gpu-train-7bf21:</span>
+<span class="tl"><span class="spot spot--line" data-spot="2" role="button" tabindex="-1" aria-label="Note 2"></span><b class="hot">  QuotaReserved=False</b></span>
+<span class="tl">  insufficient quota for example.com/fake-gpu in flavor</span>
+<span class="tl">  default-flavor ... podset request (3) &gt; maximum capacity (2)</span>
+<span class="tl"> </span>
+<span class="tl">Fix: 1. Reduce the Job's GPU request from 3 to 2 (or fewer)</span>
+<span class="tl">     2. Increase the ClusterQueue's GPU quota to at least 3</span>
+<span class="tl"><span class="spot spot--line" data-spot="3" role="button" tabindex="-1" aria-label="Note 3"></span><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre>
+              <button class="replay" type="button">Replay</button>
+            </div>
+          </figure>
+          <div class="notes">
+            <p class="label">Fig. 2</p>
+            <p class="notes__caption">A real run on a kind cluster</p>
+            <ol class="notes__list">
+              <li data-spot="1" tabindex="0">Asked the way an on-call engineer would ask, at 2 a.m.</li>
+              <li data-spot="2" tabindex="0">Cites the exact condition and message, so you can trust it</li>
+              <li data-spot="3" tabindex="0">Ends with a root cause a machine can read</li>
+            </ol>
+          </div>
+          <svg class="leaders" aria-hidden="true"></svg>
+        </div>
+        <div class="case__detail">
+          <div class="tabs" role="tablist" aria-label="Kueue toolset details">
+            <button role="tab" id="kueue-tab-d" aria-controls="kueue-design" aria-selected="true">Design decisions</button>
+            <button role="tab" id="kueue-tab-e" aria-controls="kueue-eng" aria-selected="false" tabindex="-1">How it’s built</button>
+          </div>
+          <div class="panel" role="tabpanel" id="kueue-design" aria-labelledby="kueue-tab-d">
+            <ul>
+              <li>Two users: the engineer who is paged, and the AI agent answering them. Both need evidence, not a guess</li>
+              <li>Each tool returns one focused summary, so the agent asks fewer and better questions</li>
+              <li>Errors carry the exact command and API message, so the agent can correct itself</li>
+              <li>Read-only by design: it explains a stuck job and never changes the cluster</li>
+            </ul>
+          </div>
+          <div class="panel" role="tabpanel" id="kueue-eng" aria-labelledby="kueue-tab-e" hidden>
+            <ul>
+              <li>Six tools that follow a Kueue Workload to its queues, admission checks, pods and events</li>
+              <li>Covers six ways a job gets stuck: quota, a broken queue reference, admission checks, unmanaged jobs, pod groups, preemption</li>
+              <li>Every parameter from the model is validated before it reaches the shell</li>
+              <li>Least-privilege RBAC and Helm values generated from the toolset itself</li>
+              <li>125 offline tests against a stub kubectl, plus six reproducible scenarios on real Kueue</li>
+            </ul>
+          </div>
+          <p class="links"><a href="https://github.com/HomieL/holmesgpt-kueue-toolset">Source <span aria-hidden="true">↗</span></a><a href="https://github.com/HolmesGPT/holmesgpt">HolmesGPT <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </article>
+
+      <!-- 03 trace.run -->
+      <article class="case" id="trace" aria-labelledby="trace-title">
+        <header class="case__head">
+          <p class="label case__index">03</p>
+          <p class="label case__meta"><span class="dot" aria-hidden="true"></span>Live · Vanilla JS · No build step</p>
+          <h3 id="trace-title" class="case__title">trace.run</h3>
+          <p class="case__sub">Interview algorithms, one line at a time, with a small guide named Bit.</p>
+        </header>
+        <div class="case__body" data-notes>
+          <figure class="window">
+            <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>homiel.github.io/trace-run</span></div>
+            <div class="window__view">
+              <img src="img/trace.jpg" width="1600" height="1000" loading="lazy" alt="trace.run stepping through 200. Number of Islands: pattern tags at the top, Python code on the left, the robot guide Bit and the grid on the right.">
+              <button class="spot" data-spot="1" style="--x:36.5%;--y:23.7%" aria-label="Note 1"></button>
+              <button class="spot" data-spot="2" style="--x:73.7%;--y:46.4%" aria-label="Note 2"></button>
+              <button class="spot" data-spot="3" style="--x:62.5%;--y:91.9%" aria-label="Note 3"></button>
+            </div>
+          </figure>
+          <div class="notes">
+            <p class="label">Fig. 3</p>
+            <p class="notes__caption">Stepping through 200. Number of Islands</p>
+            <ol class="notes__list">
+              <li data-spot="1" tabindex="0">Tags light up the lines that give a pattern away</li>
+              <li data-spot="2" tabindex="0">Bit explains each of the 105 steps, out loud if you like</li>
+              <li data-spot="3" tabindex="0">The grid redraws as each line runs</li>
+            </ol>
+          </div>
+          <svg class="leaders" aria-hidden="true"></svg>
+        </div>
+        <div class="case__detail">
+          <div class="tabs" role="tablist" aria-label="trace.run details">
+            <button role="tab" id="trace-tab-d" aria-controls="trace-design" aria-selected="true">Design decisions</button>
+            <button role="tab" id="trace-tab-e" aria-controls="trace-eng" aria-selected="false" tabindex="-1">How it’s built</button>
+          </div>
+          <div class="panel" role="tabpanel" id="trace-design" aria-labelledby="trace-tab-d">
+            <ul>
+              <li>A character instead of a manual: Bit turns 105 steps into a conversation</li>
+              <li>Teaches recognition, not memorisation: tags point at the lines that reveal a pattern</li>
+              <li>Arrow keys, space to play, and the browser’s voice to read each step aloud</li>
+            </ul>
+          </div>
+          <div class="panel" role="tabpanel" id="trace-eng" aria-labelledby="trace-tab-e" hidden>
+            <ul>
+              <li>One index.html, plain HTML, CSS and JavaScript, hosted on GitHub Pages</li>
+              <li>Eleven problems across backtracking, graphs, trees and intervals</li>
+              <li>Deep links to any problem, such as #lc200</li>
+            </ul>
+          </div>
+          <p class="links"><a href="https://homiel.github.io/trace-run/">Open it <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL/trace-run">Source <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </article>
+
+      <!-- 04 AlgoQuest -->
+      <article class="case case--flip" id="algo" aria-labelledby="algo-title">
+        <header class="case__head">
+          <p class="label case__index">04</p>
+          <p class="label case__meta"><span class="dot" aria-hidden="true"></span>Live · HTML · CSS · JS</p>
+          <h3 id="algo-title" class="case__title">AlgoQuest</h3>
+          <p class="case__sub">Short, game-like lessons for algorithm patterns.</p>
+        </header>
+        <div class="case__body" data-notes>
+          <figure class="window">
+            <div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>homiel.github.io/algo-quest</span></div>
+            <div class="window__view">
+              <img src="img/algo.jpg" width="1600" height="1000" loading="lazy" alt="AlgoQuest's course map: a friendly green mascot, the line 'Learn algorithms one tap at a time', and course cards with progress and a Start button.">
+              <button class="spot" data-spot="1" style="--x:9.9%;--y:30.5%" aria-label="Note 1"></button>
+              <button class="spot" data-spot="2" style="--x:26.2%;--y:76.8%" aria-label="Note 2"></button>
+              <button class="spot" data-spot="3" style="--x:10%;--y:89.6%" aria-label="Note 3"></button>
+            </div>
+          </figure>
+          <div class="notes">
+            <p class="label">Fig. 4</p>
+            <p class="notes__caption">The course map</p>
+            <ol class="notes__list">
+              <li data-spot="1" tabindex="0">A mascot, so practice feels like play</li>
+              <li data-spot="2" tabindex="0">Progress lives in the browser, no account needed</li>
+              <li data-spot="3" tabindex="0">One clear next step, always within reach</li>
+            </ol>
+          </div>
+          <svg class="leaders" aria-hidden="true"></svg>
+        </div>
+        <div class="case__detail">
+          <div class="tabs" role="tablist" aria-label="AlgoQuest details">
+            <button role="tab" id="algo-tab-d" aria-controls="algo-design" aria-selected="true">Design decisions</button>
+            <button role="tab" id="algo-tab-e" aria-controls="algo-eng" aria-selected="false" tabindex="-1">How it’s built</button>
+          </div>
+          <div class="panel" role="tabpanel" id="algo-design" aria-labelledby="algo-tab-d">
+            <ul>
+              <li>Borrowed from language apps: short lessons, hearts and XP make practice something you come back to</li>
+              <li>Every course ends with a real LeetCode problem, so the game leads somewhere</li>
+              <li>A playground draws the recursion tree of your own Python, to make the invisible visible</li>
+            </ul>
+          </div>
+          <div class="panel" role="tabpanel" id="algo-eng" aria-labelledby="algo-tab-e" hidden>
+            <ul>
+              <li>Plain HTML, CSS and JavaScript; progress saved in the browser</li>
+              <li>A stacks and monotonic-stacks course ending with LeetCode 496, and a decision-tree visualizer</li>
+            </ul>
+          </div>
+          <p class="links"><a href="https://homiel.github.io/algo-quest/">Play a lesson <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL/algo-quest">Source <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </article>
+
+      <div class="also">
+        <p class="label">Also on GitHub</p>
+        <ul>
+          <li><a href="https://github.com/HomieL/adalyn-interview-prep">adalyn-interview-prep</a><span>A Tauri and Rust desktop coach where one model asks, one coaches and one grades</span></li>
+          <li><a href="https://github.com/HomieL/sde-interview-prep">sde-interview-prep</a><span>An interview coach that runs inside Claude Code, with daily plans and timed mocks</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Path -->
+    <section id="path" class="section wrap" aria-labelledby="path-title">
+      <div class="section__head">
+        <h2 id="path-title" class="title">The path here</h2>
+        <p class="label">2015 — 2027</p>
+      </div>
+      <div class="path" data-path>
+        <svg class="path__line" aria-hidden="true"></svg>
+        <ol class="path__list">
+          <li data-phase="design"><span class="label">2015</span><strong>UC San Diego</strong><span>Cognitive Science, HCI</span></li>
+          <li data-phase="design"><span class="label">2019</span><strong>Pratt Institute</strong><span>Information Experience Design</span></li>
+          <li data-phase="design"><span class="label">2020</span><strong>Slang.AI</strong><span>Conversation design</span></li>
+          <li data-phase="design"><span class="label">2021</span><strong>Comcast / Xfinity</strong><span>Product design</span></li>
+          <li data-phase="design"><span class="label">2021</span><strong>Designity</strong><span>AI telemetry UX</span></li>
+          <li data-phase="design"><span class="label">2024</span><strong>Dabbers</strong><span>UX and Shopify frontend</span></li>
+          <li data-phase="eng"><span class="label">2026</span><strong>Northeastern</strong><span>M.S. CS, GPA 4.0</span></li>
+          <li data-phase="next"><span class="label">2027</span><strong>Your team?</strong><span>SDE intern, summer</span></li>
+        </ol>
+        <p class="path__phase label"><span>Designing</span><span>Engineering</span></p>
+      </div>
+    </section>
+
+    <!-- Toolkit -->
+    <section class="section wrap" aria-labelledby="toolkit-title">
+      <div class="section__head">
+        <h2 id="toolkit-title" class="title">Toolkit</h2>
+      </div>
+      <div class="toolkit">
+        <div><p class="label">Design</p><ul><li>Figma</li><li>Design systems</li><li>Interaction design</li><li>Conversation design</li><li>Product analytics</li></ul></div>
+        <div><p class="label">Engineering</p><ul><li>Python · Java · Rust · TypeScript</li><li>Kubernetes · AWS · Terraform</li><li>Spring Boot · Next.js · Tauri</li><li>Docker · Postgres</li><li>pytest · JUnit</li></ul></div>
+        <div><p class="label">AI systems</p><ul><li>LLM tool calling</li><li>Agents and orchestration</li><li>RAG · MCP</li><li>Evals</li><li>Structured outputs</li></ul></div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="contact wrap" aria-labelledby="contact-title">
+      <h2 id="contact-title" class="display display--small">Let’s talk.</h2>
+      <p class="lead">I’m looking for a Summer 2027 SDE internship. If your team builds the tools people reach for when they’re stuck, I’d love to hear about it.</p>
+      <p class="links links--big"><a href="https://www.linkedin.com/in/adalynlou">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL">GitHub <span aria-hidden="true">↗</span></a></p>
+    </section>
+  </main>
+
+  <footer class="foot wrap">
+    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework. <a href="https://github.com/HomieL/HomieL.github.io">Source</a></p>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

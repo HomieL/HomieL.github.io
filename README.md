@@ -2,4 +2,4 @@
 
 Portfolio of Adalyn Lou: https://homiel.github.io
 
-Plain HTML, CSS and JavaScript, no build step. Fonts are self-hosted subsets of Fraunces, Inter and JetBrains Mono (SIL Open Font License, license texts in fonts/).
+Static HTML, CSS and JavaScript, no framework. Pages are generated from `tools/content.py` and `tools/ui_sentinel.py` by `python tools/build.py`; architecture diagrams are inline SVG from `tools/diagrams.py`. Fonts are self-hosted subsets of Fraunces, Inter and JetBrains Mono (SIL Open Font License, texts in fonts/).

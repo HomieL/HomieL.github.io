@@ -16,9 +16,7 @@
 
   // ---------- theme ----------
   var themeButton = document.querySelector(".theme");
-  function currentTheme() {
-    return root.dataset.theme || (darkQuery.matches ? "dark" : "light");
-  }
+  function currentTheme() { return root.dataset.theme || (darkQuery.matches ? "dark" : "light"); }
   function renderThemeButton() {
     var next = currentTheme() === "dark" ? "light" : "dark";
     themeButton.querySelector(".theme__label").textContent = next === "dark" ? "Dark" : "Light";
@@ -39,91 +37,25 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // ---------- notes <-> hotspots ----------
-  var bodies = Array.prototype.slice.call(document.querySelectorAll("[data-notes]"));
-
-  bodies.forEach(function (body) {
-    var pinned = null;
-    function setActive(n) {
-      body.classList.toggle("has-active", n !== null);
-      body.querySelectorAll("[data-spot]").forEach(function (el) {
-        el.classList.toggle("is-active", el.dataset.spot === n);
+  // ---------- case study table of contents: highlight the section in view ----------
+  var tocLinks = Array.prototype.slice.call(document.querySelectorAll(".toc a"));
+  if (tocLinks.length && "IntersectionObserver" in window) {
+    var byId = {};
+    tocLinks.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    var visible = {};
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+      var current = null;
+      document.querySelectorAll(".cs-section").forEach(function (s) { if (!current && visible[s.id]) current = s.id; });
+      if (!current) return;
+      tocLinks.forEach(function (a) {
+        var on = a === byId[current];
+        a.classList.toggle("is-current", on);
+        if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
       });
-      body.querySelectorAll(".leaders polyline").forEach(function (line) {
-        line.classList.toggle("is-active", line.dataset.spot === n);
-      });
-    }
-    body.querySelectorAll("[data-spot]").forEach(function (el) {
-      var n = el.dataset.spot;
-      el.addEventListener("mouseenter", function () { setActive(n); });
-      el.addEventListener("mouseleave", function () { setActive(pinned); });
-      el.addEventListener("focus", function () { setActive(n); });
-      el.addEventListener("blur", function () { setActive(pinned); });
-      if (el.classList.contains("spot")) {
-        // Touch has no hover: a tap pins the note until the next tap.
-        el.addEventListener("click", function () {
-          pinned = pinned === n ? null : n;
-          setActive(pinned);
-          var note = body.querySelector(".notes__list [data-spot='" + n + "']");
-          if (pinned && note && window.innerWidth <= 900) note.scrollIntoView({ block: "nearest", behavior: reduceMotion.matches ? "auto" : "smooth" });
-        });
-      }
-    });
-  });
-
-  // Leader lines: from each hotspot, out to the edge of the window, then to its note.
-  function drawLeaders(body) {
-    var svg = body.querySelector(".leaders");
-    if (!svg) return;
-    svg.innerHTML = "";
-    if (window.innerWidth <= 900) return;
-    var box = body.getBoundingClientRect();
-    var figure = body.querySelector(".window").getBoundingClientRect();
-    var notes = body.querySelector(".notes").getBoundingClientRect();
-    var notesOnRight = notes.left > figure.left;
-    svg.setAttribute("viewBox", "0 0 " + box.width + " " + box.height);
-    body.querySelectorAll(".notes__list [data-spot]").forEach(function (li) {
-      var n = li.dataset.spot;
-      var spot = body.querySelector(".spot[data-spot='" + n + "']");
-      if (!spot) return;
-      var s = spot.getBoundingClientRect();
-      var l = li.getBoundingClientRect();
-      var sx = s.left + s.width / 2 - box.left;
-      var sy = s.top + s.height / 2 - box.top;
-      var ty = l.top - box.top + 22;
-      var edge = (notesOnRight ? figure.right + 14 : figure.left - 14) - box.left;
-      var near = (notesOnRight ? notes.left - 12 : notes.right + 12) - box.left;
-      var line = svgEl("polyline", { points: [sx, sy, edge, sy, near, ty].join(" ") });
-      line.dataset.spot = n;
-      svg.appendChild(line);
-    });
+    }, { rootMargin: "-20% 0px -60% 0px" });
+    document.querySelectorAll(".cs-section").forEach(function (s) { spy.observe(s); });
   }
-  function drawAllLeaders() { bodies.forEach(drawLeaders); }
-
-  // ---------- tabs ----------
-  document.querySelectorAll("[role='tablist']").forEach(function (list) {
-    var tabs = Array.prototype.slice.call(list.querySelectorAll("[role='tab']"));
-    function select(tab, focus) {
-      tabs.forEach(function (t) {
-        var on = t === tab;
-        t.setAttribute("aria-selected", on ? "true" : "false");
-        t.tabIndex = on ? 0 : -1;
-        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
-      });
-      if (focus) tab.focus();
-    }
-    tabs.forEach(function (tab, i) {
-      tab.addEventListener("click", function () { select(tab, false); });
-      tab.addEventListener("keydown", function (e) {
-        var j = null;
-        if (e.key === "ArrowRight") j = (i + 1) % tabs.length;
-        if (e.key === "ArrowLeft") j = (i - 1 + tabs.length) % tabs.length;
-        if (e.key === "Home") j = 0;
-        if (e.key === "End") j = tabs.length - 1;
-        if (j !== null) { e.preventDefault(); select(tabs[j], true); }
-      });
-    });
-  });
 
   // ---------- terminal: lines arrive one by one when it scrolls into view ----------
   document.querySelectorAll("[data-type]").forEach(function (term) {
@@ -140,7 +72,8 @@
         lines[i++].classList.add("is-shown");
       }, 140);
     }
-    term.querySelector(".replay").addEventListener("click", play);
+    var replay = term.querySelector(".replay");
+    if (replay) replay.addEventListener("click", play);
     if ("IntersectionObserver" in window) {
       var seen = new IntersectionObserver(function (entries) {
         if (entries[0].isIntersecting) { play(); seen.disconnect(); }
@@ -149,7 +82,7 @@
     }
   });
 
-  // ---------- path ----------
+  // ---------- path (About) ----------
   var path = document.querySelector("[data-path]");
   function drawPath() {
     if (!path) return;
@@ -191,18 +124,10 @@
       li.onmouseleave = function () { node.classList.remove("is-active"); };
     });
   }
-
-  // ---------- layout-dependent drawing ----------
   var raf = null;
-  function redraw() {
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(function () { drawAllLeaders(); drawPath(); });
-  }
+  function redraw() { cancelAnimationFrame(raf); raf = requestAnimationFrame(drawPath); }
   window.addEventListener("resize", redraw);
-  document.querySelectorAll(".window img").forEach(function (img) {
-    if (!img.complete) img.addEventListener("load", redraw);
-  });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(redraw);
-  if ("ResizeObserver" in window) new ResizeObserver(redraw).observe(document.body);
+  if ("ResizeObserver" in window && path) new ResizeObserver(redraw).observe(path);
   redraw();
 })();

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kueue toolset for HolmesGPT · Adalyn Lou</title>
+  <meta name="description" content="Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.">
+  <meta property="og:title" content="Kueue toolset for HolmesGPT · Adalyn Lou">
+  <meta property="og:description" content="Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://homiel.github.io/work/kueue-toolset/">
+  <meta property="og:image" content="https://homiel.github.io/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav wrap">
+    <a class="nav__name" href="/">Adalyn Lou</a>
+    <nav aria-label="Primary">
+      <ul class="nav__links">
+        <li><a href="/#work" aria-current="page">Work</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="mailto:adalyn.design@gmail.com">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
+  </header>
+  <main id="main">
+
+    <article class="case-study">
+      <header class="cs-head wrap">
+        <p class="label crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> Kueue toolset for HolmesGPT</p>
+        <p class="label cs-kicker">AI agents · Kubernetes · Open source</p>
+        <h1 class="cs-title">Kueue toolset for HolmesGPT</h1>
+        <p class="cs-lead">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</p>
+        <p class="links"><a href="https://github.com/HomieL/holmesgpt-kueue-toolset">Package <span aria-hidden="true">↗</span></a><a href="https://github.com/HolmesGPT/holmesgpt/pull/2375">Upstream PR <span aria-hidden="true">↗</span></a></p>
+        <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: design, implementation, evaluation, upstream PR</dd></div><div><dt>Timeline</dt><dd>Aug – Dec 2026</dd></div><div><dt>Stack</dt><dd>Kubernetes, Kueue v0.19, HolmesGPT, YAML, Bash, jq, Python, pytest, kind</dd></div><div><dt>Status</dt><dd>PR #2375 open upstream; installable package published</dd></div></dl>
+      </header>
+
+      <figure class="cs-hero wrap">
+        <div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type><pre aria-label="Transcript of a real HolmesGPT run on a kind cluster"><span class="tl"><b class="ok">$</b> holmes ask &quot;Why is the Job gpu-train in ml-team stuck Pending?&quot;</span>
+<span class="tl"> </span>
+<span class="tl">The Job gpu-train in namespace ml-team is stuck because</span>
+<span class="tl">insufficient GPU quota is available in the ClusterQueue.</span>
+<span class="tl"> </span>
+<span class="tl dim">Evidence from Workload job-gpu-train-7bf21:</span>
+<span class="tl"><b class="hot">  QuotaReserved=False</b></span>
+<span class="tl">  insufficient quota for example.com/fake-gpu in flavor</span>
+<span class="tl">  default-flavor ... podset request (3) &gt; maximum capacity (2)</span>
+<span class="tl"> </span>
+<span class="tl">Fix: 1. Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
+<span class="tl">     2. Increase the ClusterQueue&#x27;s GPU quota to at least 3</span>
+<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><button class="replay" type="button">Replay</button></div></div></div>
+        <figcaption>A real run on a kind cluster: HolmesGPT cites the exact Kueue condition and quota numbers.</figcaption>
+      </figure>
+
+      <section class="glance wrap" aria-label="At a glance">
+        <div><p class="label">Problem</p><p>Kueue holds batch and ML jobs back until quota is free. A held job looks like any other Pending job, and the reason lives in Kueue's own objects. HolmesGPT, a CNCF Sandbox AI agent for on-call engineers, had no Kueue tools, and its default permissions can't read them.</p></div>
+        <div><p class="label">What I built</p><p>Six read-only tools that walk from a job to its Workload, queues, admission checks, pod group and events, plus instructions for reading Kueue's status in the right order. Six reproducible failure scenarios on real Kueue, an offline test suite, and least-privilege RBAC.</p></div>
+        <div><p class="label">Evidence</p><ul class="evidence"><li><strong>6 / 6</strong><span>scenarios diagnosed by real HolmesGPT on a kind cluster (first version)</span></li><li><strong>125</strong><span>offline tests in 12 s, including 48 injection attempts</span></li><li><strong>14</strong><span>review findings over 3 rounds, all addressed</span></li></ul></div>
+      </section>
+
+      <div class="cs-body wrap">
+        <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#context">Context</a></li><li><a href="#architecture">How it works</a></li><li><a href="#decisions">Decisions and trade-offs</a></li><li><a href="#problems">Hard problems</a></li><li><a href="#evidence">Evidence, and what the baseline taught me</a></li><li><a href="#next">What&#x27;s next</a></li></ol></nav>
+        <div class="cs-content">
+<section id="context" class="cs-section" aria-labelledby="context-h"><h2 id="context-h" class="cs-section__title">Context</h2><p>Kueue decides when a batch or ML job may start, based on quota. When it holds one back, the job is suspended or its pods are gated, and nothing useful shows up in pod events. The real reason sits in a <code>Workload</code>, its <code>LocalQueue</code>, the <code>ClusterQueue</code>, the queue's cohort and its admission checks. Diagnosing it means knowing that object model and walking a decision tree with <code>kubectl</code>.</p><p>I chose HolmesGPT because it already reasons over Kubernetes with tools; what it lacked was a way to see Kueue. The design goal was an agent whose answer an on-call engineer can verify: the exact condition, message and numbers, not just “the job is pending”.</p></section>
+<section id="architecture" class="cs-section" aria-labelledby="architecture-h"><h2 id="architecture-h" class="cs-section__title">How it works</h2><figure class="diagram"><svg class="dg" viewBox="0 0 1000 380" role="img" aria-labelledby="dg-kueue-t dg-kueue-d"><title id="dg-kueue-t">How the Kueue toolset answers a question</title><desc id="dg-kueue-d">An engineer asks HolmesGPT why a job is pending. The agent follows the toolset&#x27;s diagnostic order and calls a tool; the executor renders the script with shell-quoted parameters; the script validates each parameter before running kubectl get with read-only permissions; it walks from the job to its Workload, LocalQueue, ClusterQueue, cohort and admission checks; a jq summary of at most 50 items, or the exact command and error, goes back to the agent, which answers with the root cause and the condition it read.</desc><defs><marker id="arrow-kueue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="dg-head"/></marker></defs><rect class="dg-box" x="1" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="18" y="52">Engineer</text><text class="dg-s" x="18" y="78">“Why is gpu-train</text><text class="dg-s" x="18" y="99">stuck Pending?”</text><rect class="dg-box dg-box--accent" x="261" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="278" y="52">HolmesGPT agent</text><text class="dg-s" x="278" y="78">follows the toolset&#x27;s</text><text class="dg-s" x="278" y="99">diagnostic order</text><rect class="dg-box" x="521" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="538" y="52">Tool executor</text><text class="dg-s" x="538" y="78">expands env, renders</text><text class="dg-s" x="538" y="99">params shell-quoted</text><rect class="dg-box dg-box--accent" x="781" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="798" y="52">Tool script</text><text class="dg-s" x="798" y="78">each param validated</text><text class="dg-s" x="798" y="99">bad input → exit, no kubectl</text><rect class="dg-box dg-box--soft" x="781" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="798" y="282">kubectl get</text><text class="dg-s" x="798" y="308">read-only RBAC</text><text class="dg-s" x="798" y="329">get and list only</text><rect class="dg-box dg-box--soft" x="521" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="538" y="282">Kueue objects</text><text class="dg-s" x="538" y="308">Job → Workload → queues</text><text class="dg-s" x="538" y="329">cohort · admission checks</text><rect class="dg-box" x="261" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="278" y="282">jq summary</text><text class="dg-s" x="278" y="308">≤ 50 items, or the</text><text class="dg-s" x="278" y="329">exact command + error</text><rect class="dg-box dg-box--accent" x="1" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="18" y="282">Answer</text><text class="dg-s" x="18" y="308">root cause, citing the</text><text class="dg-s" x="18" y="329">condition and numbers</text><path class="dg-a" d="M220 75 L256 75" marker-end="url(#arrow-kueue)"/><path class="dg-a" d="M480 75 L516 75" marker-end="url(#arrow-kueue)"/><path class="dg-a" d="M740 75 L776 75" marker-end="url(#arrow-kueue)"/><path class="dg-a" d="M890 130 L890 246" marker-end="url(#arrow-kueue)"/><path class="dg-a" d="M780 305 L744 305" marker-end="url(#arrow-kueue)"/><text class="dg-l" x="746" y="291">walks</text><path class="dg-a" d="M520 305 L484 305" marker-end="url(#arrow-kueue)"/><path class="dg-a" d="M370 250 L370 134" marker-end="url(#arrow-kueue)"/><path class="dg-a" d="M284 130 L180 246" marker-end="url(#arrow-kueue)"/></svg></figure><p>Each tool is a short Bash script that runs only <code>kubectl get</code> and <code>jq</code>. The instructions tell the model where to start (find the Workload) and how to branch on its conditions: quota not reserved, an admission check pending, evicted, or admitted but unschedulable. Pending order comes from Kueue's visibility API, trying v1beta2 and then v1beta1.</p></section>
+<section id="decisions" class="cs-section" aria-labelledby="decisions-h"><h2 id="decisions-h" class="cs-section__title">Decisions and trade-offs</h2><div class="decisions"><article class="decision">
+  <p class="decision__n">01</p>
+  <h3>One call, one focused summary</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> My first version: one tool to find the Workload, a second to dump it as raw YAML</p>
+  <p>In every real transcript the model had to make both calls, and in one run the raw dump was killed by HolmesGPT's 800 MB memory limit. The rework matches the Workload by name or any owner and returns a <code>jq</code> summary of conditions, admission checks, flavors and eviction history in one call.</p>
+</article><article class="decision">
+  <p class="decision__n">02</p>
+  <h3>Bounded output, always</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Listing every queue or event in the namespace or cluster</p>
+  <p>The first version returned cluster-wide lists. Now each tool follows one chain (this LocalQueue to its ClusterQueue, events for this Workload) and caps lists at 50 entries, so a large cluster can't flood the model's context.</p>
+</article><article class="decision">
+  <p class="decision__n">03</p>
+  <h3>Errors the agent can act on</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Empty output when nothing matches</p>
+  <p>Failures include the exact command and API error. Empty results say what was searched (“No pods in namespace X have the label …”), and a broken queue reference lists the queues that do exist. This came out of code review on the first version.</p>
+</article><article class="decision">
+  <p class="decision__n">04</p>
+  <h3>Untrusted parameters, validated once</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Interpolating parameters into quoted shell strings</p>
+  <p>Tool parameters come from the model. My first version placed them inside quoted strings in four of six tools, the exact pattern HolmesGPT started testing for days after I opened the PR. The rework assigns each parameter once, checks it against the Kubernetes name pattern and only uses it quoted. The <code>KQ_</code> prefix is there because HolmesGPT expands environment variables in the script before rendering it.</p>
+</article><article class="decision">
+  <p class="decision__n">05</p>
+  <h3>Read-only by design</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Tools that could fix what they find</p>
+  <p>An on-call agent should explain, and a person should decide. The RBAC grants only get and list, and tests enforce both that and the scripts' use of <code>kubectl get</code> alone.</p>
+</article></div></section>
+<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem">
+  <h3>A teardown that hung forever</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>Deleting a scenario's pods left them stuck in Terminating, which blocked every later run.</dd></div>
+    <div><dt>Root cause</dt><dd>Kueue's pod integration puts a finalizer on each pod and releases it only when the Workload is gone. <code>kubectl delete pods</code> waited for that, and the Workload was deleted after the pods.</dd></div>
+    <div><dt>Fix</dt><dd>Delete the Workload first, then the pods without waiting, then the namespace; poll for 60 s and fail loudly if anything remains.</dd></div>
+  </dl>
+  <p class="problem__ref label">eval 294 after_test</p>
+</article><article class="problem">
+  <h3>kubectl crashing with 11 MB in use</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>Tools failed with <code>out of memory: cannot allocate 4194304-byte block (11599872 in use)</code>.</dd></div>
+    <div><dt>Root cause</dt><dd>HolmesGPT runs every tool under <code>ulimit -v</code>. The error fits Go's runtime failing to reserve virtual address space, not real memory pressure.</dd></div>
+    <div><dt>Fix</dt><dd>Smaller, bounded queries in the toolset, and a higher limit in the local eval environment.</dd></div>
+  </dl>
+  <p class="problem__ref label">cluster/results logs</p>
+</article><article class="problem">
+  <h3>Evals failing with correct answers</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>Every local eval was marked FAIL, although the transcripts held the right diagnosis.</dd></div>
+    <div><dt>Root cause</dt><dd>An unrelated upstream eval failed the same way, which pointed at grading, not my scenarios. The grader called OpenAI's SDK directly and, without a base URL, went through a proxy that rejected the key.</dd></div>
+    <div><dt>Fix</dt><dd>Set the grader's base URL explicitly.</dd></div>
+  </dl>
+  <p class="problem__ref label">eval environment</p>
+</article><article class="problem">
+  <h3>Scenarios that didn’t reproduce everywhere</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>The pod-group scenario reproduced only on a single-node cluster, and other setups failed Kueue's webhook.</dd></div>
+    <div><dt>Root cause</dt><dd>Pod anti-affinity depends on node count; Kueue v1beta2 renamed an admission-check field; one setting must be an annotation, not a label.</dd></div>
+    <div><dt>Fix</dt><dd>Rebuilt the scenario so two pods ask for 100 CPUs, which can't schedule on any cluster while quota still admits them, and made setup wait for the exact broken state before the model runs.</dd></div>
+  </dl>
+  <p class="problem__ref label">42d55af</p>
+</article></div></section>
+<section id="evidence" class="cs-section" aria-labelledby="evidence-h"><h2 id="evidence-h" class="cs-section__title">Evidence, and what the baseline taught me</h2><dl class="stats"><div><dt>63</dt><dd>behavior tests against a stub kubectl</dd></div><div><dt>48</dt><dd>injection attempts, all rejected before kubectl runs</dd></div><div><dt>34</dt><dd>static checks on every tool</dd></div><div><dt>28</dt><dd>consistency checks across RBAC, Helm and scenarios</dd></div></dl><p>The offline suite renders each script exactly as HolmesGPT does and runs it against a stub <code>kubectl</code> that serves real Kueue objects and fails on any unexpected call. Eight injection payloads go into every parameter of every tool and must be rejected before a single <code>kubectl</code> call.</p><p>End to end, real HolmesGPT with Claude Sonnet 4.5 diagnosed all six scenarios on a kind cluster running Kueue v0.19.0. Then I ran the same scenarios with the toolset switched off: HolmesGPT still passed five of six, because in these cases Kueue's condition messages already name the cause.</p><p class="callout">That result changed my plan. These scenarios show the toolset is correct; they don't show it is needed. The next round targets cases a general agent can't read off one message: borrowing within a cohort, a job's place in the pending queue, a queue label on the pod template, a disabled integration. I'll report tool calls and tokens alongside pass rate.</p><p>The PR is waiting for maintainer review. Automated review raised 14 findings over three rounds; I fixed all of them, pushed back on one with evidence from the framework's source, and reversed one of my own decisions after reading how the test harness runs cleanup.</p></section>
+<section id="next" class="cs-section" aria-labelledby="next-h"><h2 id="next-h" class="cs-section__title">What&#x27;s next</h2><ul class="bullets"><li>Bring the upstream PR up to the reworked toolset and its RBAC.</li><li>Re-run the six evals with the rework and add scenarios the baseline fails.</li><li>Report tool calls, tokens and latency next to pass rate.</li></ul></section>
+
+        </div>
+      </div>
+
+      <nav class="next wrap" aria-label="Next project">
+        <a href="/work/interview-prep/"><span class="label">Next project</span><strong>Adalyn Interview Prep</strong><span class="next__line">A desktop interview coach with a Rust backend, three LLM providers, and parsing that keeps one malformed response from sinking a quiz.</span></a>
+      </nav>
+    </article>
+  </main>
+  <footer class="foot wrap">
+    <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
+    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

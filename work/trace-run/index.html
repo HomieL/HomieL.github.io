@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>trace.run · Adalyn Lou</title>
+  <meta name="description" content="Interview algorithms, one line at a time, narrated by a small robot named Bit.">
+  <meta property="og:title" content="trace.run · Adalyn Lou">
+  <meta property="og:description" content="Interview algorithms, one line at a time, narrated by a small robot named Bit.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://homiel.github.io/work/trace-run/">
+  <meta property="og:image" content="https://homiel.github.io/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav wrap">
+    <a class="nav__name" href="/">Adalyn Lou</a>
+    <nav aria-label="Primary">
+      <ul class="nav__links">
+        <li><a href="/#work" aria-current="page">Work</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="mailto:adalyn.design@gmail.com">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
+  </header>
+  <main id="main">
+
+    <article class="case-study">
+      <header class="cs-head wrap">
+        <p class="label crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> trace.run</p>
+        <p class="label cs-kicker">Learning tool · Visualization</p>
+        <h1 class="cs-title">trace.run</h1>
+        <p class="cs-lead">Interview algorithms, one line at a time, narrated by a small robot named Bit.</p>
+        <p class="links"><a href="https://homiel.github.io/trace-run/">Open it <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL/trace-run">Source <span aria-hidden="true">↗</span></a></p>
+        <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: design and engineering</dd></div><div><dt>Timeline</dt><dd>Oct 2026</dd></div><div><dt>Stack</dt><dd>HTML, CSS, JavaScript, SVG, Web Speech API</dd></div><div><dt>Status</dt><dd>Live on GitHub Pages</dd></div></dl>
+      </header>
+
+      <figure class="cs-hero wrap">
+        <div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>homiel.github.io/trace-run</span></div><div class="window__view"><img src="/img/trace/islands.jpg" width="1600" height="1000" loading="eager" decoding="async" alt="Number of Islands, step 53 of 105: the active line, Bit&#x27;s narration, and the flood fill on the grid."></div></div>
+        <figcaption>Number of Islands, step 53 of 105: the active line, Bit's narration, and the flood fill on the grid.</figcaption>
+      </figure>
+
+      <section class="glance wrap" aria-label="At a glance">
+        <div><p class="label">Problem</p><p>Most algorithm visualizers animate the data structure but leave you to connect it to the code, which is the part interviews test.</p></div>
+        <div><p class="label">What I built</p><p>Every step is tied to a line of the real solution, explained twice (once technically, once by Bit), and shown in a visual built for that kind of problem.</p></div>
+        <div><p class="label">Evidence</p><ul class="evidence"><li><strong>11</strong><span>problems across backtracking, graphs, trees and intervals</span></li><li><strong>781</strong><span>narrated steps with the default inputs</span></li><li><strong>6</strong><span>hand-built SVG visual types</span></li></ul></div>
+      </section>
+
+      <div class="cs-body wrap">
+        <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#context">Context</a></li><li><a href="#architecture">How it works</a></li><li><a href="#decisions">Decisions and trade-offs</a></li><li><a href="#design">Design details</a></li><li><a href="#next">What&#x27;s next</a></li></ol></nav>
+        <div class="cs-content">
+<section id="context" class="cs-section" aria-labelledby="context-h"><h2 id="context-h" class="cs-section__title">Context</h2><p>I wanted the feeling of a patient tutor pointing at one line at a time. The hard part was making the animation, the explanation and the highlighted line agree at every single step.</p></section>
+<section id="architecture" class="cs-section" aria-labelledby="architecture-h"><h2 id="architecture-h" class="cs-section__title">How it works</h2><figure class="diagram"><svg class="dg" viewBox="0 0 1000 330" role="img" aria-labelledby="dg-trace-t dg-trace-d"><title id="dg-trace-t">How trace.run builds a trace</title><desc id="dg-trace-d">The Python solution is shown as text. A JavaScript mirror of the algorithm runs on your input; at each point where a Python line would run, a recorder saves a deep-copied snapshot with the line, phase, explanations, variables, call stack and visual state. A line finder looks each step&#x27;s line up in the Python text and throws if they drift apart. The renderer shows code, variables, the call stack, an SVG visual and Bit&#x27;s narration for the current step.</desc><defs><marker id="arrow-trace" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="dg-head"/></marker></defs><rect class="dg-box" x="1" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="18" y="52">Python solution</text><text class="dg-s" x="18" y="78">shown as text</text><rect class="dg-box dg-box--accent" x="261" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="278" y="52">JS mirror</text><text class="dg-s" x="278" y="78">same algorithm,</text><text class="dg-s" x="278" y="99">runs on your input</text><rect class="dg-box" x="521" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="538" y="52">Recorder</text><text class="dg-s" x="538" y="78">S(line, phase, desc, Bit)</text><text class="dg-s" x="538" y="99">deep-copied snapshot</text><rect class="dg-box" x="781" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="798" y="52">steps[ ]</text><text class="dg-s" x="798" y="78">781 with default inputs</text><text class="dg-s" x="798" y="99">back = index − 1</text><rect class="dg-box dg-box--accent" x="1" y="205" width="218" height="110" rx="12"/><text class="dg-t" x="18" y="237">lineFinder</text><text class="dg-s" x="18" y="263">finds each step&#x27;s line</text><text class="dg-s" x="18" y="284">throws if code drifts</text><rect class="dg-box dg-box--soft" x="781" y="205" width="218" height="110" rx="12"/><text class="dg-t" x="798" y="237">Renderer</text><text class="dg-s" x="798" y="263">code · variables · stack</text><text class="dg-s" x="798" y="284">SVG visual · Bit + voice</text><path class="dg-a" d="M220 75 L256 75" marker-end="url(#arrow-trace)"/><path class="dg-a" d="M480 75 L516 75" marker-end="url(#arrow-trace)"/><path class="dg-a" d="M740 75 L776 75" marker-end="url(#arrow-trace)"/><path class="dg-a dg-a--dash" d="M110 130 L110 201" marker-end="url(#arrow-trace)"/><path class="dg-a" d="M220 260 L630 260 L630 134" marker-end="url(#arrow-trace)"/><text class="dg-l" x="280" y="250">line numbers</text><path class="dg-a" d="M890 130 L890 201" marker-end="url(#arrow-trace)"/></svg></figure><p>The Python on screen is text. A hand-written JavaScript version of the same algorithm runs on your input, and at every point where a Python line would run it records a complete snapshot: line, phase, both explanations, variables, pointers, call stack and visual state. Back, forward and scrubbing are just indexes into that list.</p></section>
+<section id="decisions" class="cs-section" aria-labelledby="decisions-h"><h2 id="decisions-h" class="cs-section__title">Decisions and trade-offs</h2><div class="decisions"><article class="decision">
+  <p class="decision__n">01</p>
+  <h3>Mirror the algorithm instead of interpreting Python</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Shipping a Python runtime to the browser</p>
+  <p>A mirror gives exact control over what each step says and shows, with nothing to download. The risk is drift between the shown Python and the mirror, so steps find their line by searching the Python text and throw if it isn't there.</p>
+</article><article class="decision">
+  <p class="decision__n">02</p>
+  <h3>Full snapshots per step</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Replaying events forwards and backwards</p>
+  <p>Each step is an immutable deep copy. It costs memory, but going back is free and can never desync, and the traces are small by design.</p>
+</article><article class="decision">
+  <p class="decision__n">03</p>
+  <h3>Inputs capped to fit the screen</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Accepting any input</p>
+  <p>Subsets takes at most four numbers “so the tree fits on screen”; permutations takes three, because four make 24 orderings and hundreds of steps. The limits are explained right where you type.</p>
+</article><article class="decision">
+  <p class="decision__n">04</p>
+  <h3>Two voices for one step</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> One explanation for everyone</p>
+  <p>A technical description with the evaluated condition (<code>i &gt;= n → True</code>) for the learner who wants precision, and Bit's one-liner for the learner who needs encouragement. With voice on, autoplay waits for Bit to finish speaking.</p>
+</article></div></section>
+<section id="design" class="cs-section" aria-labelledby="design-h"><h2 id="design-h" class="cs-section__title">Design details</h2><div class="shots"><figure class="shot"><div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><div class="window__view"><img src="/img/trace/subsets.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="Clicking a pattern tag highlights the lines that give it away, with one sentence on why."></div></div><figcaption>Clicking a pattern tag highlights the lines that give it away, with one sentence on why.</figcaption></figure><figure class="shot"><div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span></span></div><div class="window__view"><img src="/img/trace/provinces.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="Number of Provinces: the city graph and its adjacency matrix side by side."></div></div><figcaption>Number of Provinces: the city graph and its adjacency matrix side by side.</figcaption></figure></div><ul class="bullets"><li>Arrow keys step, Space plays; explanations are announced through a live region.</li><li>Reduced motion turns off every animation; dark mode follows the system.</li><li>Problems are deep-linkable, for example <code>#lc200</code>.</li></ul></section>
+<section id="next" class="cs-section" aria-labelledby="next-h"><h2 id="next-h" class="cs-section__title">What&#x27;s next</h2><ul class="bullets"><li>Check each mirror against real Python execution in tests, so drift is caught automatically.</li><li>Let problems be added as data instead of code.</li></ul></section>
+
+        </div>
+      </div>
+
+      <nav class="next wrap" aria-label="Next project">
+        <a href="/work/algoquest/"><span class="label">Next project</span><strong>AlgoQuest</strong><span class="next__line">Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.</span></a>
+      </nav>
+    </article>
+  </main>
+  <footer class="foot wrap">
+    <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
+    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Sentinel · Adalyn Lou</title>
+  <meta name="description" content="Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.">
+  <meta property="og:title" content="UI Sentinel · Adalyn Lou">
+  <meta property="og:description" content="Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://homiel.github.io/work/ui-sentinel/">
+  <meta property="og:image" content="https://homiel.github.io/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav wrap">
+    <a class="nav__name" href="/">Adalyn Lou</a>
+    <nav aria-label="Primary">
+      <ul class="nav__links">
+        <li><a href="/#work" aria-current="page">Work</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="mailto:adalyn.design@gmail.com">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
+  </header>
+  <main id="main">
+
+    <article class="case-study">
+      <header class="cs-head wrap">
+        <p class="label crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> UI Sentinel</p>
+        <p class="label cs-kicker">Developer tools · AI code review · Python</p>
+        <h1 class="cs-title">UI Sentinel</h1>
+        <p class="cs-lead">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
+        <p class="links"><a href="https://github.com/HomieL/ui-sentinel">Source <span aria-hidden="true">↗</span></a></p>
+        <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: research, design, engineering, evaluation</dd></div><div><dt>Timeline</dt><dd>Dec 2026</dd></div><div><dt>Stack</dt><dd>Python, Playwright, Chromium, pixelmatch (C++ via pybind11), OpenCV, axe-core, FastAPI, PostgreSQL, Procrastinate, Docker, Claude</dd></div><div><dt>Status</dt><dd>In development; the model step is built but not yet run against the API</dd></div></dl>
+      </header>
+
+      <figure class="cs-hero wrap">
+        <div class="phones"><figure class="phone"><div class="phone__img"><img src="/img/ui-sentinel/base.png" width="390" height="720" loading="lazy" decoding="async" alt="The product page before the PR."></div><figcaption><span class="label">Before</span>The product page before the PR.</figcaption></figure><figure class="phone"><div class="phone__img"><img src="/img/ui-sentinel/head.png" width="390" height="720" loading="lazy" decoding="async" alt="The button is blue; on mobile the price is now cut off."></div><figcaption><span class="label">After the agent&#x27;s PR</span>The button is blue; on mobile the price is now cut off.</figcaption></figure><figure class="phone phone--key"><div class="phone__img"><img src="/img/ui-sentinel/verdict.png" width="390" height="720" loading="lazy" decoding="async" alt="One intended change (orange), one regression: price truncated (red)."></div><figcaption><span class="label">UI Sentinel</span>One intended change (orange), one regression: price truncated (red).</figcaption></figure><figure class="phone"><div class="phone__img"><img src="/img/ui-sentinel/pixels.png" width="390" height="720" loading="lazy" decoding="async" alt="Everything that moved is red, so the real bug hides."></div><figcaption><span class="label">Classic pixel diff</span>Everything that moved is red, so the real bug hides.</figcaption></figure></div>
+        <figcaption>An agent was asked to make “Buy now” brand blue. It did, and on mobile it also truncated the price. UI Sentinel reports one intended change and one regression; a classic pixel diff marks everything.</figcaption>
+      </figure>
+
+      <section class="glance wrap" aria-label="At a glance">
+        <div><p class="label">Problem</p><p>Visual-regression tools answer one question: did the UI change? A pull request written by a coding agent is supposed to change the UI, so everything lights up, reviewers learn to approve all of it, and real regressions slip through with the noise.</p></div>
+        <div><p class="label">What I built</p><p>A checker that answers two questions instead: was every requested change made, and did anything else break? A model turns the PR's intent into a checklist once; from there everything is deterministic: three viewports, noise controls, and a layered diff that looks at structure and geometry before pixels.</p></div>
+        <div><p class="label">Evidence</p><ul class="evidence"><li><strong>10 / 11</strong><span>regressions caught on real pages the code had never seen</span></li><li><strong>375 → 0</strong><span>false-positive findings vs. a pixel-diff baseline, 19 PRs (after fixes)</span></li><li><strong>7×</strong><span>throughput at 8 worker slots after removing a GIL bottleneck</span></li></ul></div>
+      </section>
+
+      <div class="cs-body wrap">
+        <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#context">Context</a></li><li><a href="#architecture">Architecture</a></li><li><a href="#decisions">Decisions and trade-offs</a></li><li><a href="#problems">Hard problems</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#design">Design details</a></li><li><a href="#next">What&#x27;s next</a></li></ol></nav>
+        <div class="cs-content">
+<section id="context" class="cs-section" aria-labelledby="context-h"><h2 id="context-h" class="cs-section__title">Context</h2><p>Coding agents now open front-end pull requests. Reviewing them visually is slow, and classic screenshot diffing makes it worse: the intended change, everything it pushed down the page, and every timestamp all show up as red. The design doc names the failure mode: reviewers learn to approve everything, and a real regression is approved along with the noise.</p><p>So UI Sentinel labels every finding instead of just showing it:</p><ul class="bullets"><li><strong>Intended</strong>: on an element the checklist targets, and the check passed.</li><li><strong>Regression</strong>: not explained by the intent, and it hurts layout, content, accessibility or interaction.</li><li><strong>Incomplete</strong>: a requested change that never showed up, at a viewport it applies to.</li><li><strong>Weak check</strong>: a check that already passed before the PR, so it proves nothing.</li></ul></section>
+<section id="architecture" class="cs-section" aria-labelledby="architecture-h"><h2 id="architecture-h" class="cs-section__title">Architecture</h2><figure class="diagram"><svg class="dg" viewBox="0 0 1000 400" role="img" aria-labelledby="dg-us-t dg-us-d"><title id="dg-us-t">UI Sentinel pipeline</title><desc id="dg-us-d">A pull request&#x27;s intent, base and head go to the intent compiler, the only model call, which is cached and produces a checklist of Playwright assertions. Base and head are rendered at three viewports with noise controls. The structural diff compares DOM, accessibility tree and computed styles; geometry checks look for truncation, overlap, occlusion, overflow and accessibility violations; the pixel diff reports only regions that structure can&#x27;t explain. The judge replays the checklist on base and head and labels each finding intended, regression, incomplete or weak check.</desc><defs><marker id="arrow-us" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="dg-head"/></marker></defs><rect class="dg-box" x="1" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="18" y="52">Pull request</text><text class="dg-s" x="18" y="78">intent · base · head</text><rect class="dg-box dg-box--accent" x="261" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="278" y="52">Intent compiler</text><text class="dg-s" x="278" y="78">the only model call</text><text class="dg-s" x="278" y="99">cached, schema-checked</text><rect class="dg-box" x="521" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="538" y="52">Checklist</text><text class="dg-s" x="538" y="78">Playwright assertions</text><text class="dg-s" x="538" y="99">replayed on base + head</text><rect class="dg-box" x="781" y="20" width="218" height="110" rx="12"/><text class="dg-t" x="798" y="52">Render</text><text class="dg-s" x="798" y="78">3 viewports, sandboxed</text><text class="dg-s" x="798" y="99">noise controls on</text><rect class="dg-box dg-box--soft" x="781" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="798" y="282">L1 structure</text><text class="dg-s" x="798" y="308">DOM · accessibility tree</text><text class="dg-s" x="798" y="329">computed styles</text><rect class="dg-box dg-box--soft" x="521" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="538" y="282">L3 geometry</text><text class="dg-s" x="538" y="308">truncation · overlap</text><text class="dg-s" x="538" y="329">occlusion · axe-core</text><rect class="dg-box dg-box--soft" x="261" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="278" y="282">L2 pixels</text><text class="dg-s" x="278" y="308">only what structure</text><text class="dg-s" x="278" y="329">can&#x27;t explain (&lt;90%)</text><rect class="dg-box dg-box--accent" x="1" y="250" width="218" height="110" rx="12"/><text class="dg-t" x="18" y="282">Verdict</text><text class="dg-s" x="18" y="308">intended · regression</text><text class="dg-s" x="18" y="329">incomplete · weak check</text><path class="dg-a" d="M220 75 L256 75" marker-end="url(#arrow-us)"/><path class="dg-a" d="M480 75 L516 75" marker-end="url(#arrow-us)"/><path class="dg-a" d="M740 75 L776 75" marker-end="url(#arrow-us)"/><path class="dg-a" d="M890 130 L890 246" marker-end="url(#arrow-us)"/><path class="dg-a" d="M780 305 L744 305" marker-end="url(#arrow-us)"/><path class="dg-a" d="M520 305 L484 305" marker-end="url(#arrow-us)"/><path class="dg-a" d="M260 305 L224 305" marker-end="url(#arrow-us)"/><path class="dg-a dg-a--dash" d="M550 130 L190 246" marker-end="url(#arrow-us)"/></svg></figure><p>The model is used exactly once per intent: it compiles the PR description into a schema-checked list of checks (CSS value, text, visibility, attribute, accessible name), which map one-to-one onto Playwright assertions. Re-running a check replays the cached assertions with zero model calls. Anything outside that vocabulary is reported as unverifiable, never silently passed.</p><p>The same pipeline runs as a service: a FastAPI endpoint enqueues jobs in PostgreSQL, workers render in sandboxed browsers, and results go to an idempotent GitHub check run. The service is tested end to end locally; the GitHub App itself hasn't been connected to a real repository yet.</p></section>
+<section id="decisions" class="cs-section" aria-labelledby="decisions-h"><h2 id="decisions-h" class="cs-section__title">Decisions and trade-offs</h2><div class="decisions"><article class="decision">
+  <p class="decision__n">01</p>
+  <h3>The model compiles intent once; execution is deterministic</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Asking a model to judge every diff on every run</p>
+  <p>A judge on every run can flip its verdict, costs pushes × viewports calls, and can't be replayed. Compiling once into assertions makes a check reproducible and cheap, and the checklist itself is shown to the reviewer, so a misread intent is visible rather than hidden.</p>
+</article><article class="decision">
+  <p class="decision__n">02</p>
+  <h3>Structure first; pixels only for what structure can't explain</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Pixel diffs as the primary signal</p>
+  <p>One real change has many consequences: a new banner moves everything below it. Pure moves are reported as info, inherited-style echoes are dropped, and a pixel region is only reported if structural findings and observed shifts explain less than 90% of it. On the synthetic set this took false positives from 41 to 1 with recall unchanged at 12 of 12.</p>
+</article><article class="decision">
+  <p class="decision__n">03</p>
+  <h3>Geometry problems are always regressions</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Excusing any change on an element the PR was allowed to touch</p>
+  <p>“Make the button an icon” doesn't ask for the button to lose its accessible name. Truncation, overlap, occlusion, overflow and accessibility violations are flagged even on the element under change.</p>
+</article><article class="decision">
+  <p class="decision__n">04</p>
+  <h3>Reuse proven tools; hand-write only what has no equivalent</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> My first, hand-rolled stabilization, accessibility and pixel checks</p>
+  <p>Swapped in Argos page stabilization, axe-core and pixelmatch; kept hand-written geometry checks and element matching, where the alternatives were research prototypes or Selenium-only. Cost: 4.1 s to 6.7 s per sample, with recall and false positives unchanged.</p>
+</article><article class="decision">
+  <p class="decision__n">05</p>
+  <h3>PostgreSQL as both database and queue</h3>
+  <p class="decision__instead"><span class="label">Instead of</span> Celery, or Redis with RQ</p>
+  <p>One dependency instead of two, row locks for one check per PR at a time, and idempotency from a UNIQUE key over the inputs. Only infrastructure errors are retried; a page that genuinely fails reports a verdict instead of looping.</p>
+</article></div></section>
+<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem">
+  <h3>More workers, not much more work</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>Four worker slots gave about 3× the throughput of one, and per-job time grew with concurrency.</dd></div>
+    <div><dt>Root cause</dt><dd>I held the slot count fixed and moved slots between threads and processes: 8 processes beat 8 threads by 1.6×, and only threads stretched per-job time (13.6 s to 22.5 s). Something only threads share: the interpreter. A profile showed about 3.6 s per check inside the pure-Python pixel loop, 2.7 million calls holding the GIL.</dd></div>
+    <div><dt>Fix</dt><dd>Switched to a C++ pixelmatch binding, accepted only after a differential test showed identical masks on all 73 real screenshot pairs; it is 53× faster. The pure-Python version stays as the test oracle. Eight slots now reach 36.5 jobs per minute, about 7× one slot.</dd></div>
+  </dl>
+  <p class="problem__ref label">2ee054f</p>
+</article><article class="problem">
+  <h3>A failed job recorded as succeeded</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>A job that had used up its retries ran a fourth time and was stored as succeeded.</dd></div>
+    <div><dt>Root cause</dt><dd>The queue library counts retries; my job table counted runs. My first test only counted how often the runner was called, so it missed the mismatch.</dd></div>
+    <div><dt>Fix</dt><dd>Aligned the two counters, and the test now asserts the queue's own row: three attempts, status failed.</dd></div>
+  </dl>
+  <p class="problem__ref label">f7c3aae</p>
+</article><article class="problem">
+  <h3>A killed worker held a PR hostage</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>After a worker was killed, its job stayed “in progress” forever and kept the PR's lock.</dd></div>
+    <div><dt>Root cause</dt><dd>A process killed with SIGKILL can't run its error handling, so nothing ever released the job.</dd></div>
+    <div><dt>Fix</dt><dd>Heartbeats every 10 s, a worker counted dead after 30 s of silence, and a locked sweep that re-queues its jobs. A crash counts as an attempt, so a page that crashes every worker fails after three runs. A Docker test kills the busy worker; another replica finishes the job 52 s later, and the test fails with the sweep disabled.</dd></div>
+  </dl>
+  <p class="problem__ref label">c6aec9f</p>
+</article><article class="problem">
+  <h3>False alarms on real pages</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>On four real Bootstrap pages the code had never seen, the layered method raised 22 false findings and flagged 2 of 4 clean PRs.</dd></div>
+    <div><dt>Root cause</dt><dd>Four general causes: equal-height cards stretched by a sibling's change; pages that got shorter, so pixels were compared against nothing; fractional 2.6 px shifts whose anti-aliased edges matched neither 2 px nor 3 px; and a scoring blind spot for links that overflow their nav.</dd></div>
+    <div><dt>Fix</dt><dd>A rule for each class, each with tests for where it must and must not apply. Those pages are now a development set; the held-out number stays 10 of 11.</dd></div>
+  </dl>
+  <p class="problem__ref label">101d335</p>
+</article><article class="problem">
+  <h3>A test-driven bug find</h3>
+  <dl>
+    <div><dt>Symptom</dt><dd>Mutation testing left surviving mutants in the structural diff.</dd></div>
+    <div><dt>Root cause</dt><dd>Writing tests to kill them exposed a real bug: when a parent and child each looked like an inherited echo of the other, both findings were deleted and the change vanished.</dd></div>
+    <div><dt>Fix</dt><dd>Asymmetric echo removal, so only an earlier finding can absorb a later one, plus a regression test.</dd></div>
+  </dl>
+  <p class="problem__ref label">fc7ccc3</p>
+</article></div></section>
+<section id="evidence" class="cs-section" aria-labelledby="evidence-h"><h2 id="evidence-h" class="cs-section__title">Evidence</h2><figure class="table"><table><thead><tr><th scope="col">Method</th><th scope="col">Regressions caught</th><th scope="col">False findings</th><th scope="col">Clean PRs flagged</th></tr></thead><tbody><tr><th scope="row">Pixel diff only (classic tool)</th><td>5 / 23</td><td>375</td><td>4 / 8</td></tr><tr><th scope="row">Structure + geometry</th><td>20 / 23</td><td>0</td><td>0 / 8</td></tr><tr><th scope="row">Layered (UI Sentinel)</th><td>23 / 23</td><td>0</td><td>0 / 8</td></tr><tr><th scope="row">Layered, real pages before any fixes (held out)</th><td>10 / 11</td><td>22</td><td>2 / 4</td></tr></tbody></table><figcaption>Benchmark: 19 PRs on 5 pages (10 synthetic, 9 on Bootstrap&#x27;s official examples), 23 labeled regressions across 3 viewports. Fresh run, Dec 2026.</figcaption></figure><p>The last row is the honest one: the real pages were held out, and the first run on them caught 10 of 11 regressions but raised 22 false findings. After the fixes above they became part of the development set, so the 23 of 23 is not a generalization number. The next step is a fresh held-out batch written after a code freeze, labeled blind by a second person.</p><dl class="stats"><div><dt>183</dt><dd>tests across unit, browser, embedded-Postgres and Docker suites</dd></div><div><dt>1,385</dt><dd>mutants; survivors cut from 43% to 31%</dd></div><div><dt>99 → 0</dt><dd>of 99 noisy re-renders with a false finding, controls off vs on</dd></div><div><dt>~5 s</dt><dd>per PR for 3 viewports, both renders and all diffs</dd></div></dl><p>Beyond the tests: fault injection found two tests that passed for the wrong reason (one sandbox test passed with the sandbox removed), and a differential run against the open-source ui-diff agrees on every case both detect; ui-diff misses both occlusion bugs.</p><p class="callout">Not measured yet: the model's checklist quality and cost. The compile step is built and tested with a fake client, but it hasn't been run against the real API, so every number above uses either the benchmark's labels or a hand-written checklist.</p></section>
+<section id="design" class="cs-section" aria-labelledby="design-h"><h2 id="design-h" class="cs-section__title">Design details</h2><ul class="bullets"><li>One cause, one problem: an element covered by a fixed header produces one finding that names the covering layer, not six.</li><li>The report leads with an annotated verdict per viewport; the raw pixel diff is a link, not the headline.</li><li>Weak checks are called out, because a check that passed before the PR can't prove the PR did anything.</li><li>The checklist is posted with the verdict, so the reviewer can see how the intent was read.</li></ul></section>
+<section id="next" class="cs-section" aria-labelledby="next-h"><h2 id="next-h" class="cs-section__title">What&#x27;s next</h2><ul class="bullets"><li>Run the compile step against the real API and measure checklist quality, determinism and cost.</li><li>A fresh held-out benchmark with a blind second annotator and inter-rater agreement.</li><li>Connect the GitHub App and study real agent-written PRs.</li></ul></section>
+
+        </div>
+      </div>
+
+      <nav class="next wrap" aria-label="Next project">
+        <a href="/work/kueue-toolset/"><span class="label">Next project</span><strong>Kueue toolset for HolmesGPT</strong><span class="next__line">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</span></a>
+      </nav>
+    </article>
+  </main>
+  <footer class="foot wrap">
+    <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
+    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -113,6 +113,146 @@
     box.addEventListener("pointerdown", function (e) { box.setPointerCapture(e.pointerId); fromEvent(e); });
   });
 
+  // ---------- interactive system diagrams ----------
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  document.querySelectorAll("[data-flow]").forEach(function (fig) {
+    var svg = fig.querySelector("svg");
+    var nodes = Array.prototype.slice.call(fig.querySelectorAll(".fl-node"));
+    var edges = Array.prototype.slice.call(fig.querySelectorAll(".fl-edge"));
+    var infos = Array.prototype.slice.call(fig.querySelectorAll(".flow__info"));
+    var hint = fig.querySelector(".flow__hint");
+    var stepButtons = Array.prototype.slice.call(fig.querySelectorAll(".flow__step"));
+    var playButton = fig.querySelector(".flow__play");
+    var playLabel = fig.querySelector(".flow__playlabel");
+    var run = 0;          // bumping this cancels any running animation
+    var played = false;
+
+    function edge(id) { return fig.querySelector('.fl-edge[data-edge="' + id + '"]'); }
+    function node(id) { return fig.querySelector('.fl-node[data-node="' + id + '"]'); }
+
+    // Hover or focus a node: show its details and light up its connections.
+    function showDetail(id) {
+      var found = false;
+      infos.forEach(function (d) { var on = d.dataset.detail === id; d.hidden = !on; found = found || on; });
+      if (hint) hint.hidden = found;
+    }
+    nodes.forEach(function (n) {
+      var id = n.dataset.node;
+      function on() {
+        n.classList.add("is-hover");
+        edges.forEach(function (e) { e.classList.toggle("is-near", e.dataset.a === id || e.dataset.b === id); });
+        showDetail(id);
+      }
+      function off() {
+        n.classList.remove("is-hover");
+        edges.forEach(function (e) { e.classList.remove("is-near"); });
+      }
+      n.addEventListener("mouseenter", on);
+      n.addEventListener("mouseleave", off);
+      n.addEventListener("focus", on);
+      n.addEventListener("blur", off);
+      n.addEventListener("click", on);
+      n.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); on(); } });
+    });
+
+    // A packet travels along one edge.
+    function travel(path, token) {
+      return new Promise(function (resolve) {
+        if (!path || reduceMotion.matches) return resolve();
+        var len = path.getTotalLength();
+        var dot = svgEl("circle", { r: 6, class: "fl-packet" });
+        svg.appendChild(dot);
+        var start = null;
+        var dur = Math.max(450, Math.min(1100, len * 2.2));
+        function frame(t) {
+          if (token !== run) { dot.remove(); return resolve(); }
+          if (start === null) start = t;
+          var k = Math.min(1, (t - start) / dur);
+          var p = path.getPointAtLength(len * ease(k));
+          dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y);
+          if (k < 1) requestAnimationFrame(frame); else { dot.remove(); resolve(); }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function clear() {
+      fig.classList.remove("is-active");
+      nodes.forEach(function (n) { n.classList.remove("is-on", "is-hot"); });
+      edges.forEach(function (e) { e.classList.remove("is-on"); });
+      stepButtons.forEach(function (b) { b.classList.remove("is-current"); b.removeAttribute("aria-current"); });
+    }
+
+    // Light up one step; edge groups ("a b|c") animate one after another.
+    function activate(i, token) {
+      var b = stepButtons[i];
+      clear();
+      fig.classList.add("is-active");
+      b.classList.add("is-current");
+      b.setAttribute("aria-current", "step");
+      (b.dataset.nodes || "").split(" ").filter(Boolean).forEach(function (id) { var n = node(id); if (n) n.classList.add("is-on"); });
+      (b.dataset.hot || "").split(" ").filter(Boolean).forEach(function (id) { var n = node(id); if (n) n.classList.add("is-on", "is-hot"); });
+      var groups = (b.dataset.edges || "").split("|").map(function (g) { return g.split(" ").filter(Boolean); }).filter(function (g) { return g.length; });
+      groups.forEach(function (g) { g.forEach(function (id) { var e = edge(id); if (e) e.classList.add("is-on"); }); });
+      return groups.reduce(function (p, g) {
+        return p.then(function () { return Promise.all(g.map(function (id) { return travel(edge(id), token); })); });
+      }, Promise.resolve());
+    }
+
+    function setPlaying(on, label) {
+      fig.classList.toggle("is-playing", on);
+      if (playLabel) playLabel.textContent = label;
+    }
+
+    function play() {
+      var token = ++run;
+      played = true;
+      setPlaying(true, "Pause");
+      var chain = Promise.resolve();
+      stepButtons.forEach(function (_, i) {
+        chain = chain.then(function () {
+          if (token !== run) return;
+          return activate(i, token).then(function () { return token === run ? wait(reduceMotion.matches ? 2200 : 1300) : null; });
+        });
+      });
+      chain.then(function () { if (token === run) setPlaying(false, "Replay"); });
+    }
+
+    if (playButton) {
+      playButton.addEventListener("click", function () {
+        if (fig.classList.contains("is-playing")) { run++; setPlaying(false, "Play the flow"); }
+        else play();
+      });
+    }
+    stepButtons.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        var token = ++run;
+        played = true;
+        setPlaying(false, "Play the flow");
+        activate(i, token);
+      });
+    });
+
+    // Play once, the first time a flow with steps scrolls well into view.
+    if (stepButtons.length && "IntersectionObserver" in window && !reduceMotion.matches) {
+      var seen = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && !played) { play(); seen.disconnect(); }
+      }, { threshold: 0.6 });
+      seen.observe(fig.querySelector(".flow__canvas"));
+    }
+  });
+
+  // ---------- charts: bars grow in when scrolled into view ----------
+  document.querySelectorAll("[data-chart]").forEach(function (chart) {
+    if (!("IntersectionObserver" in window)) { chart.classList.add("is-visible"); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[0].isIntersecting) { chart.classList.add("is-visible"); io.disconnect(); }
+    }, { threshold: 0.4 });
+    io.observe(chart);
+  });
+
   // ---------- soft glow that follows the pointer on panels ----------
   if (finePointer.matches && !reduceMotion.matches) {
     document.querySelectorAll("[data-glow]").forEach(function (el) {

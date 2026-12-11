@@ -36,9 +36,10 @@ CASE = {
             ]),
         ]),
         ("architecture", "Architecture", [
-            ("diagram", "us"),
+            ("flow", "us-check"),
             ("p", "The model is used exactly once per intent: it compiles the PR description into a schema-checked list of checks (CSS value, text, visibility, attribute, accessible name), which map one-to-one onto Playwright assertions. Re-running a check replays the cached assertions with zero model calls. Anything outside that vocabulary is reported as unverifiable, never silently passed."),
-            ("p", "The same pipeline runs as a service: a FastAPI endpoint enqueues jobs in PostgreSQL, workers render in sandboxed browsers, and results go to an idempotent GitHub check run. The service is tested end to end locally; the GitHub App itself hasn't been connected to a real repository yet."),
+            ("p", "The same pipeline runs as a service: a FastAPI endpoint enqueues jobs in PostgreSQL, workers render in sandboxed browsers, and results go to an idempotent GitHub check run. The service is tested end to end locally; the GitHub App itself hasn't been connected to a real repository yet. The part I tested hardest is what happens when a worker dies mid-check:"),
+            ("flow", "us-service"),
         ]),
         ("decisions", "Decisions and trade-offs", [
             ("decisions", [
@@ -89,17 +90,10 @@ CASE = {
             ]),
         ]),
         ("evidence", "Evidence", [
-            ("table", {
-                "caption": "Benchmark: 19 PRs on 5 pages (10 synthetic, 9 on Bootstrap's official examples), 23 labeled regressions across 3 viewports. Fresh run, Dec 2026.",
-                "head": ["Method", "Regressions caught", "False findings", "Clean PRs flagged"],
-                "rows": [
-                    ["Pixel diff only (classic tool)", "5 / 23", "375", "4 / 8"],
-                    ["Structure + geometry", "20 / 23", "0", "0 / 8"],
-                    ["Layered (UI Sentinel)", "23 / 23", "0", "0 / 8"],
-                    ["Layered, real pages before any fixes (held out)", "10 / 11", "22", "2 / 4"],
-                ],
-            }),
-            ("p", "The last row is the honest one: the real pages were held out, and the first run on them caught 10 of 11 regressions but raised 22 false findings. After the fixes above they became part of the development set, so the 23 of 23 is not a generalization number. The next step is a fresh held-out batch written after a code freeze, labeled blind by a second person."),
+            ("charts", ["us-recall", "us-fp"]),
+            ("p", "The honest number is the held-out one: the real pages were held out, and the first run on them caught 10 of 11 regressions but raised 22 false findings. After the fixes above they became part of the development set, so 23 of 23 is not a generalization number. The next step is a fresh held-out batch written after a code freeze, labeled blind by a second person."),
+            ("p", "The scaling fix, measured the same way before and after:"),
+            ("chart", "us-scale"),
             ("stats", [("183", "tests across unit, browser, embedded-Postgres and Docker suites"), ("1,385", "mutants; survivors cut from 43% to 31%"), ("99 → 0", "of 99 noisy re-renders with a false finding, controls off vs on"), ("~5 s", "per PR for 3 viewports, both renders and all diffs")]),
             ("p", "Beyond the tests: fault injection found two tests that passed for the wrong reason (one sandbox test passed with the sandbox removed), and a differential run against the open-source ui-diff agrees on every case both detect; ui-diff misses both occlusion bugs."),
             ("callout", "Not measured yet: the model's checklist quality and cost. The compile step is built and tested with a fake client, but it hasn't been run against the real API, so every number above uses either the benchmark's labels or a hand-written checklist."),

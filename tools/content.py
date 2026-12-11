@@ -41,8 +41,10 @@ CASES.append({
             ("p", "Two things had to be true for the product to be trustworthy. Official facts, like the word count for a writing task or how a score maps to NCLC, must never come from a model. And whatever the model says about a learner's answer has to be checked before it changes their record."),
         ]),
         ("architecture", "Architecture", [
-            ("diagram", "tcf"),
+            ("flow", "tcf-arch"),
             ("p", "A modular monolith. Route handlers are thin (22 of them, behind one <code>handle()</code> that requires a session, guests included, and maps domain errors to status codes). Services orchestrate; the domain layer is pure logic with no I/O, which is why the planner, mastery model and grading state machine are easy to test. Postgres holds 23 tables across 9 migrations."),
+            ("p", "The flow that matters most is grading, because it's where a model could quietly corrupt a learner's record:"),
+            ("flow", "tcf-grade"),
         ]),
         ("decisions", "Decisions and trade-offs", [
             ("decisions", [
@@ -95,6 +97,7 @@ CASES.append({
             ("p", "The integration tests use embedded Postgres, a deterministic mock model and the real auth library, so the full loop (plan, answer, grade, schedule a review) runs without network calls. Typecheck and lint are clean. There is no CI yet; the deploy runs migrations and the build."),
             ("p", "I also built the first evaluation set for the grader: 57 synthetic cases, including five adversarial ones that try to inject instructions through the learner's answer, and scoring for error recall, false corrections and unsupported claims. The runner is not built yet, so I don't claim an accuracy number."),
             ("p", "Vocabulary coverage is the one product metric I could measure without users: the share of running words a learner would know in 31 held-out quebec.ca documents. A 365-word life-in-Canada supplement, sized by a split-half simulation, raised B2 coverage from 89.8% to 93.9%."),
+            ("chart", "tcf-coverage"),
         ]),
         ("design", "Design details", [
             ("figures", [("/img/tcf/onboarding.jpg", "Onboarding asks three questions. It replaced an 11-field form."), ("/img/tcf/path.jpg", "The path from zero to B2: 63 lessons in 19 units, unlocked by evidence.")]),
@@ -141,9 +144,11 @@ CASES.append({
         ("context", "Context", [
             ("p", "Kueue decides when a batch or ML job may start, based on quota. When it holds one back, the job is suspended or its pods are gated, and nothing useful shows up in pod events. The real reason sits in a <code>Workload</code>, its <code>LocalQueue</code>, the <code>ClusterQueue</code>, the queue's cohort and its admission checks. Diagnosing it means knowing that object model and walking a decision tree with <code>kubectl</code>."),
             ("p", "I chose HolmesGPT because it already reasons over Kubernetes with tools; what it lacked was a way to see Kueue. The design goal was an agent whose answer an on-call engineer can verify: the exact condition, message and numbers, not just “the job is pending”."),
+            ("p", "Each failure leaves its evidence on a different object, which is what the toolset has to reach:"),
+            ("flow", "kq-chain"),
         ]),
         ("architecture", "How it works", [
-            ("diagram", "kueue"),
+            ("flow", "kq-request"),
             ("p", "Each tool is a short Bash script that runs only <code>kubectl get</code> and <code>jq</code>. The instructions tell the model where to start (find the Workload) and how to branch on its conditions: quota not reserved, an admission check pending, evicted, or admitted but unschedulable. Pending order comes from Kueue's visibility API, trying v1beta2 and then v1beta1."),
         ]),
         ("decisions", "Decisions and trade-offs", [
@@ -233,7 +238,7 @@ CASES.append({
             ("p", "I built this for my own internship search, then generalised it. The question that shaped it: what would an interviewer for <em>this</em> level actually look for? <code>src/target.js</code> defines that bar once (fundamentals, readable code with edge-case testing, communication, ownership of resume projects) and explicitly tells every grader not to penalise the absence of senior-level experience."),
         ]),
         ("architecture", "Architecture", [
-            ("diagram", "prep"),
+            ("flow", "prep-fan"),
             ("p", "The Rust side handles everything a browser shouldn't: proxying the three LLM APIs (avoiding CORS), streaming tokens back over Tauri channels with a hand-written server-sent-events parser, fetching web pages and stripping them to text, and extracting text from PDFs. The interface is plain JavaScript modules with no framework, and also runs in a browser for development."),
         ]),
         ("decisions", "Decisions and trade-offs", [
@@ -253,6 +258,7 @@ CASES.append({
             ]),
         ]),
         ("problems", "Hard problems", [
+            ("flow", "prep-parse"),
             ("problems", [
                 {"title": "One malformed response, a whole quiz lost",
                  "symptom": "Quiz generation sometimes returned truncated or slightly broken JSON, and a single <code>JSON.parse</code> failure threw away all ten questions.",
@@ -311,7 +317,7 @@ CASES.append({
             ("p", "I wanted the feeling of a patient tutor pointing at one line at a time. The hard part was making the animation, the explanation and the highlighted line agree at every single step."),
         ]),
         ("architecture", "How it works", [
-            ("diagram", "trace"),
+            ("flow", "trace-build"),
             ("p", "The Python on screen is text. A hand-written JavaScript version of the same algorithm runs on your input, and at every point where a Python line would run it records a complete snapshot: line, phase, both explanations, variables, pointers, call stack and visual state. Back, forward and scrubbing are just indexes into that list."),
         ]),
         ("decisions", "Decisions and trade-offs", [
@@ -374,8 +380,10 @@ CASES.append({
             ("p", "The first course, Stack Quest, goes from “what is a stack” to LeetCode 496 (Next Greater Element) in seven lessons of about three minutes. Every lesson ends on a skill the next one uses."),
         ]),
         ("architecture", "How it works", [
-            ("diagram", "algo"),
+            ("flow", "algo-card"),
             ("p", "Lessons are data: an array of cards, each with a type. A small registry maps each type to a renderer that returns the card's element and a <code>check()</code> function, so adding a new kind of puzzle means registering one renderer."),
+            ("p", "The recursion playground is a second pipeline, from your code to a call tree:"),
+            ("flow", "algo-play"),
         ]),
         ("decisions", "Decisions and trade-offs", [
             ("decisions", [

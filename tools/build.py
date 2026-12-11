@@ -35,6 +35,8 @@ except FileNotFoundError:
 
 from components import compare, terminal_switch  # noqa: E402  (tools/ is on sys.path)
 from diagrams import DIAGRAMS  # noqa: E402
+from flowdefs import FLOWS  # noqa: E402
+from charts import CHARTS  # noqa: E402
 
 esc = html.escape
 
@@ -136,6 +138,12 @@ def block(kind: str, value) -> str:
         return f'<p class="callout">{value}</p>'
     if kind == "list":
         return '<ul class="bullets">' + "".join(f"<li>{v}</li>" for v in value) + "</ul>"
+    if kind == "flow":
+        return FLOWS[value]
+    if kind == "chart":
+        return CHARTS[value]
+    if kind == "charts":
+        return '<div class="charts">' + "".join(CHARTS[v] for v in value) + "</div>"
     if kind == "diagram":
         return f'<figure class="diagram">{DIAGRAMS[value]}</figure>'
     if kind == "table":

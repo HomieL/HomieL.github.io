@@ -15,9 +15,9 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+  <script>(function(){var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("seed");if(t==="light"||t==="dark")d.dataset.theme=t;if(s)d.dataset.seed=s;})();</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,10 @@
         <li><a href="mailto:adalyn.design@gmail.com">Contact</a></li>
       </ul>
     </nav>
-    <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
+    <div class="nav__tools">
+      <div class="seeds" role="group" aria-label="Accent color"><button class="seed" type="button" data-seed="terracotta" style="--seed-h: 40" aria-label="Terracotta accent" title="Terracotta accent" aria-pressed="false"></button><button class="seed" type="button" data-seed="blue" style="--seed-h: 255" aria-label="Blue accent" title="Blue accent" aria-pressed="false"></button><button class="seed" type="button" data-seed="green" style="--seed-h: 155" aria-label="Green accent" title="Green accent" aria-pressed="false"></button><button class="seed" type="button" data-seed="violet" style="--seed-h: 300" aria-label="Violet accent" title="Violet accent" aria-pressed="false"></button></div>
+      <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__icon" aria-hidden="true"></span></button>
+    </div>
   </header>
   <main id="main">
 
@@ -39,13 +42,25 @@
         <p class="label">Product designer → software engineer</p>
         <h1 id="hero-title" class="display">Hi, I’m Adalyn.</h1>
         <p class="lead">I design and build software for the moment someone gets stuck, and I try to be <mark class="kind">kind</mark> to them while they are.</p>
+        <p class="actions"><a class="btn btn--filled" href="#work">See my work <span aria-hidden="true">↓</span></a><a class="btn btn--tonal" href="mailto:adalyn.design@gmail.com">Email me</a></p>
       </div>
-      <dl class="facts">
-        <div class="facts__row"><dt>Now</dt><dd>M.S. Computer Science at Northeastern, GPA 4.0</dd></div>
-        <div class="facts__row"><dt>Before</dt><dd>Five years in product design, at Comcast and startups</dd></div>
-        <div class="facts__row"><dt>Seeking</dt><dd><span class="dot" aria-hidden="true"></span>Summer 2027 SDE internship</dd></div>
-        <div class="facts__row"><dt>Based</dt><dd>San Francisco Bay Area</dd></div>
-      </dl>
+      <div class="bento">
+        <figure class="tile tile--compare">
+          <div class="compare" style="--pos: 55%">
+  <img class="compare__img" src="/img/ui-sentinel/pixels.png" width="390" height="720" alt="Classic pixel diff of the PR: the button, the description and the footer are all outlined in red." loading="eager">
+  <div class="compare__over"><img class="compare__img" src="/img/ui-sentinel/verdict.png" width="390" height="720" alt="UI Sentinel's verdict on the same PR: the button outlined as an intended change, and the truncated price outlined as the one regression." loading="eager"></div>
+  <span class="compare__tag compare__tag--l">UI Sentinel</span>
+  <span class="compare__tag compare__tag--r">Pixel diff</span>
+  <span class="compare__handle" aria-hidden="true"></span>
+  <input class="compare__range" type="range" min="0" max="100" value="55" aria-label="Slide to compare UI Sentinel's verdict (left) with a classic pixel diff (right)">
+</div>
+          <figcaption><span class="label">Try it</span> Drag across one real PR. A pixel diff marks everything; <a href="/work/ui-sentinel/">UI Sentinel</a> finds the one regression.</figcaption>
+        </figure>
+        <div class="tile tile--primary"><p class="label">Seeking</p><p class="tile__big"><span class="dot" aria-hidden="true"></span>Summer 2027 SDE internship</p></div>
+        <div class="tile"><p class="label">Now</p><p class="tile__big">M.S. Computer Science</p><p>Northeastern · GPA 4.0</p></div>
+        <div class="tile"><p class="label">Before</p><p class="tile__big">5 years of product design</p><p>Comcast / Xfinity and startups</p></div>
+        <div class="tile"><p class="label">Based</p><p class="tile__big">San Francisco Bay Area</p></div>
+      </div>
     </section>
 
     <section id="work" class="section wrap" aria-labelledby="work-title">
@@ -53,75 +68,94 @@
         <h2 id="work-title" class="title">Selected work</h2>
         <p class="label">6 projects · full case studies</p>
       </div>
+      <div class="chips chips--filter" role="group" aria-label="Filter projects"><button class="chip" type="button" data-filter="all" aria-pressed="true">All</button><button class="chip" type="button" data-filter="ai" aria-pressed="false">AI &amp; agents</button><button class="chip" type="button" data-filter="devtools" aria-pressed="false">Developer tools &amp; infra</button><button class="chip" type="button" data-filter="learning" aria-pressed="false">Learning</button></div>
       <div class="features">
-        <article class="feature">
-          <a class="feature__visual" href="/work/tcf-coach/" tabindex="-1" aria-hidden="true"><div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>tcf-coach-dun.vercel.app</span></div><div class="window__view"><img src="/img/tcf/today.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="TCF Coach&#x27;s Today screen: the next lesson, today&#x27;s plan, a daily goal, weak spots and coming lessons."></div></div></a>
+        <article class="feature reveal" data-tags="ai learning">
+          <a class="feature__visual" href="/work/tcf-coach/" tabindex="-1" aria-hidden="true" style="view-transition-name: shot-tcf-coach"><div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>tcf-coach-dun.vercel.app</span></div><div class="window__view"><img src="/img/tcf/today.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="TCF Coach&#x27;s Today screen: the next lesson, today&#x27;s plan, a daily goal, weak spots and coming lessons."></div></div></a>
           <div class="feature__text">
             <p class="label"><span class="feature__n">01</span> AI learning product · Full stack</p>
-            <h3><a href="/work/tcf-coach/">TCF Coach</a></h3>
+            <h3><a href="/work/tcf-coach/" style="view-transition-name: title-tcf-coach">TCF Coach</a></h3>
             <p class="feature__line">A French exam coach that remembers what you got wrong, built so the AI can suggest but never write to your learning record.</p>
             <ul class="proof"><li>222 passing tests</li><li>Live, try it without an account</li><li>The model proposes, the app decides</li></ul>
-            <p class="links"><a href="/work/tcf-coach/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn btn--tonal" href="/work/tcf-coach/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
-        <article class="feature feature--flip">
-          <a class="feature__visual" href="/work/ui-sentinel/" tabindex="-1" aria-hidden="true"><div class="phones phones--cover"><figure class="phone phone--key"><div class="phone__img"><img src="/img/ui-sentinel/verdict.png" width="390" height="720" loading="lazy" decoding="async" alt="One intended change (orange), one regression: price truncated (red)."></div><figcaption><span class="label">UI Sentinel</span></figcaption></figure><figure class="phone"><div class="phone__img"><img src="/img/ui-sentinel/pixels.png" width="390" height="720" loading="lazy" decoding="async" alt="Everything that moved is red, so the real bug hides."></div><figcaption><span class="label">Classic pixel diff</span></figcaption></figure></div></a>
+        <article class="feature reveal feature--flip" data-tags="ai devtools">
+          <a class="feature__visual" href="/work/ui-sentinel/" tabindex="-1" aria-hidden="true" style="view-transition-name: shot-ui-sentinel"><div class="phones phones--cover"><figure class="phone phone--key"><div class="phone__img"><img src="/img/ui-sentinel/verdict.png" width="390" height="720" loading="lazy" decoding="async" alt="One intended change (orange), one regression: price truncated (red)."></div><figcaption><span class="label">UI Sentinel</span></figcaption></figure><figure class="phone"><div class="phone__img"><img src="/img/ui-sentinel/pixels.png" width="390" height="720" loading="lazy" decoding="async" alt="Everything that moved is red, so the real bug hides."></div><figcaption><span class="label">Classic pixel diff</span></figcaption></figure></div></a>
           <div class="feature__text">
             <p class="label"><span class="feature__n">02</span> Developer tools · AI code review · Python</p>
-            <h3><a href="/work/ui-sentinel/">UI Sentinel</a></h3>
+            <h3><a href="/work/ui-sentinel/" style="view-transition-name: title-ui-sentinel">UI Sentinel</a></h3>
             <p class="feature__line">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
             <ul class="proof"><li>Caught 10 of 11 regressions on real pages it had never seen</li><li>Traced a scaling ceiling to the GIL; 7× throughput</li><li>183 tests, plus mutation testing</li></ul>
-            <p class="links"><a href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn btn--tonal" href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
-        <article class="feature">
-          <a class="feature__visual" href="/work/kueue-toolset/" tabindex="-1" aria-hidden="true"><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type><pre aria-label="Transcript of a real HolmesGPT run on a kind cluster"><span class="tl"><b class="ok">$</b> holmes ask &quot;Why is the Job gpu-train in ml-team stuck Pending?&quot;</span>
+        <article class="feature reveal" data-tags="ai devtools">
+          <div class="feature__visual"><div class="term-switch term-switch--compact" data-term-switch><div class="chips" role="group" aria-label="Choose a real run"><button class="chip" type="button" data-scn="quota" aria-pressed="true">Quota exceeded</button><button class="chip" type="button" data-scn="typo" aria-pressed="false">Queue name typo</button><button class="chip" type="button" data-scn="preempt" aria-pressed="false">Preempted</button></div><div class="term-switch__win" style="view-transition-name: shot-kueue-toolset"><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real HolmesGPT run on a kind cluster"><pre data-scn="quota"><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;gpu-train&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
 <span class="tl"> </span>
-<span class="tl">The Job gpu-train in namespace ml-team is stuck because</span>
-<span class="tl">insufficient GPU quota is available in the ClusterQueue.</span>
+<span class="tl">The Job gpu-train in namespace ml-team is stuck because insufficient GPU quota is available in the ClusterQueue.</span>
 <span class="tl"> </span>
 <span class="tl dim">Evidence from Workload job-gpu-train-7bf21:</span>
-<span class="tl"><b class="hot">  QuotaReserved=False</b></span>
-<span class="tl">  insufficient quota for example.com/fake-gpu in flavor</span>
-<span class="tl">  default-flavor ... podset request (3) &gt; maximum capacity (2)</span>
+<span class="tl"><b class="hot">The QuotaReserved condition is False with this message:</b></span>
+<span class="tl">  couldn&#x27;t assign flavors to pod set main: insufficient quota for example.com/fake-gpu in flavor default-flavor, … current podset request (3) &gt; maximum capacity (2)</span>
 <span class="tl"> </span>
-<span class="tl">Fix: 1. Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
-<span class="tl">     2. Increase the ClusterQueue&#x27;s GPU quota to at least 3</span>
-<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></a>
+<span class="tl">Fix: 1 Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
+<span class="tl">     2 Increase the ClusterQueue&#x27;s GPU quota for the default-flavor to at least 3</span>
+<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><pre data-scn="typo" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;nightly-eval&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
+<span class="tl"> </span>
+<span class="tl">The Job &#x27;nightly-eval&#x27; is stuck in Pending due to a queue misconfiguration.</span>
+<span class="tl"> </span>
+<span class="tl"> • LocalQueue team-c-queue points to ClusterQueue gpu-cluster-qeue (typo: &quot;qeue&quot;)</span>
+<span class="tl"> • The actual ClusterQueue is named gpu-cluster-queue (correct spelling: &quot;queue&quot;)</span>
+<span class="tl"><b class="hot"> • LocalQueue status shows: Active: False with reason ClusterQueueDoesNotExist</b></span>
+<span class="tl"> </span>
+<span class="tl dim">Fix:</span>
+<span class="tl"> kubectl patch localqueue team-c-queue -n ml-team --type=&#x27;json&#x27; -p=&#x27;[{&quot;op&quot;: &quot;replace&quot;, &quot;path&quot;: &quot;/spec/clusterQueue&quot;, &quot;value&quot;: &quot;gpu-cluster-queue&quot;}]&#x27;</span>
+<span class="tl"><b class="root">ROOT_CAUSE: queue_misconfigured</b></span></pre><pre data-scn="preempt" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;lowpri-sweep&#x27; in namespace &#x27;ml-team&#x27; was running but is now stuck in Pending again. …&quot;</span>
+<span class="tl"> </span>
+<span class="tl">The job lowpri-sweep in namespace ml-team was preempted by a higher-priority job and cannot be re-admitted due to insufficient quota.</span>
+<span class="tl"> </span>
+<span class="tl"> 1 41s ago: lowpri-sweep was initially admitted and started running (priority: 100)</span>
+<span class="tl"> 2 33s ago: Higher-priority job highpri-train (priority: 1000) arrived and needed resources</span>
+<span class="tl"> 3 33s ago: Kueue preempted lowpri-sweep to make room for highpri-train</span>
+<span class="tl"> </span>
+<span class="tl"><b class="hot"> • Evicted: True - &quot;Preempted to accommodate a workload (UID: 6979bbe6-…) due to prioritization in the ClusterQueue&quot;</b></span>
+<span class="tl"> • QuotaReserved: False - &quot;insufficient unused quota for example.com/fake-gpu in flavor default-flavor, 1 more needed&quot;</span>
+<span class="tl"><b class="root">ROOT_CAUSE: preempted_by_higher_priority</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div></div>
           <div class="feature__text">
             <p class="label"><span class="feature__n">03</span> AI agents · Kubernetes · Open source</p>
-            <h3><a href="/work/kueue-toolset/">Kueue toolset for HolmesGPT</a></h3>
+            <h3><a href="/work/kueue-toolset/" style="view-transition-name: title-kueue-toolset">Kueue toolset for HolmesGPT</a></h3>
             <p class="feature__line">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</p>
             <ul class="proof"><li>Upstream PR to a CNCF Sandbox project</li><li>125 offline tests, 48 of them injection attempts</li><li>6 failure scenarios on real Kueue</li></ul>
-            <p class="links"><a href="/work/kueue-toolset/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn btn--tonal" href="/work/kueue-toolset/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
       </div>
-      <h3 class="subhead label">More projects</h3>
+      <h3 class="subhead label" data-subhead>More projects</h3>
       <div class="cards">
-        <article class="card">
+        <article class="card reveal" data-tags="ai learning">
           <a href="/work/interview-prep/" class="card__link">
-            <span class="card__img"><img src="/img/prep/coding.jpg" width="1280" height="860" loading="lazy" decoding="async" alt="Coding Practice: a Two Sum problem with an approach box, a four-language editor, hints and Submit for review."></span>
+            <span class="card__img" style="view-transition-name: shot-interview-prep"><img src="/img/prep/coding.jpg" width="1280" height="860" loading="lazy" decoding="async" alt="Coding Practice: a Two Sum problem with an approach box, a four-language editor, hints and Submit for review."></span>
             <span class="label">Desktop app · Rust · LLM</span>
-            <strong>Adalyn Interview Prep</strong>
+            <strong style="view-transition-name: title-interview-prep">Adalyn Interview Prep</strong>
             <span class="card__line">A desktop interview coach with a Rust backend, three LLM providers, and parsing that keeps one malformed response from sinking a quiz.</span>
             <span class="card__points">Tauri 2 with 21 Rust commands · Claude, Gemini and OpenAI</span>
           </a>
         </article>
-        <article class="card">
+        <article class="card reveal" data-tags="learning">
           <a href="/work/trace-run/" class="card__link">
-            <span class="card__img"><img src="/img/trace/islands.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="trace.run stepping through Number of Islands: pattern tags, Python code, Bit&#x27;s explanation and the grid."></span>
+            <span class="card__img" style="view-transition-name: shot-trace-run"><img src="/img/trace/islands.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="trace.run stepping through Number of Islands: pattern tags, Python code, Bit&#x27;s explanation and the grid."></span>
             <span class="label">Learning tool · Visualization</span>
-            <strong>trace.run</strong>
+            <strong style="view-transition-name: title-trace-run">trace.run</strong>
             <span class="card__line">Interview algorithms, one line at a time, narrated by a small robot named Bit.</span>
             <span class="card__points">11 problems, 781 narrated steps · One file, no build step</span>
           </a>
         </article>
-        <article class="card">
+        <article class="card reveal" data-tags="learning">
           <a href="/work/algoquest/" class="card__link">
-            <span class="card__img"><img src="/img/algo/map.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="AlgoQuest&#x27;s course map with a friendly green mascot and course cards."></span>
+            <span class="card__img" style="view-transition-name: shot-algoquest"><img src="/img/algo/map.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="AlgoQuest&#x27;s course map with a friendly green mascot and course cards."></span>
             <span class="label">Learning game</span>
-            <strong>AlgoQuest</strong>
+            <strong style="view-transition-name: title-algoquest">AlgoQuest</strong>
             <span class="card__line">Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.</span>
             <span class="card__points">43 cards of 8 types · A recursion tree for your own Python</span>
           </a>
@@ -133,7 +167,7 @@
       <div class="section__head"><h2 id="about-title" class="title">About</h2></div>
       <div class="about-teaser__body">
         <p class="lead">I studied how people think (cognitive science and HCI), then spent five years designing products, from Xfinity onboarding on iOS and Android to conversational flows and an AI telemetry platform. I kept wanting to build the thing myself, so now I do.</p>
-        <p class="links"><a href="/about/">More about me <span aria-hidden="true">→</span></a></p>
+        <p class="actions"><a class="btn btn--tonal" href="/about/">More about me <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
 
@@ -145,7 +179,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

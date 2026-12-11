@@ -136,7 +136,7 @@ CASES.append({
         "built": "Six read-only tools that walk from a job to its Workload, queues, admission checks, pod group and events, plus instructions for reading Kueue's status in the right order. Six reproducible failure scenarios on real Kueue, an offline test suite, and least-privilege RBAC.",
         "evidence": [("6 / 6", "scenarios diagnosed by real HolmesGPT on a kind cluster (first version)"), ("125", "offline tests in 12 s, including 48 injection attempts"), ("14", "review findings over 3 rounds, all addressed")],
     },
-    "hero": {"terminal": True, "url": "zsh — kind-kueue-demo", "caption": "A real run on a kind cluster: HolmesGPT cites the exact Kueue condition and quota numbers."},
+    "hero": {"terminal": True, "url": "zsh — kind-kueue-demo", "caption": "Three real runs on a kind cluster with the first version of the toolset. Pick a scenario: HolmesGPT cites the exact Kueue condition, quota numbers or event. Excerpts, with omissions marked …"},
     "sections": [
         ("context", "Context", [
             ("p", "Kueue decides when a batch or ML job may start, based on quota. When it holds one back, the job is suspended or its pods are gated, and nothing useful shows up in pod events. The real reason sits in a <code>Workload</code>, its <code>LocalQueue</code>, the <code>ClusterQueue</code>, the queue's cohort and its admission checks. Diagnosing it means knowing that object model and walking a decision tree with <code>kubectl</code>."),

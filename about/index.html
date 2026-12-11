@@ -15,9 +15,9 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+  <script>(function(){var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("seed");if(t==="light"||t==="dark")d.dataset.theme=t;if(s)d.dataset.seed=s;})();</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -30,7 +30,10 @@
         <li><a href="mailto:adalyn.design@gmail.com">Contact</a></li>
       </ul>
     </nav>
-    <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
+    <div class="nav__tools">
+      <div class="seeds" role="group" aria-label="Accent color"><button class="seed" type="button" data-seed="terracotta" style="--seed-h: 40" aria-label="Terracotta accent" title="Terracotta accent" aria-pressed="false"></button><button class="seed" type="button" data-seed="blue" style="--seed-h: 255" aria-label="Blue accent" title="Blue accent" aria-pressed="false"></button><button class="seed" type="button" data-seed="green" style="--seed-h: 155" aria-label="Green accent" title="Green accent" aria-pressed="false"></button><button class="seed" type="button" data-seed="violet" style="--seed-h: 300" aria-label="Violet accent" title="Violet accent" aria-pressed="false"></button></div>
+      <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__icon" aria-hidden="true"></span></button>
+    </div>
   </header>
   <main id="main">
 
@@ -80,7 +83,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

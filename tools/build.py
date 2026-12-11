@@ -33,7 +33,14 @@ try:
 except FileNotFoundError:
     pass
 
-from diagrams import DIAGRAMS  # noqa: E402  (tools/ is on sys.path when run as a script)
+from components import compare, terminal_switch  # noqa: E402  (tools/ is on sys.path)
+from diagrams import DIAGRAMS  # noqa: E402
+
+# Filter chips on the home page; every case belongs to one or more groups.
+FILTERS = [("all", "All"), ("ai", "AI & agents"), ("devtools", "Developer tools & infra"), ("learning", "Learning")]
+TAGS = {"tcf-coach": "ai learning", "ui-sentinel": "ai devtools", "kueue-toolset": "ai devtools",
+        "interview-prep": "ai learning", "trace-run": "learning", "algoquest": "learning"}
+SEEDS = [("terracotta", "Terracotta", 40), ("blue", "Blue", 255), ("green", "Green", 155), ("violet", "Violet", 300)]
 
 esc = html.escape
 
@@ -47,6 +54,7 @@ def page(title: str, desc: str, body: str, current: str, path: str) -> str:
         cur = ' aria-current="page"' if key == current else ""
         return f'<li><a href="{href}"{cur}>{label}</a></li>'
 
+    seeds = "".join(f'<button class="seed" type="button" data-seed="{k}" style="--seed-h: {h}" aria-label="{n} accent" title="{n} accent" aria-pressed="false"></button>' for k, n, h in SEEDS)
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -64,9 +72,9 @@ def page(title: str, desc: str, body: str, current: str, path: str) -> str:
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
-  <script>(function(){{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}})();</script>
+  <script>(function(){{var d=document.documentElement,t=localStorage.getItem("theme"),s=localStorage.getItem("seed");if(t==="light"||t==="dark")d.dataset.theme=t;if(s)d.dataset.seed=s;}})();</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -79,14 +87,17 @@ def page(title: str, desc: str, body: str, current: str, path: str) -> str:
         <li><a href="mailto:{C.EMAIL}">Contact</a></li>
       </ul>
     </nav>
-    <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
+    <div class="nav__tools">
+      <div class="seeds" role="group" aria-label="Accent color">{seeds}</div>
+      <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__icon" aria-hidden="true"></span></button>
+    </div>
   </header>
   <main id="main">
 {body}
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:{C.EMAIL}">{C.EMAIL}</a> · <a href="{C.LINKEDIN}">LinkedIn</a> · <a href="{C.GITHUB}">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>
@@ -210,30 +221,31 @@ def block(kind: str, value) -> str:
 
 def case_page(case: dict, nxt: dict) -> str:
     meta = "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in case["meta"])
-    links = "".join(f'<a href="{u}">{esc(t)} <span aria-hidden="true">↗</span></a>' for t, u in case["links"])
+    links = "".join(f'<a class="btn {"btn--filled" if i == 0 else "btn--tonal"}" href="{u}">{esc(t)} <span aria-hidden="true">↗</span></a>' for i, (t, u) in enumerate(case["links"]))
+    vt = f"shot-{case['slug']}"
     hero = case["hero"]
     if hero.get("terminal"):
-        visual = window(terminal(), hero["url"], "window--term")
+        visual = terminal_switch(window, vt=vt)
     elif hero.get("phones"):
-        visual = phones()
+        visual = f'<div style="view-transition-name: {vt}">{phones()}</div>'
     else:
-        visual = window(img(hero["img"], hero["caption"], eager=True), hero["url"])
+        visual = f'<div style="view-transition-name: {vt}">{window(img(hero["img"], hero["caption"], eager=True), hero["url"])}</div>'
     g = case["glance"]
     evidence = "".join(f'<li><strong>{esc(n)}</strong><span>{esc(l)}</span></li>' for n, l in g["evidence"])
     toc = "".join(f'<li><a href="#{sid}">{esc(t)}</a></li>' for sid, t, _ in case["sections"])
     sections = ""
     for sid, title, blocks in case["sections"]:
         inner = "".join(block(k, v) for k, v in blocks)
-        sections += f'<section id="{sid}" class="cs-section" aria-labelledby="{sid}-h"><h2 id="{sid}-h" class="cs-section__title">{esc(title)}</h2>{inner}</section>\n'
+        sections += f'<section id="{sid}" class="cs-section reveal" aria-labelledby="{sid}-h"><h2 id="{sid}-h" class="cs-section__title">{esc(title)}</h2>{inner}</section>\n'
 
     body = f"""
     <article class="case-study">
       <header class="cs-head wrap">
         <p class="label crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> {esc(case['title'])}</p>
         <p class="label cs-kicker">{esc(case['kicker'])}</p>
-        <h1 class="cs-title">{esc(case['title'])}</h1>
+        <h1 class="cs-title" style="view-transition-name: title-{case['slug']}">{esc(case['title'])}</h1>
         <p class="cs-lead">{case['oneliner']}</p>
-        <p class="links">{links}</p>
+        <p class="actions">{links}</p>
         <dl class="cs-meta">{meta}</dl>
       </header>
 
@@ -242,7 +254,7 @@ def case_page(case: dict, nxt: dict) -> str:
         <figcaption>{hero['caption']}</figcaption>
       </figure>
 
-      <section class="glance wrap" aria-label="At a glance">
+      <section class="glance wrap reveal" aria-label="At a glance">
         <div><p class="label">Problem</p><p>{g['problem']}</p></div>
         <div><p class="label">What I built</p><p>{g['built']}</p></div>
         <div><p class="label">Evidence</p><ul class="evidence">{evidence}</ul></div>
@@ -271,26 +283,28 @@ def home() -> str:
     others = [c for c in C.CASES if not c["featured"]]
 
     def cover(c: dict) -> str:
+        vt = f"shot-{c['slug']}"
+        link = f'<a class="feature__visual" href="/work/{c["slug"]}/" tabindex="-1" aria-hidden="true" style="view-transition-name: {vt}">'
         if c["hero"].get("phones"):
-            return '<div class="phones phones--cover">' + "".join(
+            return link + '<div class="phones phones--cover">' + "".join(
                 f'<figure class="phone{" phone--key" if i == 2 else ""}"><div class="phone__img">{img(src, alt)}</div><figcaption><span class="label">{esc(t)}</span></figcaption></figure>'
-                for i, (src, t, alt) in enumerate(PHONES) if i >= 2) + "</div>"
+                for i, (src, t, alt) in enumerate(PHONES) if i >= 2) + "</div></a>"
         if c.get("cover"):
-            return window(img(c["cover"], c["cover_alt"]), c["hero"].get("url", ""))
-        return window(terminal(), c["hero"]["url"], "window--term")
+            return link + window(img(c["cover"], c["cover_alt"]), c["hero"].get("url", "")) + "</a>"
+        return '<div class="feature__visual">' + terminal_switch(window, vt=vt, compact=True) + "</div>"
 
     feat = ""
     for i, c in enumerate(featured, 1):
         points = "".join(f"<li>{esc(p)}</li>" for p in c["card_points"])
         feat += f"""
-        <article class="feature{' feature--flip' if i % 2 == 0 else ''}">
-          <a class="feature__visual" href="/work/{c['slug']}/" tabindex="-1" aria-hidden="true">{cover(c)}</a>
+        <article class="feature reveal{' feature--flip' if i % 2 == 0 else ''}" data-tags="{TAGS[c['slug']]}">
+          {cover(c)}
           <div class="feature__text">
             <p class="label"><span class="feature__n">{i:02d}</span> {esc(c['kicker'])}</p>
-            <h3><a href="/work/{c['slug']}/">{esc(c['title'])}</a></h3>
+            <h3><a href="/work/{c['slug']}/" style="view-transition-name: title-{c['slug']}">{esc(c['title'])}</a></h3>
             <p class="feature__line">{c['oneliner']}</p>
             <ul class="proof">{points}</ul>
-            <p class="links"><a href="/work/{c['slug']}/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn btn--tonal" href="/work/{c['slug']}/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>"""
 
@@ -298,29 +312,35 @@ def home() -> str:
     for c in others:
         points = " · ".join(esc(p) for p in c["card_points"])
         more += f"""
-        <article class="card">
+        <article class="card reveal" data-tags="{TAGS[c['slug']]}">
           <a href="/work/{c['slug']}/" class="card__link">
-            <span class="card__img">{img(c['cover'], c['cover_alt'])}</span>
+            <span class="card__img" style="view-transition-name: shot-{c['slug']}">{img(c['cover'], c['cover_alt'])}</span>
             <span class="label">{esc(c['kicker'])}</span>
-            <strong>{esc(c['title'])}</strong>
+            <strong style="view-transition-name: title-{c['slug']}">{esc(c['title'])}</strong>
             <span class="card__line">{c['oneliner']}</span>
             <span class="card__points">{points}</span>
           </a>
         </article>"""
 
+    chips = "".join(f'<button class="chip" type="button" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">{esc(n)}</button>' for k, n in FILTERS)
     body = f"""
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero__intro">
         <p class="label">Product designer → software engineer</p>
         <h1 id="hero-title" class="display">Hi, I’m Adalyn.</h1>
         <p class="lead">I design and build software for the moment someone gets stuck, and I try to be <mark class="kind">kind</mark> to them while they are.</p>
+        <p class="actions"><a class="btn btn--filled" href="#work">See my work <span aria-hidden="true">↓</span></a><a class="btn btn--tonal" href="mailto:{C.EMAIL}">Email me</a></p>
       </div>
-      <dl class="facts">
-        <div class="facts__row"><dt>Now</dt><dd>M.S. Computer Science at Northeastern, GPA 4.0</dd></div>
-        <div class="facts__row"><dt>Before</dt><dd>Five years in product design, at Comcast and startups</dd></div>
-        <div class="facts__row"><dt>Seeking</dt><dd><span class="dot" aria-hidden="true"></span>Summer 2027 SDE internship</dd></div>
-        <div class="facts__row"><dt>Based</dt><dd>San Francisco Bay Area</dd></div>
-      </dl>
+      <div class="bento">
+        <figure class="tile tile--compare">
+          {compare()}
+          <figcaption><span class="label">Try it</span> Drag across one real PR. A pixel diff marks everything; <a href="/work/ui-sentinel/">UI Sentinel</a> finds the one regression.</figcaption>
+        </figure>
+        <div class="tile tile--primary"><p class="label">Seeking</p><p class="tile__big"><span class="dot" aria-hidden="true"></span>Summer 2027 SDE internship</p></div>
+        <div class="tile"><p class="label">Now</p><p class="tile__big">M.S. Computer Science</p><p>Northeastern · GPA 4.0</p></div>
+        <div class="tile"><p class="label">Before</p><p class="tile__big">5 years of product design</p><p>Comcast / Xfinity and startups</p></div>
+        <div class="tile"><p class="label">Based</p><p class="tile__big">San Francisco Bay Area</p></div>
+      </div>
     </section>
 
     <section id="work" class="section wrap" aria-labelledby="work-title">
@@ -328,9 +348,10 @@ def home() -> str:
         <h2 id="work-title" class="title">Selected work</h2>
         <p class="label">{len(C.CASES)} projects · full case studies</p>
       </div>
+      <div class="chips chips--filter" role="group" aria-label="Filter projects">{chips}</div>
       <div class="features">{feat}
       </div>
-      <h3 class="subhead label">More projects</h3>
+      <h3 class="subhead label" data-subhead>More projects</h3>
       <div class="cards">{more}
       </div>
     </section>
@@ -339,7 +360,7 @@ def home() -> str:
       <div class="section__head"><h2 id="about-title" class="title">About</h2></div>
       <div class="about-teaser__body">
         <p class="lead">I studied how people think (cognitive science and HCI), then spent five years designing products, from Xfinity onboarding on iOS and Android to conversational flows and an AI telemetry platform. I kept wanting to build the thing myself, so now I do.</p>
-        <p class="links"><a href="/about/">More about me <span aria-hidden="true">→</span></a></p>
+        <p class="actions"><a class="btn btn--tonal" href="/about/">More about me <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
 

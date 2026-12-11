@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
@@ -40,28 +40,46 @@
         <p class="label cs-kicker">AI agents · Kubernetes · Open source</p>
         <h1 class="cs-title">Kueue toolset for HolmesGPT</h1>
         <p class="cs-lead">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</p>
-        <p class="links"><a href="https://github.com/HomieL/holmesgpt-kueue-toolset">Package <span aria-hidden="true">↗</span></a><a href="https://github.com/HolmesGPT/holmesgpt/pull/2375">Upstream PR <span aria-hidden="true">↗</span></a></p>
+        <p class="actions"><a class="btn btn--primary" href="https://github.com/HomieL/holmesgpt-kueue-toolset">Package <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/HolmesGPT/holmesgpt/pull/2375">Upstream PR <span aria-hidden="true">↗</span></a></p>
         <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: design, implementation, evaluation, upstream PR</dd></div><div><dt>Timeline</dt><dd>Aug – Dec 2026</dd></div><div><dt>Stack</dt><dd>Kubernetes, Kueue v0.19, HolmesGPT, YAML, Bash, jq, Python, pytest, kind</dd></div><div><dt>Status</dt><dd>PR #2375 open upstream; installable package published</dd></div></dl>
       </header>
 
       <figure class="cs-hero wrap">
-        <div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type><pre aria-label="Transcript of a real HolmesGPT run on a kind cluster"><span class="tl"><b class="ok">$</b> holmes ask &quot;Why is the Job gpu-train in ml-team stuck Pending?&quot;</span>
+        <div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="quota" aria-pressed="true">Quota exceeded</button><button class="seg__btn" type="button" data-scn="typo" aria-pressed="false">Queue name typo</button><button class="seg__btn" type="button" data-scn="preempt" aria-pressed="false">Preempted</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real HolmesGPT run on a kind cluster"><pre data-scn="quota"><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;gpu-train&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
 <span class="tl"> </span>
-<span class="tl">The Job gpu-train in namespace ml-team is stuck because</span>
-<span class="tl">insufficient GPU quota is available in the ClusterQueue.</span>
+<span class="tl">The Job gpu-train in namespace ml-team is stuck because insufficient GPU quota is available in the ClusterQueue.</span>
 <span class="tl"> </span>
 <span class="tl dim">Evidence from Workload job-gpu-train-7bf21:</span>
-<span class="tl"><b class="hot">  QuotaReserved=False</b></span>
-<span class="tl">  insufficient quota for example.com/fake-gpu in flavor</span>
-<span class="tl">  default-flavor ... podset request (3) &gt; maximum capacity (2)</span>
+<span class="tl"><b class="hot">The QuotaReserved condition is False with this message:</b></span>
+<span class="tl">  couldn&#x27;t assign flavors to pod set main: insufficient quota for example.com/fake-gpu in flavor default-flavor, … current podset request (3) &gt; maximum capacity (2)</span>
 <span class="tl"> </span>
-<span class="tl">Fix: 1. Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
-<span class="tl">     2. Increase the ClusterQueue&#x27;s GPU quota to at least 3</span>
-<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><button class="replay" type="button">Replay</button></div></div></div>
+<span class="tl">Fix: 1 Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
+<span class="tl">     2 Increase the ClusterQueue&#x27;s GPU quota for the default-flavor to at least 3</span>
+<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><pre data-scn="typo" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;nightly-eval&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
+<span class="tl"> </span>
+<span class="tl">The Job &#x27;nightly-eval&#x27; is stuck in Pending due to a queue misconfiguration.</span>
+<span class="tl"> </span>
+<span class="tl"> • LocalQueue team-c-queue points to ClusterQueue gpu-cluster-qeue (typo: &quot;qeue&quot;)</span>
+<span class="tl"> • The actual ClusterQueue is named gpu-cluster-queue (correct spelling: &quot;queue&quot;)</span>
+<span class="tl"><b class="hot"> • LocalQueue status shows: Active: False with reason ClusterQueueDoesNotExist</b></span>
+<span class="tl"> </span>
+<span class="tl dim">Fix:</span>
+<span class="tl"> kubectl patch localqueue team-c-queue -n ml-team --type=&#x27;json&#x27; -p=&#x27;[{&quot;op&quot;: &quot;replace&quot;, &quot;path&quot;: &quot;/spec/clusterQueue&quot;, &quot;value&quot;: &quot;gpu-cluster-queue&quot;}]&#x27;</span>
+<span class="tl"><b class="root">ROOT_CAUSE: queue_misconfigured</b></span></pre><pre data-scn="preempt" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;lowpri-sweep&#x27; in namespace &#x27;ml-team&#x27; was running but is now stuck in Pending again. …&quot;</span>
+<span class="tl"> </span>
+<span class="tl">The job lowpri-sweep in namespace ml-team was preempted by a higher-priority job and cannot be re-admitted due to insufficient quota.</span>
+<span class="tl"> </span>
+<span class="tl"> 1 41s ago: lowpri-sweep was initially admitted and started running (priority: 100)</span>
+<span class="tl"> 2 33s ago: Higher-priority job highpri-train (priority: 1000) arrived and needed resources</span>
+<span class="tl"> 3 33s ago: Kueue preempted lowpri-sweep to make room for highpri-train</span>
+<span class="tl"> </span>
+<span class="tl"><b class="hot"> • Evicted: True - &quot;Preempted to accommodate a workload (UID: 6979bbe6-…) due to prioritization in the ClusterQueue&quot;</b></span>
+<span class="tl"> • QuotaReserved: False - &quot;insufficient unused quota for example.com/fake-gpu in flavor default-flavor, 1 more needed&quot;</span>
+<span class="tl"><b class="root">ROOT_CAUSE: preempted_by_higher_priority</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div>
         <figcaption>A real run on a kind cluster: HolmesGPT cites the exact Kueue condition and quota numbers.</figcaption>
       </figure>
 
-      <section class="glance wrap" aria-label="At a glance">
+      <section class="glance wrap" data-glow aria-label="At a glance">
         <div><p class="label">Problem</p><p>Kueue holds batch and ML jobs back until quota is free. A held job looks like any other Pending job, and the reason lives in Kueue's own objects. HolmesGPT, a CNCF Sandbox AI agent for on-call engineers, had no Kueue tools, and its default permissions can't read them.</p></div>
         <div><p class="label">What I built</p><p>Six read-only tools that walk from a job to its Workload, queues, admission checks, pod group and events, plus instructions for reading Kueue's status in the right order. Six reproducible failure scenarios on real Kueue, an offline test suite, and least-privilege RBAC.</p></div>
         <div><p class="label">Evidence</p><ul class="evidence"><li><strong>6 / 6</strong><span>scenarios diagnosed by real HolmesGPT on a kind cluster (first version)</span></li><li><strong>125</strong><span>offline tests in 12 s, including 48 injection attempts</span></li><li><strong>14</strong><span>review findings over 3 rounds, all addressed</span></li></ul></div>
@@ -98,7 +116,7 @@
   <p class="decision__instead"><span class="label">Instead of</span> Tools that could fix what they find</p>
   <p>An on-call agent should explain, and a person should decide. The RBAC grants only get and list, and tests enforce both that and the scripts' use of <code>kubectl get</code> alone.</p>
 </article></div></section>
-<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem">
+<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem" data-glow>
   <h3>A teardown that hung forever</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Deleting a scenario's pods left them stuck in Terminating, which blocked every later run.</dd></div>
@@ -106,7 +124,7 @@
     <div><dt>Fix</dt><dd>Delete the Workload first, then the pods without waiting, then the namespace; poll for 60 s and fail loudly if anything remains.</dd></div>
   </dl>
   <p class="problem__ref label">eval 294 after_test</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>kubectl crashing with 11 MB in use</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Tools failed with <code>out of memory: cannot allocate 4194304-byte block (11599872 in use)</code>.</dd></div>
@@ -114,7 +132,7 @@
     <div><dt>Fix</dt><dd>Smaller, bounded queries in the toolset, and a higher limit in the local eval environment.</dd></div>
   </dl>
   <p class="problem__ref label">cluster/results logs</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>Evals failing with correct answers</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Every local eval was marked FAIL, although the transcripts held the right diagnosis.</dd></div>
@@ -122,7 +140,7 @@
     <div><dt>Fix</dt><dd>Set the grader's base URL explicitly.</dd></div>
   </dl>
   <p class="problem__ref label">eval environment</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>Scenarios that didn’t reproduce everywhere</h3>
   <dl>
     <div><dt>Symptom</dt><dd>The pod-group scenario reproduced only on a single-node cluster, and other setups failed Kueue's webhook.</dd></div>
@@ -144,7 +162,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
@@ -40,7 +40,7 @@
         <p class="label cs-kicker">Desktop app · Rust · LLM</p>
         <h1 class="cs-title">Adalyn Interview Prep</h1>
         <p class="cs-lead">A desktop interview coach with a Rust backend, three LLM providers, and parsing that keeps one malformed response from sinking a quiz.</p>
-        <p class="links"><a href="https://github.com/HomieL/adalyn-interview-prep">Source <span aria-hidden="true">↗</span></a></p>
+        <p class="actions"><a class="btn btn--primary" href="https://github.com/HomieL/adalyn-interview-prep">Source <span aria-hidden="true">↗</span></a></p>
         <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: design and engineering</dd></div><div><dt>Timeline</dt><dd>Feb – Sep 2026</dd></div><div><dt>Stack</dt><dd>Tauri 2, Rust, Vite, JavaScript, Claude, Gemini, OpenAI, Supabase (optional)</dd></div><div><dt>Status</dt><dd>Builds locally; installers not published</dd></div></dl>
       </header>
 
@@ -49,7 +49,7 @@
         <figcaption>Coding Practice: say the approach first, then code; the AI reviewer scores five dimensions on a 1–4 scale.</figcaption>
       </figure>
 
-      <section class="glance wrap" aria-label="At a glance">
+      <section class="glance wrap" data-glow aria-label="At a glance">
         <div><p class="label">Problem</p><p>Interview prep for an SDE internship is spread across coding sites, notes and chatbots, and generic AI feedback isn't calibrated to what an intern interview actually expects.</p></div>
         <div><p class="label">What I built</p><p>One desktop app for coding and OOD practice, resume deep dives, behavioral stories, job-post matching and study notes, with every prompt calibrated against one definition of the intern bar.</p></div>
         <div><p class="label">Evidence</p><ul class="evidence"><li><strong>21</strong><span>Tauri commands in a 1,042-line Rust backend</span></li><li><strong>17 · 10 · 16</strong><span>coding problems, OOD problems and behavioral questions built in</span></li><li><strong>~10.5k</strong><span>lines of JavaScript, Rust and CSS</span></li></ul></div>
@@ -81,7 +81,7 @@
   <p class="decision__instead"><span class="label">Instead of</span> Building an online judge</p>
   <p>A deliberate scope cut: the reviewer reads the approach and code like an interviewer would and scores correctness, complexity, edge cases, quality and communication. Running code is listed as out of scope.</p>
 </article></div></section>
-<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem">
+<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem" data-glow>
   <h3>One malformed response, a whole quiz lost</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Quiz generation sometimes returned truncated or slightly broken JSON, and a single <code>JSON.parse</code> failure threw away all ten questions.</dd></div>
@@ -89,7 +89,7 @@
     <div><dt>Fix</dt><dd>A layered parser: strip code fences, try a direct parse, salvage each complete question object one by one, then close a truncated array at the last brace. The quiz is generated as two halves in parallel, so one bad half still yields five questions.</dd></div>
   </dl>
   <p class="problem__ref label">src/quiz.js</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>Streaming without a library</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Tokens had to reach the interface as they arrived, from three providers with different event formats.</dd></div>
@@ -97,7 +97,7 @@
     <div><dt>Fix</dt><dd>The Rust side buffers bytes, emits only complete lines, and sends <code>Chunk</code> and <code>Done</code> events over a Tauri channel that the interface turns back into a promise.</dd></div>
   </dl>
   <p class="problem__ref label">src-tauri/src/lib.rs</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>Screenshots over the size limit</h3>
   <dl>
     <div><dt>Symptom</dt><dd>The image aggregator failed on large screenshots, and one bad image failed its whole batch of five.</dd></div>
@@ -119,7 +119,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

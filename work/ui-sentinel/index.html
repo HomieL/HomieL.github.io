@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
@@ -40,7 +40,7 @@
         <p class="label cs-kicker">Developer tools · AI code review · Python</p>
         <h1 class="cs-title">UI Sentinel</h1>
         <p class="cs-lead">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
-        <p class="links"><a href="https://github.com/HomieL/ui-sentinel">Source <span aria-hidden="true">↗</span></a></p>
+        <p class="actions"><a class="btn btn--primary" href="https://github.com/HomieL/ui-sentinel">Source <span aria-hidden="true">↗</span></a></p>
         <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: research, design, engineering, evaluation</dd></div><div><dt>Timeline</dt><dd>Dec 2026</dd></div><div><dt>Stack</dt><dd>Python, Playwright, Chromium, pixelmatch (C++ via pybind11), OpenCV, axe-core, FastAPI, PostgreSQL, Procrastinate, Docker, Claude</dd></div><div><dt>Status</dt><dd>In development; the model step is built but not yet run against the API</dd></div></dl>
       </header>
 
@@ -49,7 +49,7 @@
         <figcaption>An agent was asked to make “Buy now” brand blue. It did, and on mobile it also truncated the price. UI Sentinel reports one intended change and one regression; a classic pixel diff marks everything.</figcaption>
       </figure>
 
-      <section class="glance wrap" aria-label="At a glance">
+      <section class="glance wrap" data-glow aria-label="At a glance">
         <div><p class="label">Problem</p><p>Visual-regression tools answer one question: did the UI change? A pull request written by a coding agent is supposed to change the UI, so everything lights up, reviewers learn to approve all of it, and real regressions slip through with the noise.</p></div>
         <div><p class="label">What I built</p><p>A checker that answers two questions instead: was every requested change made, and did anything else break? A model turns the PR's intent into a checklist once; from there everything is deterministic: three viewports, noise controls, and a layered diff that looks at structure and geometry before pixels.</p></div>
         <div><p class="label">Evidence</p><ul class="evidence"><li><strong>10 / 11</strong><span>regressions caught on real pages the code had never seen</span></li><li><strong>375 → 0</strong><span>false-positive findings vs. a pixel-diff baseline, 19 PRs (after fixes)</span></li><li><strong>7×</strong><span>throughput at 8 worker slots after removing a GIL bottleneck</span></li></ul></div>
@@ -86,7 +86,7 @@
   <p class="decision__instead"><span class="label">Instead of</span> Celery, or Redis with RQ</p>
   <p>One dependency instead of two, row locks for one check per PR at a time, and idempotency from a UNIQUE key over the inputs. Only infrastructure errors are retried; a page that genuinely fails reports a verdict instead of looping.</p>
 </article></div></section>
-<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem">
+<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem" data-glow>
   <h3>More workers, not much more work</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Four worker slots gave about 3× the throughput of one, and per-job time grew with concurrency.</dd></div>
@@ -94,7 +94,7 @@
     <div><dt>Fix</dt><dd>Switched to a C++ pixelmatch binding, accepted only after a differential test showed identical masks on all 73 real screenshot pairs; it is 53× faster. The pure-Python version stays as the test oracle. Eight slots now reach 36.5 jobs per minute, about 7× one slot.</dd></div>
   </dl>
   <p class="problem__ref label">2ee054f</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>A failed job recorded as succeeded</h3>
   <dl>
     <div><dt>Symptom</dt><dd>A job that had used up its retries ran a fourth time and was stored as succeeded.</dd></div>
@@ -102,7 +102,7 @@
     <div><dt>Fix</dt><dd>Aligned the two counters, and the test now asserts the queue's own row: three attempts, status failed.</dd></div>
   </dl>
   <p class="problem__ref label">f7c3aae</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>A killed worker held a PR hostage</h3>
   <dl>
     <div><dt>Symptom</dt><dd>After a worker was killed, its job stayed “in progress” forever and kept the PR's lock.</dd></div>
@@ -110,7 +110,7 @@
     <div><dt>Fix</dt><dd>Heartbeats every 10 s, a worker counted dead after 30 s of silence, and a locked sweep that re-queues its jobs. A crash counts as an attempt, so a page that crashes every worker fails after three runs. A Docker test kills the busy worker; another replica finishes the job 52 s later, and the test fails with the sweep disabled.</dd></div>
   </dl>
   <p class="problem__ref label">c6aec9f</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>False alarms on real pages</h3>
   <dl>
     <div><dt>Symptom</dt><dd>On four real Bootstrap pages the code had never seen, the layered method raised 22 false findings and flagged 2 of 4 clean PRs.</dd></div>
@@ -118,7 +118,7 @@
     <div><dt>Fix</dt><dd>A rule for each class, each with tests for where it must and must not apply. Those pages are now a development set; the held-out number stays 10 of 11.</dd></div>
   </dl>
   <p class="problem__ref label">101d335</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>A test-driven bug find</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Mutation testing left surviving mutants in the structural diff.</dd></div>
@@ -141,7 +141,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

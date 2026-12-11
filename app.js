@@ -59,19 +59,21 @@
 
   // ---------- terminal: lines arrive one by one when it scrolls into view ----------
   document.querySelectorAll("[data-type]").forEach(function (term) {
-    var lines = Array.prototype.slice.call(term.querySelectorAll(".tl"));
     var timer = null;
     function play() {
-      if (reduceMotion.matches) return;
+      var pre = term.querySelector("pre:not([hidden])") || term;
+      var lines = Array.prototype.slice.call(pre.querySelectorAll(".tl"));
       clearInterval(timer);
+      if (reduceMotion.matches) return;
       term.classList.add("is-typing");
       lines.forEach(function (l) { l.classList.remove("is-shown"); });
       var i = 0;
       timer = setInterval(function () {
         if (i >= lines.length) { clearInterval(timer); term.classList.remove("is-typing"); return; }
         lines[i++].classList.add("is-shown");
-      }, 140);
+      }, 120);
     }
+    term.play = play;
     var replay = term.querySelector(".replay");
     if (replay) replay.addEventListener("click", play);
     if ("IntersectionObserver" in window) {
@@ -81,6 +83,46 @@
       seen.observe(term);
     }
   });
+
+  // Scenario tabs above a terminal: swap the transcript and replay it.
+  document.querySelectorAll("[data-term-switch]").forEach(function (sw) {
+    var term = sw.querySelector("[data-type]");
+    var tabs = Array.prototype.slice.call(sw.querySelectorAll(".seg__btn"));
+    tabs.forEach(function (tab) {
+      tab.addEventListener("click", function () {
+        tabs.forEach(function (t) { t.setAttribute("aria-pressed", t === tab ? "true" : "false"); });
+        term.querySelectorAll("pre").forEach(function (p) { p.hidden = p.dataset.scn !== tab.dataset.scn; });
+        if (term.play) term.play();
+      });
+    });
+  });
+
+  // ---------- compare: follows the mouse; drag or keyboard on touch and for screen readers ----------
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  document.querySelectorAll(".compare").forEach(function (box) {
+    var range = box.querySelector(".compare__range");
+    function set(v) { range.value = v; box.style.setProperty("--pos", v + "%"); }
+    function fromEvent(e) {
+      var r = box.getBoundingClientRect();
+      set(Math.max(0, Math.min(100, ((e.clientX - r.left) / r.width) * 100)));
+    }
+    range.addEventListener("input", function () { box.style.setProperty("--pos", range.value + "%"); });
+    box.addEventListener("pointermove", function (e) {
+      if (finePointer.matches || box.hasPointerCapture(e.pointerId)) fromEvent(e);
+    });
+    box.addEventListener("pointerdown", function (e) { box.setPointerCapture(e.pointerId); fromEvent(e); });
+  });
+
+  // ---------- soft glow that follows the pointer on panels ----------
+  if (finePointer.matches && !reduceMotion.matches) {
+    document.querySelectorAll("[data-glow]").forEach(function (el) {
+      el.addEventListener("pointermove", function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--mx", (e.clientX - r.left) + "px");
+        el.style.setProperty("--my", (e.clientY - r.top) + "px");
+      });
+    });
+  }
 
   // ---------- path (About) ----------
   var path = document.querySelector("[data-path]");

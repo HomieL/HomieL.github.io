@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
@@ -40,7 +40,7 @@
         <p class="label cs-kicker">AI learning product · Full stack</p>
         <h1 class="cs-title">TCF Coach</h1>
         <p class="cs-lead">A French exam coach that remembers what you got wrong, built so the AI can suggest but never write to your learning record.</p>
-        <p class="links"><a href="https://tcf-coach-dun.vercel.app">Try it, no sign-up <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL/tcf-french-agent">Source <span aria-hidden="true">↗</span></a></p>
+        <p class="actions"><a class="btn btn--primary" href="https://tcf-coach-dun.vercel.app">Try it, no sign-up <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/HomieL/tcf-french-agent">Source <span aria-hidden="true">↗</span></a></p>
         <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: product design and full-stack engineering</dd></div><div><dt>Timeline</dt><dd>Sep – Dec 2026</dd></div><div><dt>Stack</dt><dd>Next.js 16, React 19, TypeScript, Postgres (Neon), Drizzle, Better Auth, Claude Haiku, Gemini Flash, Vitest, Playwright</dd></div><div><dt>Status</dt><dd>Live on Vercel</dd></div></dl>
       </header>
 
@@ -49,7 +49,7 @@
         <figcaption>Today: one plan built from the learner's own reviews, mistakes and next lesson.</figcaption>
       </figure>
 
-      <section class="glance wrap" aria-label="At a glance">
+      <section class="glance wrap" data-glow aria-label="At a glance">
         <div><p class="label">Problem</p><p>Adults preparing for the TCF Canada exam need NCLC 7 in every skill, usually alongside a full-time job. Language apps give everyone the same sequence; chatbots forget what you struggled with, correct inconsistently, and mix official exam rules with invented advice.</p></div>
         <div><p class="label">What I built</p><p>A learner model (mastery per concept, an error library, spaced review), a deterministic daily planner, AI grading wrapped in a state machine, exam facts from a source-tracked rule store, guest mode, and per-user AI budgets.</p></div>
         <div><p class="label">Evidence</p><ul class="evidence"><li><strong>222</strong><span>passing unit and integration tests, plus 16 Playwright end-to-end tests</span></li><li><strong>93.9%</strong><span>B2 vocabulary coverage on 31 held-out government texts</span></li><li><strong>63 · 3,956</strong><span>lessons and core words, A1 to B2</span></li></ul></div>
@@ -91,7 +91,7 @@
   <p class="decision__instead"><span class="label">Instead of</span> Merging a guest's progress into an existing account</p>
   <p>Anyone can practise without signing up, and a new account inherits the guest's progress. When the account already has a profile, it wins, because merging two learner models would corrupt mastery and review state.</p>
 </article></div></section>
-<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem">
+<section id="problems" class="cs-section" aria-labelledby="problems-h"><h2 id="problems-h" class="cs-section__title">Hard problems</h2><div class="problems"><article class="problem" data-glow>
   <h3>A free model that took 94 seconds</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Session planning hung: generation calls took up to 94 s, some timed out, one thinking setting returned 400, and the free tier answered 429 after about seven calls.</dd></div>
@@ -99,7 +99,7 @@
     <div><dt>Fix</dt><dd>Measured each setting, then switched to a faster model at low thinking with a 20 s abort, and fell back per item to a curated question bank, so a session never fails because generation did.</dd></div>
   </dl>
   <p class="problem__ref label">6cb8bc7</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>Fixes that never reached open sessions</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Corrected exercises kept appearing in sessions learners had already started.</dd></div>
@@ -107,7 +107,7 @@
     <div><dt>Fix</dt><dd>Unanswered items are refreshed from the source when a session loads; answered items keep the exact content they were graded against, so the evidence stays consistent.</dd></div>
   </dl>
   <p class="problem__ref label">2e75235</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>Data bugs found by measuring the content</h3>
   <dl>
     <div><dt>Symptom</dt><dd>Common words such as <em>mois</em> and <em>cours</em> were missing from the vocabulary, a profanity filter never matched anything, and one exercise required an ungrammatical answer.</dd></div>
@@ -115,7 +115,7 @@
     <div><dt>Fix</dt><dd>Back-filled the words from a second version of the list, fixed the regex with a regression test, ran a grammar checker over 7,729 sentences and triaged all 217 flags, and added an automated check for the elision mistake.</dd></div>
   </dl>
   <p class="problem__ref label">078cf3c</p>
-</article><article class="problem">
+</article><article class="problem" data-glow>
   <h3>A label that overstated the grader</h3>
   <dl>
     <div><dt>Symptom</dt><dd>When the AI was off or over budget, answer-key feedback still appeared under an “AI feedback” label.</dd></div>
@@ -138,7 +138,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

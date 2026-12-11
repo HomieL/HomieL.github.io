@@ -33,7 +33,8 @@ try:
 except FileNotFoundError:
     pass
 
-from diagrams import DIAGRAMS  # noqa: E402  (tools/ is on sys.path when run as a script)
+from components import compare, terminal_switch  # noqa: E402  (tools/ is on sys.path)
+from diagrams import DIAGRAMS  # noqa: E402
 
 esc = html.escape
 
@@ -64,7 +65,7 @@ def page(title: str, desc: str, body: str, current: str, path: str) -> str:
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;}})();</script>
 </head>
@@ -86,7 +87,7 @@ def page(title: str, desc: str, body: str, current: str, path: str) -> str:
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:{C.EMAIL}">{C.EMAIL}</a> · <a href="{C.LINKEDIN}">LinkedIn</a> · <a href="{C.GITHUB}">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>
@@ -108,23 +109,6 @@ def img(src: str, alt: str, eager: bool = False) -> str:
     return f'<img src="{src}" width="{w}" height="{h}" loading="{loading}" decoding="async" alt="{esc(alt)}">'
 
 
-KUEUE_TRANSCRIPT = [
-    ("cmd", 'holmes ask "Why is the Job gpu-train in ml-team stuck Pending?"'),
-    ("", ""),
-    ("", "The Job gpu-train in namespace ml-team is stuck because"),
-    ("", "insufficient GPU quota is available in the ClusterQueue."),
-    ("", ""),
-    ("dim", "Evidence from Workload job-gpu-train-7bf21:"),
-    ("hot", "  QuotaReserved=False"),
-    ("", "  insufficient quota for example.com/fake-gpu in flavor"),
-    ("", "  default-flavor ... podset request (3) > maximum capacity (2)"),
-    ("", ""),
-    ("", "Fix: 1. Reduce the Job's GPU request from 3 to 2 (or fewer)"),
-    ("", "     2. Increase the ClusterQueue's GPU quota to at least 3"),
-    ("root", "ROOT_CAUSE: insufficient_quota"),
-]
-
-
 PHONES = [
     ("/img/ui-sentinel/base.png", "Before", "The product page before the PR."),
     ("/img/ui-sentinel/head.png", "After the agent's PR", "The button is blue; on mobile the price is now cut off."),
@@ -139,20 +123,6 @@ def phones() -> str:
         f'<figcaption><span class="label">{esc(t)}</span>{esc(alt)}</figcaption></figure>'
         for i, (src, t, alt) in enumerate(PHONES))
     return f'<div class="phones">{items}</div>'
-
-
-def terminal() -> str:
-    lines = []
-    for kind, text in KUEUE_TRANSCRIPT:
-        if kind == "cmd":
-            lines.append(f'<span class="tl"><b class="ok">$</b> {esc(text)}</span>')
-        elif kind:
-            lines.append(f'<span class="tl"><b class="{kind}">{esc(text)}</b></span>' if kind != "dim" else f'<span class="tl dim">{esc(text)}</span>')
-        else:
-            lines.append(f'<span class="tl">{esc(text) or " "}</span>')
-    pre = "\n".join(lines)
-    return (f'<div class="term" data-type><pre aria-label="Transcript of a real HolmesGPT run on a kind cluster">{pre}</pre>'
-            f'<button class="replay" type="button">Replay</button></div>')
 
 
 # --------------------------------------------------------------------------
@@ -191,7 +161,7 @@ def block(kind: str, value) -> str:
     if kind == "problems":
         out = []
         for p in value:
-            out.append(f"""<article class="problem">
+            out.append(f"""<article class="problem" data-glow>
   <h3>{p['title']}</h3>
   <dl>
     <div><dt>Symptom</dt><dd>{p['symptom']}</dd></div>
@@ -210,10 +180,10 @@ def block(kind: str, value) -> str:
 
 def case_page(case: dict, nxt: dict) -> str:
     meta = "".join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in case["meta"])
-    links = "".join(f'<a href="{u}">{esc(t)} <span aria-hidden="true">↗</span></a>' for t, u in case["links"])
+    links = "".join(f'<a class="btn{" btn--primary" if i == 0 else ""}" href="{u}">{esc(t)} <span aria-hidden="true">↗</span></a>' for i, (t, u) in enumerate(case["links"]))
     hero = case["hero"]
     if hero.get("terminal"):
-        visual = window(terminal(), hero["url"], "window--term")
+        visual = terminal_switch(window)
     elif hero.get("phones"):
         visual = phones()
     else:
@@ -233,7 +203,7 @@ def case_page(case: dict, nxt: dict) -> str:
         <p class="label cs-kicker">{esc(case['kicker'])}</p>
         <h1 class="cs-title">{esc(case['title'])}</h1>
         <p class="cs-lead">{case['oneliner']}</p>
-        <p class="links">{links}</p>
+        <p class="actions">{links}</p>
         <dl class="cs-meta">{meta}</dl>
       </header>
 
@@ -242,7 +212,7 @@ def case_page(case: dict, nxt: dict) -> str:
         <figcaption>{hero['caption']}</figcaption>
       </figure>
 
-      <section class="glance wrap" aria-label="At a glance">
+      <section class="glance wrap" data-glow aria-label="At a glance">
         <div><p class="label">Problem</p><p>{g['problem']}</p></div>
         <div><p class="label">What I built</p><p>{g['built']}</p></div>
         <div><p class="label">Evidence</p><ul class="evidence">{evidence}</ul></div>
@@ -272,25 +242,25 @@ def home() -> str:
 
     def cover(c: dict) -> str:
         if c["hero"].get("phones"):
-            return '<div class="phones phones--cover">' + "".join(
-                f'<figure class="phone{" phone--key" if i == 2 else ""}"><div class="phone__img">{img(src, alt)}</div><figcaption><span class="label">{esc(t)}</span></figcaption></figure>'
-                for i, (src, t, alt) in enumerate(PHONES) if i >= 2) + "</div>"
+            return ('<figure class="feature__visual compare-card">' + compare() +
+                    '<figcaption>Move across the image: the same PR as a classic pixel diff, and as UI Sentinel sees it.</figcaption></figure>')
         if c.get("cover"):
-            return window(img(c["cover"], c["cover_alt"]), c["hero"].get("url", ""))
-        return window(terminal(), c["hero"]["url"], "window--term")
+            return (f'<a class="feature__visual" href="/work/{c["slug"]}/" tabindex="-1" aria-hidden="true">'
+                    + window(img(c["cover"], c["cover_alt"]), c["hero"].get("url", "")) + "</a>")
+        return '<div class="feature__visual">' + terminal_switch(window) + "</div>"
 
     feat = ""
     for i, c in enumerate(featured, 1):
         points = "".join(f"<li>{esc(p)}</li>" for p in c["card_points"])
         feat += f"""
         <article class="feature{' feature--flip' if i % 2 == 0 else ''}">
-          <a class="feature__visual" href="/work/{c['slug']}/" tabindex="-1" aria-hidden="true">{cover(c)}</a>
+          {cover(c)}
           <div class="feature__text">
             <p class="label"><span class="feature__n">{i:02d}</span> {esc(c['kicker'])}</p>
             <h3><a href="/work/{c['slug']}/">{esc(c['title'])}</a></h3>
             <p class="feature__line">{c['oneliner']}</p>
             <ul class="proof">{points}</ul>
-            <p class="links"><a href="/work/{c['slug']}/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn" href="/work/{c['slug']}/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>"""
 
@@ -339,7 +309,7 @@ def home() -> str:
       <div class="section__head"><h2 id="about-title" class="title">About</h2></div>
       <div class="about-teaser__body">
         <p class="lead">I studied how people think (cognitive science and HCI), then spent five years designing products, from Xfinity onboarding on iOS and Android to conversational flows and an AI telemetry platform. I kept wanting to build the thing myself, so now I do.</p>
-        <p class="links"><a href="/about/">More about me <span aria-hidden="true">→</span></a></p>
+        <p class="actions"><a class="btn" href="/about/">More about me <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
 

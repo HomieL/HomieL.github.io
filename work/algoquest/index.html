@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
@@ -40,7 +40,7 @@
         <p class="label cs-kicker">Learning game</p>
         <h1 class="cs-title">AlgoQuest</h1>
         <p class="cs-lead">Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.</p>
-        <p class="links"><a href="https://homiel.github.io/algo-quest/stack-quest.html">Play a lesson <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL/algo-quest">Source <span aria-hidden="true">↗</span></a></p>
+        <p class="actions"><a class="btn btn--primary" href="https://homiel.github.io/algo-quest/stack-quest.html">Play a lesson <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/HomieL/algo-quest">Source <span aria-hidden="true">↗</span></a></p>
         <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: design and engineering</dd></div><div><dt>Timeline</dt><dd>Nov 2026</dd></div><div><dt>Stack</dt><dd>HTML, CSS, JavaScript, Web Audio, Brython</dd></div><div><dt>Status</dt><dd>Live on GitHub Pages; one of six courses playable</dd></div></dl>
       </header>
 
@@ -49,7 +49,7 @@
         <figcaption>The monotonic stack game: pick Pop or Push at each step; the expected move is computed from the live stack.</figcaption>
       </figure>
 
-      <section class="glance wrap" aria-label="At a glance">
+      <section class="glance wrap" data-glow aria-label="At a glance">
         <div><p class="label">Problem</p><p>Algorithm patterns are usually taught as a wall of text followed by a hard problem. There's no small, repeatable practice in between.</p></div>
         <div><p class="label">What I built</p><p>Short lessons that build to one LeetCode problem, with hearts, XP and streaks; a visualizer that compares brute force with backtracking; and a playground that draws the recursion tree of your own Python.</p></div>
         <div><p class="label">Evidence</p><ul class="evidence"><li><strong>43</strong><span>cards in 7 lessons, 8 interaction types</span></li><li><strong>127 → 35</strong><span>tree nodes, brute force vs. backtracking, n = 3</span></li><li><strong>0</strong><span>hand-typed answers in the stack puzzles</span></li></ul></div>
@@ -89,7 +89,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

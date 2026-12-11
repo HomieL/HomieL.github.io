@@ -15,7 +15,7 @@
   <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
@@ -61,39 +61,63 @@
             <h3><a href="/work/tcf-coach/">TCF Coach</a></h3>
             <p class="feature__line">A French exam coach that remembers what you got wrong, built so the AI can suggest but never write to your learning record.</p>
             <ul class="proof"><li>222 passing tests</li><li>Live, try it without an account</li><li>The model proposes, the app decides</li></ul>
-            <p class="links"><a href="/work/tcf-coach/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn" href="/work/tcf-coach/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
         <article class="feature feature--flip">
-          <a class="feature__visual" href="/work/ui-sentinel/" tabindex="-1" aria-hidden="true"><div class="phones phones--cover"><figure class="phone phone--key"><div class="phone__img"><img src="/img/ui-sentinel/verdict.png" width="390" height="720" loading="lazy" decoding="async" alt="One intended change (orange), one regression: price truncated (red)."></div><figcaption><span class="label">UI Sentinel</span></figcaption></figure><figure class="phone"><div class="phone__img"><img src="/img/ui-sentinel/pixels.png" width="390" height="720" loading="lazy" decoding="async" alt="Everything that moved is red, so the real bug hides."></div><figcaption><span class="label">Classic pixel diff</span></figcaption></figure></div></a>
+          <figure class="feature__visual compare-card"><p class="compare-legend" aria-hidden="true"><span class="label">← UI Sentinel</span><span class="label">Pixel diff →</span></p>
+<div class="compare" style="--pos: 55%">
+  <img class="compare__img" src="/img/ui-sentinel/pixels.png" width="390" height="720" alt="Classic pixel diff of the PR: the button, the description and the footer are all outlined in red." loading="eager">
+  <div class="compare__over"><img class="compare__img" src="/img/ui-sentinel/verdict.png" width="390" height="720" alt="UI Sentinel's verdict on the same PR: the button outlined as an intended change, and the truncated price outlined as the one regression." loading="eager"></div>
+  <span class="compare__handle" aria-hidden="true"></span>
+  <input class="compare__range" type="range" min="0" max="100" value="55" aria-label="Slide to compare UI Sentinel's verdict (left) with a classic pixel diff (right)">
+</div><figcaption>Move across the image: the same PR as a classic pixel diff, and as UI Sentinel sees it.</figcaption></figure>
           <div class="feature__text">
             <p class="label"><span class="feature__n">02</span> Developer tools · AI code review · Python</p>
             <h3><a href="/work/ui-sentinel/">UI Sentinel</a></h3>
             <p class="feature__line">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
             <ul class="proof"><li>Caught 10 of 11 regressions on real pages it had never seen</li><li>Traced a scaling ceiling to the GIL; 7× throughput</li><li>183 tests, plus mutation testing</li></ul>
-            <p class="links"><a href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn" href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
         <article class="feature">
-          <a class="feature__visual" href="/work/kueue-toolset/" tabindex="-1" aria-hidden="true"><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type><pre aria-label="Transcript of a real HolmesGPT run on a kind cluster"><span class="tl"><b class="ok">$</b> holmes ask &quot;Why is the Job gpu-train in ml-team stuck Pending?&quot;</span>
+          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="quota" aria-pressed="true">Quota exceeded</button><button class="seg__btn" type="button" data-scn="typo" aria-pressed="false">Queue name typo</button><button class="seg__btn" type="button" data-scn="preempt" aria-pressed="false">Preempted</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real HolmesGPT run on a kind cluster"><pre data-scn="quota"><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;gpu-train&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
 <span class="tl"> </span>
-<span class="tl">The Job gpu-train in namespace ml-team is stuck because</span>
-<span class="tl">insufficient GPU quota is available in the ClusterQueue.</span>
+<span class="tl">The Job gpu-train in namespace ml-team is stuck because insufficient GPU quota is available in the ClusterQueue.</span>
 <span class="tl"> </span>
 <span class="tl dim">Evidence from Workload job-gpu-train-7bf21:</span>
-<span class="tl"><b class="hot">  QuotaReserved=False</b></span>
-<span class="tl">  insufficient quota for example.com/fake-gpu in flavor</span>
-<span class="tl">  default-flavor ... podset request (3) &gt; maximum capacity (2)</span>
+<span class="tl"><b class="hot">The QuotaReserved condition is False with this message:</b></span>
+<span class="tl">  couldn&#x27;t assign flavors to pod set main: insufficient quota for example.com/fake-gpu in flavor default-flavor, … current podset request (3) &gt; maximum capacity (2)</span>
 <span class="tl"> </span>
-<span class="tl">Fix: 1. Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
-<span class="tl">     2. Increase the ClusterQueue&#x27;s GPU quota to at least 3</span>
-<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></a>
+<span class="tl">Fix: 1 Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
+<span class="tl">     2 Increase the ClusterQueue&#x27;s GPU quota for the default-flavor to at least 3</span>
+<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><pre data-scn="typo" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;nightly-eval&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
+<span class="tl"> </span>
+<span class="tl">The Job &#x27;nightly-eval&#x27; is stuck in Pending due to a queue misconfiguration.</span>
+<span class="tl"> </span>
+<span class="tl"> • LocalQueue team-c-queue points to ClusterQueue gpu-cluster-qeue (typo: &quot;qeue&quot;)</span>
+<span class="tl"> • The actual ClusterQueue is named gpu-cluster-queue (correct spelling: &quot;queue&quot;)</span>
+<span class="tl"><b class="hot"> • LocalQueue status shows: Active: False with reason ClusterQueueDoesNotExist</b></span>
+<span class="tl"> </span>
+<span class="tl dim">Fix:</span>
+<span class="tl"> kubectl patch localqueue team-c-queue -n ml-team --type=&#x27;json&#x27; -p=&#x27;[{&quot;op&quot;: &quot;replace&quot;, &quot;path&quot;: &quot;/spec/clusterQueue&quot;, &quot;value&quot;: &quot;gpu-cluster-queue&quot;}]&#x27;</span>
+<span class="tl"><b class="root">ROOT_CAUSE: queue_misconfigured</b></span></pre><pre data-scn="preempt" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;lowpri-sweep&#x27; in namespace &#x27;ml-team&#x27; was running but is now stuck in Pending again. …&quot;</span>
+<span class="tl"> </span>
+<span class="tl">The job lowpri-sweep in namespace ml-team was preempted by a higher-priority job and cannot be re-admitted due to insufficient quota.</span>
+<span class="tl"> </span>
+<span class="tl"> 1 41s ago: lowpri-sweep was initially admitted and started running (priority: 100)</span>
+<span class="tl"> 2 33s ago: Higher-priority job highpri-train (priority: 1000) arrived and needed resources</span>
+<span class="tl"> 3 33s ago: Kueue preempted lowpri-sweep to make room for highpri-train</span>
+<span class="tl"> </span>
+<span class="tl"><b class="hot"> • Evicted: True - &quot;Preempted to accommodate a workload (UID: 6979bbe6-…) due to prioritization in the ClusterQueue&quot;</b></span>
+<span class="tl"> • QuotaReserved: False - &quot;insufficient unused quota for example.com/fake-gpu in flavor default-flavor, 1 more needed&quot;</span>
+<span class="tl"><b class="root">ROOT_CAUSE: preempted_by_higher_priority</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
           <div class="feature__text">
             <p class="label"><span class="feature__n">03</span> AI agents · Kubernetes · Open source</p>
             <h3><a href="/work/kueue-toolset/">Kueue toolset for HolmesGPT</a></h3>
             <p class="feature__line">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</p>
             <ul class="proof"><li>Upstream PR to a CNCF Sandbox project</li><li>125 offline tests, 48 of them injection attempts</li><li>6 failure scenarios on real Kueue</li></ul>
-            <p class="links"><a href="/work/kueue-toolset/">Read the case study <span aria-hidden="true">→</span></a></p>
+            <p class="actions"><a class="btn" href="/work/kueue-toolset/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
       </div>
@@ -133,7 +157,7 @@
       <div class="section__head"><h2 id="about-title" class="title">About</h2></div>
       <div class="about-teaser__body">
         <p class="lead">I studied how people think (cognitive science and HCI), then spent five years designing products, from Xfinity onboarding on iOS and Android to conversational flows and an AI telemetry platform. I kept wanting to build the thing myself, so now I do.</p>
-        <p class="links"><a href="/about/">More about me <span aria-hidden="true">→</span></a></p>
+        <p class="actions"><a class="btn" href="/about/">More about me <span aria-hidden="true">→</span></a></p>
       </div>
     </section>
 
@@ -145,7 +169,7 @@
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Inter and JetBrains Mono. Designed and built by hand, no framework.</p>
+    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

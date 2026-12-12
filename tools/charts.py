@@ -50,10 +50,14 @@ bars("tcf-coverage", "B2 vocabulary coverage, held-out texts", "% of running wor
 ], "Not yet the 95% often cited for adequate comprehension. In-sample coverage is 97.1%, but that number is optimistic by design.", max_value=100)
 
 # Unwrite: real AWS runs, S1 on the deployed stack (docs/evaluation.md, results/aws/runs.jsonl)
-bars("uw-aws", "Items left silently wrong, on real AWS", "items", [
-    {"label": "AWS revert-export", "v": 723, "hi": 861, "show": "723 – 861", "note": "Two seeds. Writes inside the window, and later writes to the same items, are overwritten without a condition."},
-    {"label": "Unwrite", "v": 0, "show": "0", "hl": True, "note": "Two seeds. 38 and 52 writes raced the repair; each was re-planned instead of overwritten."},
-], "S1 on the deployed stack: 8 traffic threads keep writing while the repair runs through Step Functions.", max_value=900)
+bars("uw-aws", "Items left silently wrong, on real AWS", "items per run", [
+    {"label": "S1 bad deploy: AWS revert-export", "v": 723, "hi": 861, "show": "723 – 861", "note": "Writes inside the window, and later writes to the same items, are overwritten without a condition."},
+    {"label": "S1 bad deploy: Unwrite", "v": 0, "show": "0", "hl": True, "note": "38 and 52 writes raced the repair; each was re-planned instead of overwritten."},
+    {"label": "S2 uninstrumented script: revert-export", "v": 520, "hi": 560, "show": "520 – 560"},
+    {"label": "S2 uninstrumented script: Unwrite", "v": 0, "show": "0", "hl": True, "note": "All 230 deletes attributed to the script's IAM role from CloudTrail; every legacy-service restock kept."},
+    {"label": "S4 DynamoDB + S3 release: revert-export", "v": 490, "hi": 510, "show": "490 – 510"},
+    {"label": "S4 DynamoDB + S3 release: Unwrite", "v": 0, "show": "0", "hl": True, "note": "29 and 35 objects restored by guarded copy; 37 and 40 races re-planned."},
+], "Two seeds per method. 8 traffic threads keep writing while the repair runs through Step Functions.", max_value=900)
 
 # Unwrite: concurrent-repair sweep, S1 (docs/evaluation.md, results/race)
 bars("uw-race", "Silent errors as traffic races the repair", "items per run", [

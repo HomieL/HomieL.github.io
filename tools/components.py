@@ -86,6 +86,15 @@ UNWRITE_RUNS = [
         ("", ""),
         ("hot", "S3 seed=0 unwrite          wrong=  28 silent=   0 (bad 0, lost 0, derived 0) escalated=151 writes=  54 26.3s"),
     ]),
+    ("s4", "S4 DynamoDB + S3 release", [
+        ("cmd", UW_CMD.format(s="S4")),
+        ("", ""),
+        ("", "S4 seed=0 pitr             wrong= 295 silent= 295 (bad 3, lost 238, derived 54) escalated=  0 writes= 301 24.7s"),
+        ("", ""),
+        ("", "S4 seed=0 revert-export    wrong= 218 silent= 218 (bad 3, lost 156, derived 59) escalated=  0 writes= 198 23.6s"),
+        ("", ""),
+        ("hot", "S4 seed=0 unwrite          wrong=  47 silent=   0 (bad 0, lost 0, derived 0) escalated= 52 writes=  36 30.7s"),
+    ]),
 ]
 
 

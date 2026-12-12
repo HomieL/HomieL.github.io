@@ -55,7 +55,7 @@
       </div>
       <div class="features">
         <article class="feature">
-          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="s1" aria-pressed="true">S1 Bad deploy</button><button class="seg__btn" type="button" data-scn="s2" aria-pressed="false">S2 Wrong-tenant script</button><button class="seg__btn" type="button" data-scn="s3" aria-pressed="false">S3 Bad migration</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — unwrite</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real run of the Unwrite simulation"><pre data-scn="s1"><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S1 --methods pitr,revert-export,unwrite</span>
+          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="s1" aria-pressed="true">S1 Bad deploy</button><button class="seg__btn" type="button" data-scn="s2" aria-pressed="false">S2 Wrong-tenant script</button><button class="seg__btn" type="button" data-scn="s3" aria-pressed="false">S3 Bad migration</button><button class="seg__btn" type="button" data-scn="s4" aria-pressed="false">S4 DynamoDB + S3 release</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — unwrite</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real run of the Unwrite simulation"><pre data-scn="s1"><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S1 --methods pitr,revert-export,unwrite</span>
 <span class="tl"> </span>
 <span class="tl">S1 seed=0 pitr             wrong= 308 silent= 308 (bad 0, lost 222, derived 86) escalated=  0 writes= 282 8.9s</span>
 <span class="tl"> </span>
@@ -73,12 +73,18 @@
 <span class="tl"> </span>
 <span class="tl">S3 seed=0 revert-export    wrong= 194 silent= 194 (bad 0, lost 171, derived 23) escalated=  0 writes= 183 8.4s</span>
 <span class="tl"> </span>
-<span class="tl"><b class="hot">S3 seed=0 unwrite          wrong=  28 silent=   0 (bad 0, lost 0, derived 0) escalated=151 writes=  54 26.3s</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
+<span class="tl"><b class="hot">S3 seed=0 unwrite          wrong=  28 silent=   0 (bad 0, lost 0, derived 0) escalated=151 writes=  54 26.3s</b></span></pre><pre data-scn="s4" hidden><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S4 --methods pitr,revert-export,unwrite</span>
+<span class="tl"> </span>
+<span class="tl">S4 seed=0 pitr             wrong= 295 silent= 295 (bad 3, lost 238, derived 54) escalated=  0 writes= 301 24.7s</span>
+<span class="tl"> </span>
+<span class="tl">S4 seed=0 revert-export    wrong= 218 silent= 218 (bad 3, lost 156, derived 59) escalated=  0 writes= 198 23.6s</span>
+<span class="tl"> </span>
+<span class="tl"><b class="hot">S4 seed=0 unwrite          wrong=  47 silent=   0 (bad 0, lost 0, derived 0) escalated= 52 writes=  36 30.7s</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
           <div class="feature__text">
             <p class="label"><span class="feature__n">01</span> Distributed systems · AWS · Data recovery</p>
             <h3><a href="/work/unwrite/">Unwrite</a></h3>
-            <p class="feature__line">Undoes one bad deploy's writes to DynamoDB while traffic keeps flowing, keeps every legitimate write, and flags the data derived from the bad ones.</p>
-            <ul class="proof"><li>Reverts one deploy, keeps every later legitimate write</li><li>Repairs are compare-and-set writes that re-plan on any race</li><li>Every item derived from bad data flagged for a person</li></ul>
+            <p class="feature__line">Undoes one bad deploy's writes to DynamoDB and S3 while traffic keeps flowing, keeps every legitimate write, and flags the data derived from the bad ones.</p>
+            <ul class="proof"><li>Reverts one deploy across DynamoDB and S3, keeps later good writes</li><li>Repairs are compare-and-set writes that re-plan on any race</li><li>Every item derived from bad data flagged for a person</li></ul>
             <p class="actions"><a class="btn" href="/work/unwrite/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>

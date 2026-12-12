@@ -8,7 +8,7 @@ CASE = {
     "title": "UI Sentinel",
     "kicker": "Developer tools · AI code review · Python",
     "oneliner": "Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.",
-    "card_points": ["Caught 10 of 11 regressions on real pages it had never seen", "Traced a scaling ceiling to the GIL; 7× throughput", "183 tests, plus mutation testing"],
+    "card_points": ["The model writes the checks once; verdicts replay without it", "Traced a scaling ceiling to the GIL; 7× throughput", "Postgres as the job queue; a dead worker's jobs are re-queued"],
     "cover": "/img/ui-sentinel/desktop.jpg",
     "cover_alt": "UI Sentinel's annotated desktop render: the Buy now button outlined as an intended style change.",
     "meta": [

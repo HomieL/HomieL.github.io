@@ -78,7 +78,7 @@
             <p class="label"><span class="feature__n">01</span> Distributed systems · AWS · Data recovery</p>
             <h3><a href="/work/unwrite/">Unwrite</a></h3>
             <p class="feature__line">Undoes one bad deploy's writes to DynamoDB while traffic keeps flowing, keeps every legitimate write, and flags the data derived from the bad ones.</p>
-            <ul class="proof"><li>0 silent errors on real AWS, vs. 723–861 for revert-export</li><li>Repairs are compare-and-set writes that re-plan on any race</li><li>Every item derived from bad data flagged for a person</li></ul>
+            <ul class="proof"><li>Reverts one deploy, keeps every later legitimate write</li><li>Repairs are compare-and-set writes that re-plan on any race</li><li>Every item derived from bad data flagged for a person</li></ul>
             <p class="actions"><a class="btn" href="/work/unwrite/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
@@ -88,7 +88,7 @@
             <p class="label"><span class="feature__n">02</span> AI learning product · Full stack</p>
             <h3><a href="/work/tcf-coach/">TCF Coach</a></h3>
             <p class="feature__line">A French exam coach that remembers what you got wrong, built so the AI can suggest but never write to your learning record.</p>
-            <ul class="proof"><li>222 passing tests</li><li>Live, try it without an account</li><li>The model proposes, the app decides</li></ul>
+            <ul class="proof"><li>Live, try it without an account</li><li>Each day planned from your own mistakes</li><li>The model proposes, the app decides</li></ul>
             <p class="actions"><a class="btn" href="/work/tcf-coach/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
@@ -104,7 +104,7 @@
             <p class="label"><span class="feature__n">03</span> Developer tools · AI code review · Python</p>
             <h3><a href="/work/ui-sentinel/">UI Sentinel</a></h3>
             <p class="feature__line">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
-            <ul class="proof"><li>Caught 10 of 11 regressions on real pages it had never seen</li><li>Traced a scaling ceiling to the GIL; 7× throughput</li><li>183 tests, plus mutation testing</li></ul>
+            <ul class="proof"><li>The model writes the checks once; verdicts replay without it</li><li>Traced a scaling ceiling to the GIL; 7× throughput</li><li>Postgres as the job queue; a dead worker&#x27;s jobs are re-queued</li></ul>
             <p class="actions"><a class="btn" href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
@@ -144,7 +144,7 @@
             <p class="label"><span class="feature__n">04</span> AI agents · Kubernetes · Open source</p>
             <h3><a href="/work/kueue-toolset/">Kueue toolset for HolmesGPT</a></h3>
             <p class="feature__line">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</p>
-            <ul class="proof"><li>Upstream PR to a CNCF Sandbox project</li><li>125 offline tests, 48 of them injection attempts</li><li>6 failure scenarios on real Kueue</li></ul>
+            <ul class="proof"><li>Six read-only tools, from queue to quota to pod</li><li>Every LLM-supplied argument validated before the shell</li><li>Least-privilege RBAC: get and list only</li></ul>
             <p class="actions"><a class="btn" href="/work/kueue-toolset/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>

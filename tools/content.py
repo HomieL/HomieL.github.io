@@ -19,7 +19,7 @@ CASES.append({
     "title": "TCF Coach",
     "kicker": "AI learning product · Full stack",
     "oneliner": "A French exam coach that remembers what you got wrong, built so the AI can suggest but never write to your learning record.",
-    "card_points": ["222 passing tests", "Live, try it without an account", "The model proposes, the app decides"],
+    "card_points": ["Live, try it without an account", "Each day planned from your own mistakes", "The model proposes, the app decides"],
     "cover": "/img/tcf/today.jpg",
     "cover_alt": "TCF Coach's Today screen: the next lesson, today's plan, a daily goal, weak spots and coming lessons.",
     "meta": [
@@ -125,7 +125,7 @@ CASES.append({
     "title": "Kueue toolset for HolmesGPT",
     "kicker": "AI agents · Kubernetes · Open source",
     "oneliner": "Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.",
-    "card_points": ["Upstream PR to a CNCF Sandbox project", "125 offline tests, 48 of them injection attempts", "6 failure scenarios on real Kueue"],
+    "card_points": ["Six read-only tools, from queue to quota to pod", "Every LLM-supplied argument validated before the shell", "Least-privilege RBAC: get and list only"],
     "cover": None,
     "meta": [
         ("Role", "Solo: design, implementation, evaluation, upstream PR"),

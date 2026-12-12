@@ -8,7 +8,7 @@ CASE = {
     "title": "Unwrite",
     "kicker": "Distributed systems · AWS · Data recovery",
     "oneliner": "Undoes one bad deploy's writes to DynamoDB while traffic keeps flowing, keeps every legitimate write, and flags the data derived from the bad ones.",
-    "card_points": ["0 silent errors on real AWS, vs. 723–861 for revert-export",
+    "card_points": ["Reverts one deploy, keeps every later legitimate write",
                     "Repairs are compare-and-set writes that re-plan on any race",
                     "Every item derived from bad data flagged for a person"],
     "cover": None,

@@ -43,7 +43,7 @@ bars("us-scale", "Throughput at 8 worker slots", "jobs / min", [
     {"label": "8 threads, C++ pixel diff", "v": 31.3, "hi": 36.5, "show": "31.3 – 36.5", "hl": True, "note": "Two rounds. Per-job p50 back to 12.6–14.5 s; threads now match processes."},
 ], "A burst of 16 full three-viewport checks. Same slots, threads vs. processes, before and after the C++ swap.", max_value=40)
 
-# TCF Coach: vocabulary coverage on held-out quebec.ca texts (docs/content-quality.md)
+# TCF French Learning Platform: vocabulary coverage on held-out quebec.ca texts (docs/content-quality.md)
 bars("tcf-coverage", "B2 vocabulary coverage, held-out texts", "% of running words", [
     {"label": "Core list only", "v": 89.8, "show": "89.8%", "note": "31 quebec.ca documents (12,110 words) on topics absent from the main corpus."},
     {"label": "+ 365-word supplement", "v": 93.9, "show": "93.9%", "hl": True, "note": "Supplement size chosen by a split-half simulation that plateaued near 300 words."},

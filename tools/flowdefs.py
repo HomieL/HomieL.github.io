@@ -76,13 +76,13 @@ f.step("Anything that needs judgment goes to a person, as an act-now list and a 
 add(f)
 
 # ---------------------------------------------------------------------------
-# TCF Coach
+# TCF French Learning Platform
 # ---------------------------------------------------------------------------
 
-f = Flow("tcf-arch", "TCF Coach architecture", "", 400,
+f = Flow("tcf-arch", "TCF French Learning Platform architecture", "", 400,
          "Architecture. Hover a box for details.")
 f.node("ui", X[0], 20, "Browser", ["Next.js + React", "guest or account"], detail="Next.js 16 and React 19. Every request carries a session, guests included: Better Auth's anonymous sign-in, rate-limited to 5 new guests per hour per IP.")
-f.node("api", X[1], 20, "API routes", ["22 thin handlers", "one handle() wrapper"], detail="Each route is a few lines over <code>handle()</code>, which requires a session, maps domain errors to 400/401/404/409/429, and records any 5xx in an <code>app_errors</code> table without headers or bodies.")
+f.node("api", X[1], 20, "API routes", ["23 thin handlers", "one handle() wrapper"], detail="Each route is a few lines over <code>handle()</code>, which requires a session, maps domain errors to 400/401/404/409/429, and records any 5xx in an <code>app_errors</code> table without headers or bodies.")
 f.node("svc", X[2], 20, "Services", ["sessions · attempts", "generation · budget"], "accent", detail="Orchestration over the database: planning sessions, grading attempts, generating practice, the error library, reviews, the AI budget and model-run telemetry.")
 f.node("db", X[3], 20, "Postgres (Neon)", ["23 tables", "9 migrations"], detail="Drizzle ORM. Locally and in tests it runs on PGlite, an embedded Postgres, so integration tests need no server.")
 f.node("dom", X[2], 190, "Domain (pure)", ["planner · Beta mastery", "FSRS · state machine"], "accent", detail="No I/O at all: the planner, mastery per concept (a Beta model reported as a 90% interval), FSRS scheduling, the attempt state machine and validators. Pure code is why these are easy to test.")
@@ -106,12 +106,12 @@ f.node("learner", X[0], 20, "Learner answers", ["one question at a time"], detai
 f.node("route", X[1], 20, "POST /api/attempts", ["session checked"], detail="A thin route handler over <code>handle()</code>; guests count as sessions.")
 f.node("pipe", X[2], 20, "Attempt pipeline", ["received → validated"], "accent", detail="<code>domain/attempt-pipeline.ts</code>: received → validated → (matched | analyzing → analyzed | analysis_failed) → applied | recorded. Any illegal transition throws.")
 f.node("haiku", X[3], 20, "Claude Haiku", ["3 strict tools", "Zod-parsed output"], detail="Tools: lookup_grammar_rule, get_learner_errors, submit_evaluation. A bounded number of turns; refusals and truncated output become typed errors the caller falls back from.")
-f.node("key", X[2], 175, "Answer key", ["closed items, or no AI"], "soft", detail="Closed items match the key deterministically. If the model is unavailable or over budget, closed items are still graded here, recorded as weaker evidence.")
+f.node("key", X[2], 175, "Key + dictionary", ["closed items, no AI", "provable errors only"], "soft", detail="Closed items match the key deterministically. A miss goes to the offline analyzer: word alignment with the closest accepted answer, then 82,560 French forms from Lexique 3.83, which explains auxiliary, agreement, accent and homophone errors with no model call. Anything it cannot prove goes to Claude. If the model is unavailable or over budget, closed items are still graded here, recorded as weaker evidence.")
 f.node("check", X[3], 175, "validateEvaluation", ["quotes must be verbatim"], "accent", detail="Drops any claimed error whose original text is empty, not found verbatim in the answer, or identical to the correction; nulls unknown concepts and foreign error ids. Dropped claims are counted as unsupported.")
 f.node("runs", X[3], 330, "Model run log", ["latency · tokens · cost", "unsupported claims"], "soft", detail="Every call is recorded: purpose, provider actually used, model, prompt version, status, latency, tokens, cost. The progress page shows p50/p95 latency and unsupported claims.")
 f.node("record", X[1], 175, "Learner record", ["error library", "mastery per concept"], detail="Errors are deduplicated by id or by fingerprint (concept, original, correction); every occurrence points to its attempt. Mastery updates a Beta model per concept.")
 f.node("review", X[0], 175, "Spaced review", ["FSRS card per error"], detail="Each error gets an FSRS card; a repeated mistake re-grades it “Again”, so it comes back sooner.")
-f.node("feedback", X[1], 330, "Feedback", ["names the real grader"], detail="The label says which grader ran: AI feedback, or a comparison with the answer key. A word-by-word diff shows the closest accepted answer.")
+f.node("feedback", X[1], 330, "Feedback", ["names the real grader"], detail="The label says which grader ran: AI feedback, the answer key, or the answer key plus the French dictionary. A word-by-word diff shows the closest accepted answer.")
 f.edge("a1", "learner", "route"); f.edge("a2", "route", "pipe"); f.edge("a3", "pipe", "haiku")
 f.edge("a4", "haiku", "check"); f.edge("a5", "check", "runs", label="dropped claims")
 f.edge("a6", "pipe", "key", label="closed item")
@@ -121,9 +121,9 @@ f.edge("a9", "record", "review")
 f.edge("a10", "record", "feedback")
 f.step("The answer reaches a thin route; the session, guest or account, is checked.", "learner route", "a1")
 f.step("The attempt pipeline starts. Every move between states is checked, and an illegal one throws.", "route pipe", "a2")
-f.step("An open answer goes to Claude Haiku, which can only answer through three strict tools.", "pipe haiku", "a3")
+f.step("An open answer, or a closed one the dictionary cannot explain, goes to Claude Haiku, which can only answer through three strict tools.", "pipe haiku", "a3")
 f.step("Its proposals are validated: a claimed error that doesn't quote the answer verbatim is dropped and counted.", "haiku check runs", "a4|a5", hot="check")
-f.step("A closed answer, or any answer while AI is off or over budget, is graded by the answer key instead.", "pipe key check", "a6|a7")
+f.step("A closed answer is checked against the key, and a miss is explained from a French dictionary when the error is provable, with no model call. The same path grades closed answers while AI is off or over budget.", "pipe key check", "a6|a7", hot="key")
 f.step("Only validated proposals reach the learner record: the error library and per-concept mastery.", "check record", "a8")
 f.step("Each error becomes a spaced-review card; the feedback names the grader that actually ran.", "record review feedback", "a9 a10")
 add(f)

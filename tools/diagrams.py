@@ -40,11 +40,11 @@ class D:
 
 
 def tcf() -> str:
-    d = D("tcf", 520, "TCF Coach architecture",
-          "The browser calls 22 thin API routes, which call services. Services use a pure domain layer (planner, mastery, spaced repetition, the answer state machine) and Postgres, read official rules by exact key, and send model calls through a router to Claude Haiku for grading, Gemini Flash for practice generation, or a mock and answer-key fallback.")
+    d = D("tcf", 520, "TCF French Learning Platform architecture",
+          "The browser calls 23 thin API routes, which call services. Services use a pure domain layer (planner, mastery, spaced repetition, the answer state machine) and Postgres, read official rules by exact key, and send model calls through a router to Claude Haiku for grading, Gemini Flash for practice generation, or a mock and answer-key fallback.")
     r1, r2, r3 = 20, 205, 390
     d.box(COL[0], r1, "Browser", ["Next.js + React UI", "guest or account session"])
-    d.box(COL[1], r1, "API routes", ["22 thin handlers", "auth · errors · app_errors"])
+    d.box(COL[1], r1, "API routes", ["23 thin handlers", "auth · errors · app_errors"])
     d.box(COL[2], r1, "Services", ["sessions · attempts", "generation · budget · runs"], "accent")
     d.box(COL[3], r1, "Postgres (Neon)", ["23 tables · 9 migrations", "learner model · reviews"])
     d.box(COL[1], r2, "LLM router", ["routes by purpose", "over budget → fallback"])

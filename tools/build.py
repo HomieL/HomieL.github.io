@@ -413,6 +413,23 @@ def main() -> None:
     cases = C.CASES
     for i, case in enumerate(cases):
         write(f"work/{case['slug']}/index.html", case_page(case, cases[(i + 1) % len(cases)]))
+    # GitHub Pages has no server redirects, so a renamed case study keeps a small page at its old path.
+    for old, new in C.REDIRECTS.items():
+        url = f"/work/{new}/"
+        write(f"work/{old}/index.html", f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Moved</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="{url}">
+  <meta http-equiv="refresh" content="0; url={url}">
+</head>
+<body>
+  <p>This page moved to <a href="{url}">{url}</a>.</p>
+</body>
+</html>
+""")
 
 
 if __name__ == "__main__":

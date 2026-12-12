@@ -11,6 +11,71 @@ def add(f: Flow) -> None:
 
 
 # ---------------------------------------------------------------------------
+# Unwrite
+# ---------------------------------------------------------------------------
+
+f = Flow("uw-capture", "How every write gets provenance and history", "", 340,
+         "Capture, on the deployed stack. Press Play, or hover a part.")
+f.node("app", X[0], 20, "App + boto3 hook", ["stamps _uw on each write", "deploy · request · reads"], "accent", detail="A botocore event hook adds a reserved map attribute, <code>_uw</code>, to every write: write id, deploy, request, client time, the write ids of the versions this request read, and which attributes it changed relatively (<code>ADD stock :n</code>). It rides on the write itself, so there is no extra round trip: about 25 µs of client CPU per call.")
+f.node("ddb", X[1], 20, "DynamoDB tables", ["products · orders · search"], detail="The application's own tables, with Streams on (<code>NEW_AND_OLD_IMAGES</code>). Point-in-time recovery is on only so the PITR baseline can be timed.")
+f.node("stream", X[2], 20, "DynamoDB Streams", ["old + new image", "ordered per item"], detail="Each change appears once in the stream, in order per item. Lambda can still retry a batch; the capture step absorbs that.")
+f.node("lam", X[3], 20, "Capture Lambda", ["idempotent keys", "failed batches → DLQ"], detail="Python 3.13 on arm64, batches of up to 100 records. A failing batch is split in half and retried; what still fails lands in an SQS dead-letter queue. Every history key is derived from the record, so a retry rewrites the same rows.")
+f.node("hist", X[3], 200, "History table", ["per-item history", "deploy index · lineage"], "accent", detail="One DynamoDB table: each item's changes in order, an index of everything a deploy wrote (a sparse GSI), reverse lineage edges (who read this version), and delete receipts. Rows record capture time: on AWS, a write reached history in about 0.3 s at the median and under 1 s at p99.")
+f.node("watch", X[1], 200, "Incident watch", ["flags new readers", "of dirty versions"], "soft", detail="A repair is a snapshot, but the application keeps reading data that is still wrong. While an incident is open, capture looks up each new write's reads in a registry of dirty versions, flags the writer, and registers its version too, so the spread is followed transitively.")
+f.edge("c1", "app", "ddb"); f.edge("c2", "ddb", "stream"); f.edge("c3", "stream", "lam")
+f.edge("c4", "lam", "hist")
+f.edge("c5", "lam", "watch", sides=("b-60", "t"))
+f.edge("c6", "watch", "hist", label="alerts")
+f.edge("c7", "app", "hist", sides=("b", "b"), via=[(X[0] + 110, 316), (X[3] + 110, 316)], label="delete receipts", dashed=True)
+f.step("A request reads a product and writes an order. The hook stamps the write with its deploy, its request and the versions it read.", "app ddb", "c1")
+f.step("Streams delivers every change with its old and new image, in order per item.", "ddb stream", "c2")
+f.step("The capture Lambda files each change under its item, its deploy and every version it read. Keys are deterministic, so a retried batch changes nothing.", "stream lam hist", "c3|c4", hot="hist")
+f.step("A delete can't carry a stamp, so the hook writes a receipt: exact for a single delete, by key and time for batch and transactional deletes.", "app hist", "c7", hot="app")
+f.step("While an incident is open, the watch checks each new write's reads against the dirty versions and flags it on the spot.", "lam watch hist", "c5|c6", hot="watch")
+add(f)
+
+f = Flow("uw-replay", "Replaying one product without the bad write", "", 320,
+         "One product's history, replayed. Press Play.")
+f.node("h1", X[0], 20, "Merchant sets price", ["price = 20", "stock = 50"], detail="A good write from before the incident.")
+f.node("h2", X[1], 20, "Deploy v42", ["SET price = 0"], "accent", detail="Every write by v42 is found through the history table's deploy index. The planner needs nothing else, not even the incident's time window.")
+f.node("h3", X[2], 20, "Customer order", ["read price 0", "ADD stock −1"], detail="One request: read the product (price 0), write the order, <code>ADD stock :-1</code>. The stamp records that it read v42's version and changed <code>stock</code> relatively.")
+f.node("h4", X[3], 20, "Merchant edits title", ["SET title = …", "read no bad data"], detail="A read-modify-write that saw only good versions. Had it read the bad version and also changed <code>price</code>, that attribute would go to a person instead of being guessed.")
+f.node("order", X[2], 200, "The order it wrote", ["price 0, copied", "→ act-now list"], "soft", detail="Its price equals the wrong value, so it is confirmed contamination: act now. A reader whose value shows no trace of the bad data (a lower-cased title, a price band) goes to the watchlist instead.")
+f.node("result", X[3], 200, "Replayed product", ["price 20 · stock 49", "new title kept"], "accent", detail="If the target equals the current state, nothing is written. Otherwise the plan holds one minimal UpdateItem, PutItem or DeleteItem, conditioned on the current write id.")
+f.edge("e1", "h1", "h2"); f.edge("e2", "h2", "h3"); f.edge("e3", "h3", "h4")
+f.edge("e4", "h3", "order"); f.edge("e5", "h4", "result")
+f.step("The planner reads the product's history, in order, from the history table.", "h1 h2 h3 h4", "e1|e2|e3")
+f.step("It skips the bad write: v42's <code>price = 0</code> never happened.", "h1 h2", "e1", hot="h2")
+f.step("The order's <code>ADD stock −1</code> is relative, so it is rebased onto the corrected product: stock 49.", "h2 h3", "e2", hot="h3")
+f.step("The title edit is absolute and read no bad data, so it is kept as written.", "h3 h4", "e3", hot="h4")
+f.step("Result: price 20, stock 49, the new title. revert-export would write back the start-of-window image instead: price 20, but stock 50 and the old title.", "h4 result", "e5", hot="result")
+f.step("The same request wrote an order at $0, a copied wrong value. It goes to a person, on the act-now list.", "h3 order", "e4", hot="order")
+add(f)
+
+f = Flow("uw-repair", "Planning and running a repair while traffic continues", "", 320,
+         "Plan, review, execute. Press Play, or hover a part.")
+f.node("hist", X[0], 20, "History table", ["deploy index", "per-item history"], detail="Queried through the sparse by-deploy index, so the planner needs only the deploy id. History reads run in parallel; planning took 5–10 s on AWS.")
+f.node("planner", X[1], 20, "Planner", ["replays each item", "without the bad writes"], "accent", detail="Absolute good writes are kept, relative ones (<code>stock -= 1</code>) are rebased, and an attribute that a good write derived from bad data goes to a person instead of being guessed. The rest of the item is still repaired.")
+f.node("plan", X[2], 20, "Plan (JSON)", ["actions + escalations", "for a person to review"], detail="Reviewable before it runs. Repair writes carry their own provenance (<code>deploy = unwrite:&lt;plan&gt;</code>), so a repair can itself be undone with the same tool.")
+f.node("s3", X[3], 20, "S3 (JSON Lines)", ["one action per line"], detail="Actions in DynamoDB JSON, one per line, read by the map's S3 item reader.")
+f.node("map", X[3], 200, "Distributed Map", ["Step Functions", "25 per batch · 8 wide"], detail="Batches of 25 actions, at most 8 in flight, because the account's Lambda concurrency limit is 10. Throttled invokes are retried with jittered exponential backoff.")
+f.node("exec", X[2], 200, "Executor Lambdas", ["compare-and-set", "on the write id"], "accent", detail="Each write is conditioned on <code>_uw.w = :expected</code>, or on <code>attribute_not_exists</code> when the item should be absent. Writes are idempotent per plan and attempt, with AIMD rate limiting.")
+f.node("tables", X[1], 200, "DynamoDB tables", ["only the bad writes", "undone"], detail="Only items the bad writes touched, and only where the target differs from the current state: 66–84 repair writes in the AWS runs, against 382–387 for revert-export.")
+f.node("human", X[0], 200, "On-call engineer", ["act-now list", "watchlist"], "soft", detail="Act now: an item that copied a wrong value. Watchlist: an item that read bad data but carries no visible trace of it, such as a lower-cased title.")
+f.edge("r1", "hist", "planner"); f.edge("r2", "planner", "plan"); f.edge("r3", "plan", "s3")
+f.edge("r4", "s3", "map"); f.edge("r5", "map", "exec"); f.edge("r6", "exec", "tables")
+f.edge("r7", "exec", "planner", sides=("t-60", "b+50"), dashed=True, label="conflict → re-plan")
+f.edge("r8", "planner", "human", sides=("b-60", "t"))
+f.step("<code>unwrite plan --deploy v42</code> finds every change the deploy made through the deploy index.", "hist planner", "r1")
+f.step("Each affected item is replayed without the bad changes, and lineage from the bad versions finds the data derived from them.", "hist planner", "r1", hot="planner")
+f.step("The plan is a JSON file: minimal writes, each guarded by the version it was planned against, plus escalations. A person can read it before anything runs.", "planner plan", "r2")
+f.step("Actions go to S3 as JSON Lines; a Step Functions Distributed Map hands them to executor Lambdas, 25 per batch, 8 at a time.", "plan s3 map exec", "r3|r4|r5")
+f.step("Each repair is a compare-and-set on the item's write id, so it can only replace the version it was planned against.", "exec tables", "r6", hot="exec")
+f.step("If a live write got there first, the condition fails, and the item is re-planned from fresh history and retried. On AWS this happened 38–52 times per run.", "exec planner", "r7", hot="planner")
+f.step("Anything that needs judgment goes to a person, as an act-now list and a watchlist. Then the same selector is planned again, and must come back empty.", "planner human", "r8", hot="human")
+add(f)
+
+# ---------------------------------------------------------------------------
 # TCF Coach
 # ---------------------------------------------------------------------------
 

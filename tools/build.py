@@ -32,6 +32,7 @@ try:
     C.CASES.insert(1, US.CASE)
 except FileNotFoundError:
     pass
+C.CASES.insert(0, load("unwrite").CASE)
 
 from components import compare, terminal_switch  # noqa: E402  (tools/ is on sys.path)
 from diagrams import DIAGRAMS  # noqa: E402
@@ -191,7 +192,7 @@ def case_page(case: dict, nxt: dict) -> str:
     links = "".join(f'<a class="btn{" btn--primary" if i == 0 else ""}" href="{u}">{esc(t)} <span aria-hidden="true">↗</span></a>' for i, (t, u) in enumerate(case["links"]))
     hero = case["hero"]
     if hero.get("terminal"):
-        visual = terminal_switch(window)
+        visual = terminal_switch(window, hero["terminal"])
     elif hero.get("phones"):
         visual = phones()
     else:
@@ -255,7 +256,7 @@ def home() -> str:
         if c.get("cover"):
             return (f'<a class="feature__visual" href="/work/{c["slug"]}/" tabindex="-1" aria-hidden="true">'
                     + window(img(c["cover"], c["cover_alt"]), c["hero"].get("url", "")) + "</a>")
-        return '<div class="feature__visual">' + terminal_switch(window) + "</div>"
+        return '<div class="feature__visual">' + terminal_switch(window, c["hero"]["terminal"]) + "</div>"
 
     feat = ""
     for i, c in enumerate(featured, 1):
@@ -359,7 +360,7 @@ def about() -> str:
       <div class="about-story">
         <p class="lead">I started in cognitive science, studying how people think and where they get confused. That led to five years of product design: onboarding for Xfinity on iOS and Android, conversational flows at Slang.AI, workflows for an AI telemetry platform, and storefronts I designed and built.</p>
         <p>The part I loved most was always the handoff, when a design meets the system underneath it. So I went back to school for computer science, and now I build the whole thing: the interface, the data model, the agent, the tests. Design taught me to start from the person who is stuck. Engineering lets me follow through until it actually works for them.</p>
-        <p>What ties my projects together: an AI tutor that remembers your mistakes, an on-call agent that explains a stuck job with evidence, and checks that keep AI-written UI changes honest. Each one is about earning trust from someone who is having a hard moment.</p>
+        <p>What ties my projects together: a recovery tool that undoes a bad deploy without losing anyone's legitimate work, an AI tutor that remembers your mistakes, an on-call agent that explains a stuck job with evidence, and checks that keep AI-written UI changes honest. Each one is about earning trust from someone who is having a hard moment.</p>
       </div>
     </section>
 
@@ -385,7 +386,7 @@ def about() -> str:
     <section class="section wrap" aria-labelledby="toolkit-title">
       <div class="section__head"><h2 id="toolkit-title" class="title">Toolkit</h2></div>
       <div class="toolkit">
-        <div><p class="label">Engineering</p><ul><li>Python · Java · Rust · TypeScript · JavaScript</li><li>Kubernetes · AWS · Terraform · Docker</li><li>Next.js · Spring Boot · Tauri · Postgres</li><li>pytest · JUnit · Vitest · Playwright</li></ul></div>
+        <div><p class="label">Engineering</p><ul><li>Python · Java · Rust · TypeScript · JavaScript</li><li>AWS: DynamoDB · Lambda · Step Functions · CDK</li><li>Kubernetes · Terraform · Docker</li><li>Next.js · Spring Boot · Tauri · Postgres</li><li>pytest · JUnit · Vitest · Playwright</li></ul></div>
         <div><p class="label">AI systems</p><ul><li>LLM tool calling and structured outputs</li><li>Agents and orchestration</li><li>RAG · MCP</li><li>Evaluation design</li></ul></div>
         <div><p class="label">Design</p><ul><li>Figma and design systems</li><li>Interaction and conversation design</li><li>User research and usability</li><li>Product analytics</li></ul></div>
       </div>

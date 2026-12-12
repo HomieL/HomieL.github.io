@@ -48,3 +48,17 @@ bars("tcf-coverage", "B2 vocabulary coverage, held-out texts", "% of running wor
     {"label": "Core list only", "v": 89.8, "show": "89.8%", "note": "31 quebec.ca documents (12,110 words) on topics absent from the main corpus."},
     {"label": "+ 365-word supplement", "v": 93.9, "show": "93.9%", "hl": True, "note": "Supplement size chosen by a split-half simulation that plateaued near 300 words."},
 ], "Not yet the 95% often cited for adequate comprehension. In-sample coverage is 97.1%, but that number is optimistic by design.", max_value=100)
+
+# Unwrite: real AWS runs, S1 on the deployed stack (docs/evaluation.md, results/aws/runs.jsonl)
+bars("uw-aws", "Items left silently wrong, on real AWS", "items", [
+    {"label": "AWS revert-export", "v": 723, "hi": 861, "show": "723 – 861", "note": "Two seeds. Writes inside the window, and later writes to the same items, are overwritten without a condition."},
+    {"label": "Unwrite", "v": 0, "show": "0", "hl": True, "note": "Two seeds. 38 and 52 writes raced the repair; each was re-planned instead of overwritten."},
+], "S1 on the deployed stack: 8 traffic threads keep writing while the repair runs through Step Functions.", max_value=900)
+
+# Unwrite: concurrent-repair sweep, S1 (docs/evaluation.md, results/race)
+bars("uw-race", "Silent errors as traffic races the repair", "items per run", [
+    {"label": "No compare-and-set, 0 live writes", "v": 5.2, "show": "5.2", "note": "Live writes per repair write. Even with none, capture lag makes part of the plan stale."},
+    {"label": "No compare-and-set, 2 live writes", "v": 8.6, "show": "8.6"},
+    {"label": "No compare-and-set, 5 live writes", "v": 15.6, "show": "15.6", "note": "The same planner, writing unconditionally from a plan that is already stale."},
+    {"label": "Unwrite, at every level", "v": 0, "show": "0", "hl": True, "note": "Failed conditions are re-planned from fresh history."},
+], "S1, mean of 5 seeds, 90% of traffic on the affected items, capture lagging 50 operations. revert-export left 243–290 at the same levels.", max_value=16)

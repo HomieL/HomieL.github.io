@@ -51,20 +51,48 @@
     <section id="work" class="section wrap" aria-labelledby="work-title">
       <div class="section__head">
         <h2 id="work-title" class="title">Selected work</h2>
-        <p class="label">6 projects · full case studies</p>
+        <p class="label">7 projects · full case studies</p>
       </div>
       <div class="features">
         <article class="feature">
+          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="s1" aria-pressed="true">S1 Bad deploy</button><button class="seg__btn" type="button" data-scn="s2" aria-pressed="false">S2 Wrong-tenant script</button><button class="seg__btn" type="button" data-scn="s3" aria-pressed="false">S3 Bad migration</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — unwrite</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real run of the Unwrite simulation"><pre data-scn="s1"><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S1 --methods pitr,revert-export,unwrite</span>
+<span class="tl"> </span>
+<span class="tl">S1 seed=0 pitr             wrong= 308 silent= 308 (bad 0, lost 222, derived 86) escalated=  0 writes= 282 8.9s</span>
+<span class="tl"> </span>
+<span class="tl">S1 seed=0 revert-export    wrong= 235 silent= 235 (bad 0, lost 150, derived 85) escalated=  0 writes= 191 8.5s</span>
+<span class="tl"> </span>
+<span class="tl"><b class="hot">S1 seed=0 unwrite          wrong=  67 silent=   0 (bad 0, lost 0, derived 0) escalated= 74 writes=  28 19.2s</b></span></pre><pre data-scn="s2" hidden><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S2 --methods pitr,revert-export,unwrite</span>
+<span class="tl"> </span>
+<span class="tl">S2 seed=0 pitr             wrong= 357 silent= 357 (bad 0, lost 357, derived 0) escalated=  0 writes= 431 9.3s</span>
+<span class="tl"> </span>
+<span class="tl">S2 seed=0 revert-export    wrong= 262 silent= 262 (bad 0, lost 262, derived 0) escalated=  0 writes= 337 9.2s</span>
+<span class="tl"> </span>
+<span class="tl"><b class="hot">S2 seed=0 unwrite          wrong=   0 silent=   0 (bad 0, lost 0, derived 0) escalated=  0 writes=  74 14.7s</b></span></pre><pre data-scn="s3" hidden><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S3 --methods pitr,revert-export,unwrite</span>
+<span class="tl"> </span>
+<span class="tl">S3 seed=0 pitr             wrong= 276 silent= 276 (bad 0, lost 257, derived 19) escalated=  0 writes= 271 8.6s</span>
+<span class="tl"> </span>
+<span class="tl">S3 seed=0 revert-export    wrong= 194 silent= 194 (bad 0, lost 171, derived 23) escalated=  0 writes= 183 8.4s</span>
+<span class="tl"> </span>
+<span class="tl"><b class="hot">S3 seed=0 unwrite          wrong=  28 silent=   0 (bad 0, lost 0, derived 0) escalated=151 writes=  54 26.3s</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
+          <div class="feature__text">
+            <p class="label"><span class="feature__n">01</span> Distributed systems · AWS · Data recovery</p>
+            <h3><a href="/work/unwrite/">Unwrite</a></h3>
+            <p class="feature__line">Undoes one bad deploy's writes to DynamoDB while traffic keeps flowing, keeps every legitimate write, and flags the data derived from the bad ones.</p>
+            <ul class="proof"><li>0 silent errors on real AWS, vs. 723–861 for revert-export</li><li>Repairs are compare-and-set writes that re-plan on any race</li><li>Every item derived from bad data flagged for a person</li></ul>
+            <p class="actions"><a class="btn" href="/work/unwrite/">Read the case study <span aria-hidden="true">→</span></a></p>
+          </div>
+        </article>
+        <article class="feature feature--flip">
           <a class="feature__visual" href="/work/tcf-coach/" tabindex="-1" aria-hidden="true"><div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>tcf-coach-dun.vercel.app</span></div><div class="window__view"><img src="/img/tcf/today.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="TCF Coach&#x27;s Today screen: the next lesson, today&#x27;s plan, a daily goal, weak spots and coming lessons."></div></div></a>
           <div class="feature__text">
-            <p class="label"><span class="feature__n">01</span> AI learning product · Full stack</p>
+            <p class="label"><span class="feature__n">02</span> AI learning product · Full stack</p>
             <h3><a href="/work/tcf-coach/">TCF Coach</a></h3>
             <p class="feature__line">A French exam coach that remembers what you got wrong, built so the AI can suggest but never write to your learning record.</p>
             <ul class="proof"><li>222 passing tests</li><li>Live, try it without an account</li><li>The model proposes, the app decides</li></ul>
             <p class="actions"><a class="btn" href="/work/tcf-coach/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
-        <article class="feature feature--flip">
+        <article class="feature">
           <figure class="feature__visual compare-card"><p class="compare-legend" aria-hidden="true"><span class="label">← UI Sentinel</span><span class="label">Pixel diff →</span></p>
 <div class="compare" style="--pos: 55%">
   <img class="compare__img" src="/img/ui-sentinel/pixels.png" width="390" height="720" alt="Classic pixel diff of the PR: the button, the description and the footer are all outlined in red." loading="eager">
@@ -73,14 +101,14 @@
   <input class="compare__range" type="range" min="0" max="100" value="55" aria-label="Slide to compare UI Sentinel's verdict (left) with a classic pixel diff (right)">
 </div><figcaption>Move across the image: the same PR as a classic pixel diff, and as UI Sentinel sees it.</figcaption></figure>
           <div class="feature__text">
-            <p class="label"><span class="feature__n">02</span> Developer tools · AI code review · Python</p>
+            <p class="label"><span class="feature__n">03</span> Developer tools · AI code review · Python</p>
             <h3><a href="/work/ui-sentinel/">UI Sentinel</a></h3>
             <p class="feature__line">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
             <ul class="proof"><li>Caught 10 of 11 regressions on real pages it had never seen</li><li>Traced a scaling ceiling to the GIL; 7× throughput</li><li>183 tests, plus mutation testing</li></ul>
             <p class="actions"><a class="btn" href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
-        <article class="feature">
+        <article class="feature feature--flip">
           <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="quota" aria-pressed="true">Quota exceeded</button><button class="seg__btn" type="button" data-scn="typo" aria-pressed="false">Queue name typo</button><button class="seg__btn" type="button" data-scn="preempt" aria-pressed="false">Preempted</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real HolmesGPT run on a kind cluster"><pre data-scn="quota"><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;gpu-train&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
 <span class="tl"> </span>
 <span class="tl">The Job gpu-train in namespace ml-team is stuck because insufficient GPU quota is available in the ClusterQueue.</span>
@@ -113,7 +141,7 @@
 <span class="tl"> • QuotaReserved: False - &quot;insufficient unused quota for example.com/fake-gpu in flavor default-flavor, 1 more needed&quot;</span>
 <span class="tl"><b class="root">ROOT_CAUSE: preempted_by_higher_priority</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
           <div class="feature__text">
-            <p class="label"><span class="feature__n">03</span> AI agents · Kubernetes · Open source</p>
+            <p class="label"><span class="feature__n">04</span> AI agents · Kubernetes · Open source</p>
             <h3><a href="/work/kueue-toolset/">Kueue toolset for HolmesGPT</a></h3>
             <p class="feature__line">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</p>
             <ul class="proof"><li>Upstream PR to a CNCF Sandbox project</li><li>125 offline tests, 48 of them injection attempts</li><li>6 failure scenarios on real Kueue</li></ul>

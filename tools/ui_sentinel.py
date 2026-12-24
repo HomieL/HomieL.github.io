@@ -1,12 +1,12 @@
-"""UI Sentinel case study. Numbers come from the repo's README, ADRs, docs/testing.md and a fresh
-`ui-sentinel eval` run (19 samples). The LLM compile step has not been run against the real API,
+"""UI Sentinel case study. Numbers come from the repo's README, ADRs, docs/testing.md and the
+committed eval results in docs/research/. The LLM compile step has not been run against the real API,
 so no model accuracy or cost is claimed."""
 
 CASE = {
     "slug": "ui-sentinel",
     "featured": True,
     "title": "UI Sentinel",
-    "kicker": "Developer tools · AI code review · Python",
+    "kicker": "Applied AI · UX engineering · Developer tools",
     "oneliner": "Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.",
     "card_points": ["The model writes the checks once; verdicts replay without it", "Traced a scaling ceiling to the GIL; 7× throughput", "Postgres as the job queue; a dead worker's jobs are re-queued"],
     "cover": "/img/ui-sentinel/desktop.jpg",
@@ -17,11 +17,11 @@ CASE = {
         ("Stack", "Python, Playwright, Chromium, pixelmatch (C++ via pybind11), OpenCV, axe-core, FastAPI, PostgreSQL, Procrastinate, Docker, Claude"),
         ("Status", "In development; the model step is built but not yet run against the API"),
     ],
-    "links": [("Source", "https://github.com/HomieL/ui-sentinel")],
+    "links": [("Source", "https://github.com/HomieL/ui-sentinel"), ("Benchmark results", "https://github.com/HomieL/ui-sentinel/blob/main/README.md#benchmark--metrics")],
     "glance": {
         "problem": "Visual-regression tools answer one question: did the UI change? A pull request written by a coding agent is supposed to change the UI, so everything lights up, reviewers learn to approve all of it, and real regressions slip through with the noise.",
         "built": "A checker that answers two questions instead: was every requested change made, and did anything else break? A model turns the PR's intent into a checklist once; from there everything is deterministic: three viewports, noise controls, and a layered diff that looks at structure and geometry before pixels.",
-        "evidence": [("10 / 11", "regressions caught on real pages the code had never seen"), ("375 → 0", "false-positive findings vs. a pixel-diff baseline, 19 PRs (after fixes)"), ("7×", "throughput at 8 worker slots after removing a GIL bottleneck")],
+        "evidence": [("10 / 11", "regressions caught on real pages the code had never seen"), ("22 vs. 302", "false findings on those held-out pages, against a pixel-diff baseline"), ("7×", "throughput at 8 worker slots after removing a GIL bottleneck")],
     },
     "hero": {"phones": True, "caption": "An agent was asked to make “Buy now” brand blue. It did, and on mobile it also truncated the price. UI Sentinel reports one intended change and one regression; a classic pixel diff marks everything."},
     "sections": [
@@ -91,7 +91,7 @@ CASE = {
         ]),
         ("evidence", "Evidence", [
             ("charts", ["us-recall", "us-fp"]),
-            ("p", "The honest number is the held-out one: the real pages were held out, and the first run on them caught 10 of 11 regressions but raised 22 false findings. After the fixes above they became part of the development set, so 23 of 23 is not a generalization number. The next step is a fresh held-out batch written after a code freeze, labeled blind by a second person."),
+            ("p", "The honest number is the held-out one: the real pages were held out, and the first run on them caught 10 of 11 regressions but raised 22 false findings. After the fixes above they became part of the development set. A rerun of all 19 PRs on a second machine (macOS) caught 23 of 23, but raised 34 false findings on one clean PR, most of them text-line-sized regions that one of the fixes explains on the Windows machine it was tuned on and not on macOS. So the pixel layer still depends on the platform, and 23 of 23 is not a generalization number. The next step is a fresh held-out batch written after a code freeze, labeled blind by a second person, run on more than one platform."),
             ("p", "The scaling fix, measured the same way before and after:"),
             ("chart", "us-scale"),
             ("stats", [("183", "tests across unit, browser, embedded-Postgres and Docker suites"), ("1,385", "mutants; survivors cut from 43% to 31%"), ("99 → 0", "of 99 noisy re-renders with a false finding, controls off vs on"), ("~5 s", "per PR for 3 viewports, both renders and all diffs")]),

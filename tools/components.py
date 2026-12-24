@@ -113,15 +113,31 @@ def _pre(key: str, lines: list[tuple[str, str]], hidden: bool) -> str:
     return f'<pre data-scn="{key}"{attr}>' + "\n".join(out) + "</pre>"
 
 
+# Real output of the command, 2026-12-24, columns aligned.
+LLMD_PRS = [
+    ("prs", "Pull requests", [
+        ("cmd", "gh search prs --author YichenZhou113 --owner llm-d"),
+        ("", ""),
+        ("hot", "llm-d-inference-sim  #1040  merged  Support return_token_ids on chat and text completions"),
+        ("hot", "llm-d-inference-sim  #1094  merged  Use kv_transfer_params.prompt_token_ids as the chat prompt"),
+        ("hot", "llm-d-inference-sim  #1108  merged  Add mid-stream fault injection for streamed responses"),
+        ("", "llm-d-autoscaling    #1717  open    scaling advisor: gate the knee's low verdict on the"),
+        ("", "                                     Flow Control queue too"),
+        ("", "llm-d-benchmark      #2364  open    Measure idle accelerator-minutes and pod overshoot of a run"),
+    ]),
+]
+
 TERMINALS = {
     "kueue": (SCENARIOS, "zsh — kind-kueue-demo", "Transcript of a real HolmesGPT run on a kind cluster"),
     "unwrite": (UNWRITE_RUNS, "zsh — unwrite", "Transcript of a real run of the Unwrite simulation"),
+    "llmd": (LLMD_PRS, "zsh — llm-d", "The author's pull requests to the llm-d organization", "GitHub, Dec 24"),
 }
 
 
 def terminal_switch(window, key: str = "kueue") -> str:
     """Scenario tabs above a terminal window; app.js swaps the transcript and replays it."""
-    scenarios, url, aria = TERMINALS[key]
+    scenarios, url, aria, *rest = TERMINALS[key]
+    seg_label = rest[0] if rest else "Real runs"
     tabs = "".join(
         f'<button class="seg__btn" type="button" data-scn="{k}" aria-pressed="{"true" if i == 0 else "false"}">{esc(label)}</button>'
         for i, (k, label, _) in enumerate(scenarios))
@@ -129,7 +145,7 @@ def terminal_switch(window, key: str = "kueue") -> str:
     term = (f'<div class="term" data-type aria-live="polite" aria-label="{esc(aria)}">{pres}'
             f'<button class="replay" type="button">Replay</button></div>')
     return (f'<div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run">'
-            f'<span class="label">Real runs</span>{tabs}</div>{window(term, url, "window--term")}</div>')
+            f'<span class="label">{esc(seg_label)}</span>{tabs}</div>{window(term, url, "window--term")}</div>')
 
 
 def compare() -> str:

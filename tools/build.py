@@ -30,9 +30,11 @@ C = load("content")
 try:
     US = load("ui_sentinel")
     C.CASES.insert(1, US.CASE)
+    C.CASES.insert(2, load("llmd").CASE)
 except FileNotFoundError:
     pass
-C.CASES.insert(0, load("unwrite").CASE)
+# Home order: TCF, UI Sentinel, llm-d, Kueue, then Unwrite; the non-featured projects follow under "More projects".
+C.CASES.insert(next(i for i, c in enumerate(C.CASES) if c["slug"] == "kueue-toolset") + 1, load("unwrite").CASE)
 
 from components import compare, terminal_switch  # noqa: E402  (tools/ is on sys.path)
 from diagrams import DIAGRAMS  # noqa: E402
@@ -290,14 +292,15 @@ def home() -> str:
     body = f"""
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero__intro">
-        <p class="label">Product designer → software engineer</p>
+        <p class="label">Software engineer</p>
         <h1 id="hero-title" class="display">Hi, I’m Adalyn.</h1>
-        <p class="lead">I design and build software for the moment someone gets stuck, and I try to be <mark class="kind">kind</mark> to them while they are.</p>
+        <p class="lead">I build AI systems with deterministic <mark class="kind">guardrails</mark> and evals, from agent infrastructure to the product surface.</p>
       </div>
       <dl class="facts">
         <div class="facts__row"><dt>Now</dt><dd>M.S. Computer Science at Northeastern, GPA 4.0</dd></div>
+        <div class="facts__row"><dt>Focus</dt><dd>AI infrastructure, applied AI, UX engineering</dd></div>
         <div class="facts__row"><dt>Before</dt><dd>Five years in product design, at Comcast and startups</dd></div>
-        <div class="facts__row"><dt>Seeking</dt><dd><span class="dot" aria-hidden="true"></span>Summer 2027 SDE internship</dd></div>
+        <div class="facts__row"><dt>Seeking</dt><dd><span class="dot" aria-hidden="true"></span>Summer 2027 software engineering internship</dd></div>
         <div class="facts__row"><dt>Based</dt><dd>San Francisco Bay Area</dd></div>
       </dl>
     </section>
@@ -307,6 +310,7 @@ def home() -> str:
         <h2 id="work-title" class="title">Selected work</h2>
         <p class="label">{len(C.CASES)} projects · full case studies</p>
       </div>
+      <p class="section__note">Every number links to a results file in its repo, with method and caveats.</p>
       <div class="features">{feat}
       </div>
       <h3 class="subhead label">More projects</h3>
@@ -324,11 +328,11 @@ def home() -> str:
 
     <section id="contact" class="contact wrap" aria-labelledby="contact-title">
       <h2 id="contact-title" class="display display--small">Let’s talk.</h2>
-      <p class="lead">I’m looking for a Summer 2027 SDE internship. If your team builds the tools people reach for when they’re stuck, I’d love to hear about it.</p>
+      <p class="lead">I’m looking for a Summer 2027 software engineering internship. If your team builds the tools people reach for when they’re stuck, I’d love to hear about it.</p>
       <p class="links links--big"><a href="mailto:{C.EMAIL}">{C.EMAIL}</a><a href="{C.LINKEDIN}">LinkedIn <span aria-hidden="true">↗</span></a><a href="{C.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></p>
     </section>"""
-    return page("Adalyn Lou · Product designer who writes the code",
-                "Adalyn Lou designs and builds software for the moment someone gets stuck. Five years in product design, now M.S. CS at Northeastern. Seeking a Summer 2027 SDE internship.",
+    return page("Adalyn Lou · Software engineer",
+                "Adalyn Lou is a software engineer who builds AI systems with deterministic guardrails and evals, from agent infrastructure to the product surface. M.S. CS at Northeastern, five years in product design. Seeking a Summer 2027 internship.",
                 body, "home", "/")
 
 
@@ -344,7 +348,7 @@ PATH_ITEMS = [
     ("design", "2021", "Designity", "AI telemetry UX"),
     ("design", "2024", "Dabbers", "UX and Shopify frontend"),
     ("eng", "2026", "Northeastern", "M.S. CS, GPA 4.0"),
-    ("next", "2027", "Your team?", "SDE intern, summer"),
+    ("next", "2027", "Your team?", "SWE intern, summer"),
 ]
 
 
@@ -394,7 +398,7 @@ def about() -> str:
 
     <section id="contact" class="contact wrap" aria-labelledby="contact-title">
       <h2 id="contact-title" class="display display--small">Let’s talk.</h2>
-      <p class="lead">I’m looking for a Summer 2027 SDE internship.</p>
+      <p class="lead">I’m looking for a Summer 2027 software engineering internship.</p>
       <p class="links links--big"><a href="mailto:{C.EMAIL}">{C.EMAIL}</a><a href="{C.LINKEDIN}">LinkedIn <span aria-hidden="true">↗</span></a><a href="{C.GITHUB}">GitHub <span aria-hidden="true">↗</span></a></p>
     </section>"""
     return page("About · Adalyn Lou", "From cognitive science and five years of product design to software engineering.", body, "about", "/about/")

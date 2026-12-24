@@ -23,17 +23,17 @@ def bars(key: str, title: str, unit: str, rows: list[dict], caption: str, max_va
                    f'<ol class="bars">{"".join(out)}</ol><figcaption>{caption}</figcaption></figure>')
 
 
-# UI Sentinel: benchmark of 19 PRs (fresh run of `ui-sentinel eval`, Dec 2026)
-bars("us-recall", "Regressions caught", "of 23", [
-    {"label": "Pixel diff only", "v": 5, "show": "5", "note": "The classic visual-regression approach."},
-    {"label": "Structure + geometry", "v": 20, "show": "20", "note": "Misses all three viewports of a lost background image, which leaves no DOM trace."},
-    {"label": "Layered (UI Sentinel)", "v": 23, "show": "23", "hl": True, "note": "Development set: these PRs informed the fixes. Held out, it caught 10 of 11."},
-], "19 PRs on 5 pages, 3 viewports each.", max_value=23)
-bars("us-fp", "False findings", "count", [
-    {"label": "Pixel diff only", "v": 375, "show": "375", "note": "Every moved element shows up as a change."},
-    {"label": "Structure + geometry", "v": 0, "show": "0"},
-    {"label": "Layered (UI Sentinel)", "v": 0, "show": "0", "hl": True, "note": "After the four real-page fixes. Before them, on held-out pages: 22."},
-], "Clean PRs flagged: 4 of 8 for pixel diff, 0 of 8 for both structural methods.")
+# UI Sentinel: held-out real pages, samples 011-019, before any fix (docs/research/eval-v2-heldout-results.md)
+bars("us-recall", "Regressions caught, held-out real pages", "of 11", [
+    {"label": "Pixel diff only", "v": 2, "show": "2", "note": "The classic visual-regression approach."},
+    {"label": "Structure + geometry", "v": 10, "show": "10"},
+    {"label": "Layered (UI Sentinel)", "v": 10, "show": "10", "hl": True, "note": "The one miss was a scoring blind spot: overflowing links lie outside their nav's box."},
+], "Nine PRs on four Bootstrap example pages, labeled before the tool's output on them was read.", max_value=11)
+bars("us-fp", "False findings, held-out real pages", "count", [
+    {"label": "Pixel diff only", "v": 302, "show": "302", "note": "Every moved element shows up as a change."},
+    {"label": "Structure + geometry", "v": 14, "show": "14"},
+    {"label": "Layered (UI Sentinel)", "v": 22, "show": "22", "hl": True, "note": "Four classes of cause, each then fixed by a general rule."},
+], "Clean PRs flagged: 3 of 4 for pixel diff, 2 of 4 for the layered method, before the fixes.")
 
 # UI Sentinel: load test, 16-job burst, 32-core laptop (ADR 0004, runs/loadtest-layouts*)
 bars("us-scale", "Throughput at 8 worker slots", "jobs / min", [

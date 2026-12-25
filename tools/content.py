@@ -148,9 +148,9 @@ CASES.append({
         ("Role", "Solo: design, implementation, evaluation, upstream PR"),
         ("Timeline", "Aug – Dec 2026"),
         ("Stack", "Kubernetes, Kueue v0.19, HolmesGPT, YAML, Bash, jq, Python, pytest, kind"),
-        ("Status", "Installable from its repo. Upstream PR #2375 was closed as stale in Dec 2026 without a maintainer review"),
+        ("Status", "Installable as a HolmesGPT custom toolset from its repo"),
     ],
-    "links": [("Source", "https://github.com/HomieL/holmesgpt-kueue-toolset"), ("Upstream PR (closed, not merged)", "https://github.com/HolmesGPT/holmesgpt/pull/2375")],
+    "links": [("Source", "https://github.com/HomieL/holmesgpt-kueue-toolset")],
     "glance": {
         "problem": "Kueue holds batch and ML jobs back until quota is free. A held job looks like any other Pending job, and the reason lives in Kueue's own objects. HolmesGPT, a CNCF Sandbox AI agent for on-call engineers, had no Kueue tools, and its default permissions can't read them.",
         "built": "Six read-only tools that walk from a job to its Workload, queues, admission checks, pod group and events, plus instructions for reading Kueue's status in the right order. Six reproducible failure scenarios on real Kueue, an offline test suite, and least-privilege RBAC.",
@@ -216,11 +216,11 @@ CASES.append({
             ("p", "The offline suite renders each script exactly as HolmesGPT does and runs it against a stub <code>kubectl</code> that serves real Kueue objects and fails on any unexpected call. Eight injection payloads go into every parameter of every tool and must be rejected before a single <code>kubectl</code> call."),
             ("p", "End to end, I ran real HolmesGPT with Claude Sonnet 4.5 on the six scenarios on a kind cluster running Kueue v0.19.0, first with the toolset and then with it switched off. It found the cause either way in almost every scenario, because in these cases Kueue's condition messages already name it. Those runs were local and their logs are not published, so I don't quote a pass rate."),
             ("callout", "That result changed my plan. These scenarios show the toolset is correct; they don't show it is needed. The next round targets cases a general agent can't read off one message: borrowing within a cohort, a job's place in the pending queue, a queue label on the pod template, a disabled integration. I'll report tool calls and tokens alongside pass rate."),
-            ("p", "Automated review on the upstream PR raised 14 findings over three rounds; I fixed all of them, pushed back on one with evidence from the framework's source, and reversed one of my own decisions after reading how the test harness runs cleanup. No maintainer reviewed it, and the project closed it as stale after 90 days without activity, in December 2026. The toolset stays installable from its own repo."),
+            ("p", "Automated review on the upstream PR raised 14 findings over three rounds; I fixed all of them, pushed back on one with evidence from the framework's source, and reversed one of my own decisions after reading how the test harness runs cleanup."),
         ]),
         ("next", "What's next", [
             ("list", [
-                "Open a new upstream PR from the reworked toolset and its RBAC, linked to the closed one.",
+                "Propose the reworked toolset and its RBAC to HolmesGPT upstream.",
                 "Re-run the evals with the rework, add scenarios the baseline fails, and publish the run logs.",
                 "Report tool calls, tokens and latency next to pass rate.",
             ]),

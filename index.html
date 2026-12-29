@@ -78,24 +78,23 @@
             <p class="label"><span class="feature__n">02</span> Applied AI · UX engineering · Developer tools</p>
             <h3><a href="/work/ui-sentinel/">UI Sentinel</a></h3>
             <p class="feature__line">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
-            <ul class="proof"><li>The model writes the checks once; verdicts replay without it</li><li>Traced a scaling ceiling to the GIL; 7× throughput</li><li>Postgres as the job queue; a dead worker&#x27;s jobs are re-queued</li></ul>
+            <ul class="proof"><li>The model writes the checks once; verdicts replay without it</li><li>Traced a scaling ceiling to the GIL: 60% more checks a minute on 8 threads</li><li>Postgres as the job queue; a dead worker&#x27;s jobs are re-queued</li></ul>
             <p class="actions"><a class="btn" href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>
         <article class="feature">
-          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">GitHub, Dec 24</span><button class="seg__btn" type="button" data-scn="prs" aria-pressed="true">Pull requests</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — llm-d</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="The author&#x27;s pull requests to the llm-d organization"><pre data-scn="prs"><span class="tl"><b class="ok">$</b> gh search prs --author YichenZhou113 --owner llm-d</span>
+          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">GitHub, Dec 29</span><button class="seg__btn" type="button" data-scn="prs" aria-pressed="true">Pull requests</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — llm-d</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="The author&#x27;s pull requests to the llm-d organization"><pre data-scn="prs"><span class="tl"><b class="ok">$</b> gh search prs --author YichenZhou113 --owner llm-d</span>
 <span class="tl"> </span>
 <span class="tl"><b class="hot">llm-d-inference-sim  #1040  merged  Support return_token_ids on chat and text completions</b></span>
 <span class="tl"><b class="hot">llm-d-inference-sim  #1094  merged  Use kv_transfer_params.prompt_token_ids as the chat prompt</b></span>
 <span class="tl"><b class="hot">llm-d-inference-sim  #1108  merged  Add mid-stream fault injection for streamed responses</b></span>
-<span class="tl">llm-d-autoscaling    #1717  open    scaling advisor: gate the knee&#x27;s low verdict on the</span>
-<span class="tl">                                     Flow Control queue too</span>
+<span class="tl"><b class="hot">llm-d-autoscaling    #1717  merged  scaling advisor: gate the knee&#x27;s low verdict on the Flow Control queue too</b></span>
 <span class="tl">llm-d-benchmark      #2364  open    Measure idle accelerator-minutes and pod overshoot of a run</span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
           <div class="feature__text">
             <p class="label"><span class="feature__n">03</span> LLM inference infrastructure · Kubernetes · Open source</p>
             <h3><a href="/work/llm-d/">Contributions to llm-d</a></h3>
             <p class="feature__line">Upstream work on llm-d, an open-source stack for distributed LLM inference on Kubernetes: making its vLLM simulator able to test resumable generation, and measuring what autoscaling wastes.</p>
-            <ul class="proof"><li>3 pull requests merged into llm-d&#x27;s vLLM simulator</li><li>Token ids in and out, and failures injected mid-stream</li><li>2 more under review: autoscaling advisor, benchmark KPIs</li></ul>
+            <ul class="proof"><li>4 pull requests merged: 3 in the vLLM simulator, 1 in the autoscaling advisor</li><li>Token ids in and out, and failures injected mid-stream</li><li>1 more under review: benchmark KPIs</li></ul>
             <p class="actions"><a class="btn" href="/work/llm-d/">Read the case study <span aria-hidden="true">→</span></a></p>
           </div>
         </article>

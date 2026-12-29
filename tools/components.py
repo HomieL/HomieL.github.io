@@ -113,7 +113,7 @@ def _pre(key: str, lines: list[tuple[str, str]], hidden: bool) -> str:
     return f'<pre data-scn="{key}"{attr}>' + "\n".join(out) + "</pre>"
 
 
-# Real output of the command, 2026-12-24, columns aligned.
+# The five pull requests and their state on 2026-12-29, laid out like the command's output.
 LLMD_PRS = [
     ("prs", "Pull requests", [
         ("cmd", "gh search prs --author YichenZhou113 --owner llm-d"),
@@ -121,8 +121,7 @@ LLMD_PRS = [
         ("hot", "llm-d-inference-sim  #1040  merged  Support return_token_ids on chat and text completions"),
         ("hot", "llm-d-inference-sim  #1094  merged  Use kv_transfer_params.prompt_token_ids as the chat prompt"),
         ("hot", "llm-d-inference-sim  #1108  merged  Add mid-stream fault injection for streamed responses"),
-        ("", "llm-d-autoscaling    #1717  open    scaling advisor: gate the knee's low verdict on the"),
-        ("", "                                     Flow Control queue too"),
+        ("hot", "llm-d-autoscaling    #1717  merged  scaling advisor: gate the knee's low verdict on the Flow Control queue too"),
         ("", "llm-d-benchmark      #2364  open    Measure idle accelerator-minutes and pod overshoot of a run"),
     ]),
 ]
@@ -130,7 +129,7 @@ LLMD_PRS = [
 TERMINALS = {
     "kueue": (SCENARIOS, "zsh — kind-kueue-demo", "Transcript of a real HolmesGPT run on a kind cluster"),
     "unwrite": (UNWRITE_RUNS, "zsh — unwrite", "Transcript of a real run of the Unwrite simulation"),
-    "llmd": (LLMD_PRS, "zsh — llm-d", "The author's pull requests to the llm-d organization", "GitHub, Dec 24"),
+    "llmd": (LLMD_PRS, "zsh — llm-d", "The author's pull requests to the llm-d organization", "GitHub, Dec 29"),
 }
 
 

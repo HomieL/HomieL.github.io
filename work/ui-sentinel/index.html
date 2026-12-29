@@ -52,7 +52,7 @@
       <section class="glance wrap" data-glow aria-label="At a glance">
         <div><p class="label">Problem</p><p>Visual-regression tools answer one question: did the UI change? A pull request written by a coding agent is supposed to change the UI, so everything lights up, reviewers learn to approve all of it, and real regressions slip through with the noise.</p></div>
         <div><p class="label">What I built</p><p>A checker that answers two questions instead: was every requested change made, and did anything else break? A model turns the PR's intent into a checklist once; from there everything is deterministic: three viewports, noise controls, and a layered diff that looks at structure and geometry before pixels.</p></div>
-        <div><p class="label">Evidence</p><ul class="evidence"><li><strong>10 / 11</strong><span>regressions caught on real pages the code had never seen</span></li><li><strong>22 vs. 302</strong><span>false findings on those held-out pages, against a pixel-diff baseline</span></li><li><strong>7×</strong><span>throughput at 8 worker slots after removing a GIL bottleneck</span></li></ul></div>
+        <div><p class="label">Evidence</p><ul class="evidence"><li><strong>10 / 11</strong><span>regressions caught on real pages the code had never seen</span></li><li><strong>22 vs. 302</strong><span>false findings on those held-out pages, against a pixel-diff baseline</span></li><li><strong>+60%</strong><span>checks per minute on 8 threads after removing a GIL bottleneck, 20.9 to 33.9</span></li></ul></div>
       </section>
 
       <div class="cs-body wrap">
@@ -91,7 +91,7 @@
   <dl>
     <div><dt>Symptom</dt><dd>Four worker slots gave about 3× the throughput of one, and per-job time grew with concurrency.</dd></div>
     <div><dt>Root cause</dt><dd>I held the slot count fixed and moved slots between threads and processes: 8 processes beat 8 threads by 1.6×, and only threads stretched per-job time (13.6 s to 22.5 s). Something only threads share: the interpreter. A profile showed about 3.6 s per check inside the pure-Python pixel loop, 2.7 million calls holding the GIL.</dd></div>
-    <div><dt>Fix</dt><dd>Switched to a C++ pixelmatch binding, accepted only after a differential test showed identical masks on all 73 real screenshot pairs; it is 53× faster. The pure-Python version stays as the test oracle. Eight slots now reach 36.5 jobs per minute, about 7× one slot.</dd></div>
+    <div><dt>Fix</dt><dd>Switched to a C++ pixelmatch binding, accepted only after a differential test showed identical masks on all 73 real screenshot pairs; it is 53× faster. The pure-Python version stays as the test oracle. Eight threads went from 20.9 to 33.9 jobs per minute (mean of two runs) and now keep up with eight processes.</dd></div>
   </dl>
   <p class="problem__ref label">2ee054f</p>
 </article><article class="problem" data-glow>

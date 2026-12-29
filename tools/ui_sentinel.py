@@ -8,7 +8,7 @@ CASE = {
     "title": "UI Sentinel",
     "kicker": "Applied AI · UX engineering · Developer tools",
     "oneliner": "Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.",
-    "card_points": ["The model writes the checks once; verdicts replay without it", "Traced a scaling ceiling to the GIL; 7× throughput", "Postgres as the job queue; a dead worker's jobs are re-queued"],
+    "card_points": ["The model writes the checks once; verdicts replay without it", "Traced a scaling ceiling to the GIL: 60% more checks a minute on 8 threads", "Postgres as the job queue; a dead worker's jobs are re-queued"],
     "cover": "/img/ui-sentinel/desktop.jpg",
     "cover_alt": "UI Sentinel's annotated desktop render: the Buy now button outlined as an intended style change.",
     "meta": [
@@ -21,7 +21,7 @@ CASE = {
     "glance": {
         "problem": "Visual-regression tools answer one question: did the UI change? A pull request written by a coding agent is supposed to change the UI, so everything lights up, reviewers learn to approve all of it, and real regressions slip through with the noise.",
         "built": "A checker that answers two questions instead: was every requested change made, and did anything else break? A model turns the PR's intent into a checklist once; from there everything is deterministic: three viewports, noise controls, and a layered diff that looks at structure and geometry before pixels.",
-        "evidence": [("10 / 11", "regressions caught on real pages the code had never seen"), ("22 vs. 302", "false findings on those held-out pages, against a pixel-diff baseline"), ("7×", "throughput at 8 worker slots after removing a GIL bottleneck")],
+        "evidence": [("10 / 11", "regressions caught on real pages the code had never seen"), ("22 vs. 302", "false findings on those held-out pages, against a pixel-diff baseline"), ("+60%", "checks per minute on 8 threads after removing a GIL bottleneck, 20.9 to 33.9")],
     },
     "hero": {"phones": True, "caption": "An agent was asked to make “Buy now” brand blue. It did, and on mobile it also truncated the price. UI Sentinel reports one intended change and one regression; a classic pixel diff marks everything."},
     "sections": [
@@ -65,7 +65,7 @@ CASE = {
                 {"title": "More workers, not much more work",
                  "symptom": "Four worker slots gave about 3× the throughput of one, and per-job time grew with concurrency.",
                  "cause": "I held the slot count fixed and moved slots between threads and processes: 8 processes beat 8 threads by 1.6×, and only threads stretched per-job time (13.6 s to 22.5 s). Something only threads share: the interpreter. A profile showed about 3.6 s per check inside the pure-Python pixel loop, 2.7 million calls holding the GIL.",
-                 "fix": "Switched to a C++ pixelmatch binding, accepted only after a differential test showed identical masks on all 73 real screenshot pairs; it is 53× faster. The pure-Python version stays as the test oracle. Eight slots now reach 36.5 jobs per minute, about 7× one slot.",
+                 "fix": "Switched to a C++ pixelmatch binding, accepted only after a differential test showed identical masks on all 73 real screenshot pairs; it is 53× faster. The pure-Python version stays as the test oracle. Eight threads went from 20.9 to 33.9 jobs per minute (mean of two runs) and now keep up with eight processes.",
                  "ref": "2ee054f"},
                 {"title": "A failed job recorded as succeeded",
                  "symptom": "A job that had used up its retries ran a fourth time and was stored as succeeded.",

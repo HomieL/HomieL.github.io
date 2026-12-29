@@ -11,17 +11,17 @@
   <meta property="og:url" content="https://homiel.github.io/work/interview-prep/">
   <meta property="og:image" content="https://homiel.github.io/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
-<body>
+<body class="c-yellow">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav wrap">
+  <header class="nav"><div class="nav__in wrap">
     <a class="nav__name" href="/">Adalyn Lou</a>
     <nav aria-label="Primary">
       <ul class="nav__links">
@@ -31,18 +31,17 @@
       </ul>
     </nav>
     <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
-  </header>
+  </div></header>
   <main id="main">
 
     <article class="case-study">
-      <header class="cs-head wrap">
-        <p class="label crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> Adalyn Interview Prep</p>
-        <p class="label cs-kicker">Desktop app · Rust · LLM</p>
+      <header class="cs-head band"><div class="wrap">
+        <p class="crumbs"><a href="/#work"><span aria-hidden="true">←</span> All projects</a></p>
         <h1 class="cs-title">Adalyn Interview Prep</h1>
         <p class="cs-lead">A desktop interview coach with a Rust backend, three LLM providers, and parsing that keeps one malformed response from sinking a quiz.</p>
         <p class="actions"><a class="btn btn--primary" href="https://github.com/HomieL/adalyn-interview-prep">Source <span aria-hidden="true">↗</span></a></p>
-        <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: design and engineering</dd></div><div><dt>Timeline</dt><dd>Feb – Sep 2026</dd></div><div><dt>Stack</dt><dd>Tauri 2, Rust, Vite, JavaScript, Claude, Gemini, OpenAI, Supabase (optional)</dd></div><div><dt>Status</dt><dd>Builds locally; installers not published</dd></div></dl>
-      </header>
+      </div></header>
+      <dl class="cs-meta wrap"><div><dt>Role</dt><dd>Solo: design and engineering</dd></div><div><dt>Timeline</dt><dd>Feb – Sep 2026</dd></div><div><dt>Stack</dt><dd>Tauri 2, Rust, Vite, JavaScript, Claude, Gemini, OpenAI, Supabase (optional)</dd></div><div><dt>Status</dt><dd>Builds locally; installers not published</dd></div></dl>
 
       <figure class="cs-hero wrap">
         <div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>Adalyn Interview Prep</span></div><div class="window__view"><img src="/img/prep/coding.jpg" width="1280" height="860" loading="eager" decoding="async" alt="Coding Practice: say the approach first, then code; the AI reviewer scores five dimensions on a 1–4 scale."></div></div>
@@ -61,22 +60,18 @@
 <section id="context" class="cs-section" aria-labelledby="context-h"><h2 id="context-h" class="cs-section__title">Context</h2><p>I built this for my own internship search, then generalised it. The question that shaped it: what would an interviewer for <em>this</em> level actually look for? <code>src/target.js</code> defines that bar once (fundamentals, readable code with edge-case testing, communication, ownership of resume projects) and explicitly tells every grader not to penalise the absence of senior-level experience.</p></section>
 <section id="architecture" class="cs-section" aria-labelledby="architecture-h"><h2 id="architecture-h" class="cs-section__title">Architecture</h2><figure class="flow" data-flow aria-label="How a study chapter is generated"><div class="flow__canvas"><svg class="fl-svg" viewBox="0 0 1040 400" role="group" aria-labelledby="fl-prep-fan-t"><title id="fl-prep-fan-t">How a study chapter is generated</title><defs><marker id="fl-arrow-prep-fan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fl-head"/></marker></defs><path class="fl-edge" data-edge="f1" data-a="src" data-b="rust" d="M220.0 196.0 L260.0 196.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f2" data-a="rust" data-b="p1" d="M480.0 196.0 L490.0 196.0 Q500.0 196.0 500.0 186.0 L500.0 70.0 Q500.0 60.0 510.0 60.0 L520.0 60.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f3" data-a="rust" data-b="p2" d="M480.0 196.0 L498.0 196.0 Q500.0 196.0 500.0 198.0 L500.0 198.0 Q500.0 200.0 502.0 200.0 L520.0 200.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f4" data-a="rust" data-b="p3" d="M480.0 196.0 L490.0 196.0 Q500.0 196.0 500.0 206.0 L500.0 330.0 Q500.0 340.0 510.0 340.0 L520.0 340.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f5" data-a="p1" data-b="notes" d="M740.0 60.0 L780.0 60.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f6" data-a="p2" data-b="notes" d="M740.0 200.0 L750.0 200.0 Q760.0 200.0 760.0 190.0 L760.0 70.0 Q760.0 60.0 770.0 60.0 L780.0 60.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f7" data-a="p3" data-b="notes" d="M740.0 340.0 L750.0 340.0 Q760.0 340.0 760.0 330.0 L760.0 70.0 Q760.0 60.0 770.0 60.0 L780.0 60.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f8" data-a="notes" data-b="quiz" d="M890.0 100.0 L890.0 160.0" marker-end="url(#fl-arrow-prep-fan)"/><path class="fl-edge" data-edge="f9" data-a="notes" data-b="cards" d="M1000.0 60.0 L1008.0 60.0 Q1016.0 60.0 1016.0 68.0 L1016.0 332.0 Q1016.0 340.0 1008.0 340.0 L1000.0 340.0" marker-end="url(#fl-arrow-prep-fan)"/><g class="fl-node" data-node="src" tabindex="0" role="button" aria-label="Source: URL, pasted text, PDF"><rect x="0.5" y="150.5" width="219" height="91" rx="12"/><text class="fl-t" x="16" y="181">Source</text><text class="fl-s" x="16" y="207">URL, pasted text, PDF</text></g><g class="fl-node" data-node="rust" tabindex="0" role="button" aria-label="Rust backend: fetch · HTML → text PDF extraction"><rect x="260.5" y="150.5" width="219" height="91" rx="12"/><text class="fl-t" x="276" y="181">Rust backend</text><text class="fl-s" x="276" y="207">fetch · HTML → text</text><text class="fl-s" x="276" y="228">PDF extraction</text></g><g class="fl-node fl-node--accent" data-node="p1" tabindex="0" role="button" aria-label="Part 1: concepts · architecture"><rect x="520.5" y="20.5" width="219" height="79" rx="12"/><text class="fl-t" x="536" y="51">Part 1</text><text class="fl-s" x="536" y="77">concepts · architecture</text></g><g class="fl-node fl-node--accent" data-node="p2" tabindex="0" role="button" aria-label="Part 2: trade-offs · comparisons"><rect x="520.5" y="160.5" width="219" height="79" rx="12"/><text class="fl-t" x="536" y="191">Part 2</text><text class="fl-s" x="536" y="217">trade-offs · comparisons</text></g><g class="fl-node fl-node--accent" data-node="p3" tabindex="0" role="button" aria-label="Part 3: pitfalls · interview Q&amp;A"><rect x="520.5" y="300.5" width="219" height="79" rx="12"/><text class="fl-t" x="536" y="331">Part 3</text><text class="fl-s" x="536" y="357">pitfalls · interview Q&amp;A</text></g><g class="fl-node" data-node="notes" tabindex="0" role="button" aria-label="Study notes: three parts, joined"><rect x="780.5" y="20.5" width="219" height="79" rx="12"/><text class="fl-t" x="796" y="51">Study notes</text><text class="fl-s" x="796" y="77">three parts, joined</text></g><g class="fl-node" data-node="quiz" tabindex="0" role="button" aria-label="Quiz: 2 halves in parallel"><rect x="780.5" y="160.5" width="219" height="79" rx="12"/><text class="fl-t" x="796" y="191">Quiz</text><text class="fl-s" x="796" y="217">2 halves in parallel</text></g><g class="fl-node" data-node="cards" tabindex="0" role="button" aria-label="Flashcards: 12 per chapter"><rect x="780.5" y="300.5" width="219" height="79" rx="12"/><text class="fl-t" x="796" y="331">Flashcards</text><text class="fl-s" x="796" y="357">12 per chapter</text></g></svg></div><div class="flow__detail" aria-live="polite"><p class="flow__hint">Hover or tap a part of the system for details.</p><div class="flow__info" data-detail="src" hidden><p class="label">Source</p><p>Pasted text is capped at 25,000 characters; fetched pages at 12,000; PDFs at 100,000.</p></div><div class="flow__info" data-detail="rust" hidden><p class="label">Rust backend</p><p><code>fetch_url</code> strips scripts, navigation and footers with a single-pass character state machine; <code>pdf-extract</code> reads PDFs and reports scanned ones clearly.</p></div><div class="flow__info" data-detail="p1" hidden><p class="label">Part 1</p><p>Core concepts and glossary, system architecture, data flow and lifecycle.</p></div><div class="flow__info" data-detail="p2" hidden><p class="label">Part 2</p><p>Design decisions, performance and scalability, comparison with alternatives.</p></div><div class="flow__info" data-detail="p3" hidden><p class="label">Part 3</p><p>Best practices, common pitfalls, and five mock interview questions with answers.</p></div><div class="flow__info" data-detail="notes" hidden><p class="label">Study notes</p><p>The three parts are joined into one chapter in local storage.</p></div><div class="flow__info" data-detail="quiz" hidden><p class="label">Quiz</p><p>Two calls of five questions each, with different angles; each half is parsed on its own so one bad half still yields five questions.</p></div><div class="flow__info" data-detail="cards" hidden><p class="label">Flashcards</p><p>Generated from the same notes.</p></div></div><div class="flow__player"><div class="flow__controls"><button class="flow__play" type="button"><span class="flow__icon" aria-hidden="true"></span><span class="flow__playlabel">Play the flow</span></button><span class="label">4 steps</span></div><ol class="flow__steps"><li><button class="flow__step" type="button" data-nodes="src rust" data-edges="f1" data-hot=""><span class="flow__n">01</span><span>A source comes in: a URL, pasted text or a PDF.</span></button></li><li><button class="flow__step" type="button" data-nodes="rust p1 p2 p3" data-edges="f2 f3 f4" data-hot=""><span class="flow__n">02</span><span>Three model calls run in parallel over the same text, each with its own brief.</span></button></li><li><button class="flow__step" type="button" data-nodes="p1 p2 p3 notes" data-edges="f5 f6 f7" data-hot="notes"><span class="flow__n">03</span><span>Their results are joined into one chapter of study notes.</span></button></li><li><button class="flow__step" type="button" data-nodes="notes quiz cards" data-edges="f8 f9" data-hot=""><span class="flow__n">04</span><span>The quiz and flashcards are generated from those notes, not from the model's memory.</span></button></li></ol></div><figcaption class="flow__caption">Fan-out, fan-in. Press Play to watch three calls run in parallel.</figcaption></figure><p>The Rust side handles everything a browser shouldn't: proxying the three LLM APIs (avoiding CORS), streaming tokens back over Tauri channels with a hand-written server-sent-events parser, fetching web pages and stripping them to text, and extracting text from PDFs. The interface is plain JavaScript modules with no framework, and also runs in a browser for development.</p></section>
 <section id="decisions" class="cs-section" aria-labelledby="decisions-h"><h2 id="decisions-h" class="cs-section__title">Decisions and trade-offs</h2><div class="decisions"><article class="decision">
-  <p class="decision__n">01</p>
   <h3>Three parallel passes over the source</h3>
   <p class="decision__instead"><span class="label">Instead of</span> One long prompt for study notes</p>
   <p>A study chapter is written by three calls in parallel (concepts and architecture; trade-offs and comparisons; pitfalls and interview questions), all over the same fetched text, then joined. Quizzes and flashcards are generated from those notes rather than from the model's memory.</p>
 </article><article class="decision">
-  <p class="decision__n">02</p>
   <h3>Fast and smart model tiers</h3>
   <p class="decision__instead"><span class="label">Instead of</span> One model for everything</p>
   <p>With Claude, long-form analysis uses the larger model and structured, high-volume calls (quiz, flashcards, hints, image OCR) use Haiku. Gemini and OpenAI run quiz calls one after another to respect their rate limits.</p>
 </article><article class="decision">
-  <p class="decision__n">03</p>
   <h3>Local-first data</h3>
   <p class="decision__instead"><span class="label">Instead of</span> An account and a server from day one</p>
   <p>Everything lives in one local document with JSON backup and restore. Optional Supabase sync does an additive merge in which local wins, so going offline never loses work.</p>
 </article><article class="decision">
-  <p class="decision__n">04</p>
   <h3>Review the code; don't run it</h3>
   <p class="decision__instead"><span class="label">Instead of</span> Building an online judge</p>
   <p>A deliberate scope cut: the reviewer reads the approach and code like an interviewer would and scores correctness, complexity, edge cases, quality and communication. Running code is listed as out of scope.</p>
@@ -112,14 +107,14 @@
         </div>
       </div>
 
-      <nav class="next wrap" aria-label="Next project">
-        <a href="/work/trace-run/"><span class="label">Next project</span><strong>trace.run</strong><span class="next__line">Interview algorithms, one line at a time, narrated by a small robot named Bit.</span></a>
+      <nav class="next band c-yellow" aria-label="Next project">
+        <a class="wrap" href="/work/trace-run/"><span class="label">Next project</span><strong>trace.run</strong><span class="next__line">Interview algorithms, one line at a time, narrated by a small robot named Bit.</span></a>
       </nav>
     </article>
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
+    <p>Plain HTML, CSS and JavaScript. Set in Gabarito and Google Sans Flex.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

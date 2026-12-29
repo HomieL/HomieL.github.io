@@ -33,7 +33,14 @@
 
   // ---------- nav ----------
   var nav = document.querySelector(".nav");
-  function onScroll() { nav.classList.toggle("is-scrolled", window.scrollY > 8); }
+  var bands = Array.prototype.slice.call(document.querySelectorAll(".band"));
+  var home = nav.className;
+  // The bar takes the color of whatever is under it, so it never cuts across a band.
+  function onScroll() {
+    var under = bands.filter(function (b) { var r = b.getBoundingClientRect(); return r.top <= 64 && r.bottom > 40; }).pop();
+    var color = under && (under.className.match(/c-\w+/) || document.body.className.match(/c-\w+/));
+    nav.className = home + (color ? " " + color[0] : " is-plain");
+  }
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 

@@ -11,17 +11,17 @@
   <meta property="og:url" content="https://homiel.github.io/work/trace-run/">
   <meta property="og:image" content="https://homiel.github.io/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
-<body>
+<body class="c-yellow">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav wrap">
+  <header class="nav"><div class="nav__in wrap">
     <a class="nav__name" href="/">Adalyn Lou</a>
     <nav aria-label="Primary">
       <ul class="nav__links">
@@ -31,18 +31,17 @@
       </ul>
     </nav>
     <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
-  </header>
+  </div></header>
   <main id="main">
 
     <article class="case-study">
-      <header class="cs-head wrap">
-        <p class="label crumbs"><a href="/#work">Work</a> <span aria-hidden="true">/</span> trace.run</p>
-        <p class="label cs-kicker">Learning tool · Visualization</p>
+      <header class="cs-head band"><div class="wrap">
+        <p class="crumbs"><a href="/#work"><span aria-hidden="true">←</span> All projects</a></p>
         <h1 class="cs-title">trace.run</h1>
         <p class="cs-lead">Interview algorithms, one line at a time, narrated by a small robot named Bit.</p>
         <p class="actions"><a class="btn btn--primary" href="https://homiel.github.io/trace-run/">Open it <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/HomieL/trace-run">Source <span aria-hidden="true">↗</span></a></p>
-        <dl class="cs-meta"><div><dt>Role</dt><dd>Solo: design and engineering</dd></div><div><dt>Timeline</dt><dd>Oct 2026</dd></div><div><dt>Stack</dt><dd>HTML, CSS, JavaScript, SVG, Web Speech API</dd></div><div><dt>Status</dt><dd>Live on GitHub Pages</dd></div></dl>
-      </header>
+      </div></header>
+      <dl class="cs-meta wrap"><div><dt>Role</dt><dd>Solo: design and engineering</dd></div><div><dt>Timeline</dt><dd>Oct 2026</dd></div><div><dt>Stack</dt><dd>HTML, CSS, JavaScript, SVG, Web Speech API</dd></div><div><dt>Status</dt><dd>Live on GitHub Pages</dd></div></dl>
 
       <figure class="cs-hero wrap">
         <div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>homiel.github.io/trace-run</span></div><div class="window__view"><img src="/img/trace/islands.jpg" width="1600" height="1000" loading="eager" decoding="async" alt="Number of Islands, step 53 of 105: the active line, Bit&#x27;s narration, and the flood fill on the grid."></div></div>
@@ -61,22 +60,18 @@
 <section id="context" class="cs-section" aria-labelledby="context-h"><h2 id="context-h" class="cs-section__title">Context</h2><p>I wanted the feeling of a patient tutor pointing at one line at a time. The hard part was making the animation, the explanation and the highlighted line agree at every single step.</p></section>
 <section id="architecture" class="cs-section" aria-labelledby="architecture-h"><h2 id="architecture-h" class="cs-section__title">How it works</h2><figure class="flow" data-flow aria-label="How trace.run builds and replays a trace"><div class="flow__canvas"><svg class="fl-svg" viewBox="0 0 1040 300" role="group" aria-labelledby="fl-trace-build-t"><title id="fl-trace-build-t">How trace.run builds and replays a trace</title><defs><marker id="fl-arrow-trace-build" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fl-head"/></marker></defs><path class="fl-edge" data-edge="t1" data-a="py" data-b="mirror" d="M220.0 66.0 L260.0 66.0" marker-end="url(#fl-arrow-trace-build)"/><path class="fl-edge" data-edge="t2" data-a="mirror" data-b="rec" d="M480.0 66.0 L520.0 66.0" marker-end="url(#fl-arrow-trace-build)"/><path class="fl-edge" data-edge="t3" data-a="rec" data-b="steps" d="M740.0 66.0 L780.0 66.0" marker-end="url(#fl-arrow-trace-build)"/><path class="fl-edge fl-edge--dash" data-edge="t4" data-a="py" data-b="finder" d="M110.0 112.0 L110.0 180.0" marker-end="url(#fl-arrow-trace-build)"/><path class="fl-edge" data-edge="t5" data-a="finder" data-b="rec" d="M220.0 226.0 L620.0 226.0 Q630.0 226.0 630.0 216.0 L630.0 112.0" marker-end="url(#fl-arrow-trace-build)"/><text class="fl-elabel" x="425" y="218" text-anchor="middle">line numbers</text><path class="fl-edge" data-edge="t6" data-a="steps" data-b="render" d="M890.0 112.0 L890.0 180.0" marker-end="url(#fl-arrow-trace-build)"/><g class="fl-node" data-node="py" tabindex="0" role="button" aria-label="Python solution: shown as text"><rect x="0.5" y="20.5" width="219" height="91" rx="12"/><text class="fl-t" x="16" y="51">Python solution</text><text class="fl-s" x="16" y="77">shown as text</text></g><g class="fl-node fl-node--accent" data-node="mirror" tabindex="0" role="button" aria-label="JS mirror: same algorithm on your input"><rect x="260.5" y="20.5" width="219" height="91" rx="12"/><text class="fl-t" x="276" y="51">JS mirror</text><text class="fl-s" x="276" y="77">same algorithm</text><text class="fl-s" x="276" y="98">on your input</text></g><g class="fl-node" data-node="rec" tabindex="0" role="button" aria-label="S(line, phase, …): deep-copied snapshot"><rect x="520.5" y="20.5" width="219" height="91" rx="12"/><text class="fl-t" x="536" y="51">S(line, phase, …)</text><text class="fl-s" x="536" y="77">deep-copied snapshot</text></g><g class="fl-node" data-node="steps" tabindex="0" role="button" aria-label="steps[ ]: 781 for default inputs"><rect x="780.5" y="20.5" width="219" height="91" rx="12"/><text class="fl-t" x="796" y="51">steps[ ]</text><text class="fl-s" x="796" y="77">781 for default inputs</text></g><g class="fl-node fl-node--accent" data-node="finder" tabindex="0" role="button" aria-label="lineFinder: throws on drift"><rect x="0.5" y="180.5" width="219" height="91" rx="12"/><text class="fl-t" x="16" y="211">lineFinder</text><text class="fl-s" x="16" y="237">throws on drift</text></g><g class="fl-node fl-node--soft" data-node="render" tabindex="0" role="button" aria-label="Renderer: code · vars · stack SVG · Bit + voice"><rect x="780.5" y="180.5" width="219" height="91" rx="12"/><text class="fl-t" x="796" y="211">Renderer</text><text class="fl-s" x="796" y="237">code · vars · stack</text><text class="fl-s" x="796" y="258">SVG · Bit + voice</text></g></svg></div><div class="flow__detail" aria-live="polite"><p class="flow__hint">Hover or tap a part of the system for details.</p><div class="flow__info" data-detail="py" hidden><p class="label">Python solution</p><p>Each problem's solution is a string; it's never executed.</p></div><div class="flow__info" data-detail="mirror" hidden><p class="label">JS mirror</p><p>A hand-written JavaScript version runs on the input you type, within limits that keep the trace on screen.</p></div><div class="flow__info" data-detail="rec" hidden><p class="label">S(line, phase, …)</p><p>At each point a Python line would run, it records line, phase, both explanations, the evaluated condition, variables, pointers, call stack and visual state.</p></div><div class="flow__info" data-detail="steps" hidden><p class="label">steps[ ]</p><p>LC 46 Permutations has the most (164); LC 56 Merge Intervals the fewest (19).</p></div><div class="flow__info" data-detail="finder" hidden><p class="label">lineFinder</p><p>Steps find their line by searching the Python text (<code>L('subset.pop')</code>), so if the shown code and the mirror drift apart, it fails loudly.</p></div><div class="flow__info" data-detail="render" hidden><p class="label">Renderer</p><p>Six visual types: decision tree, grid, prerequisite graph, binary tree, interval timeline, city graph with matrix. With voice on, autoplay waits for Bit to finish speaking.</p></div></div><div class="flow__player"><div class="flow__controls"><button class="flow__play" type="button"><span class="flow__icon" aria-hidden="true"></span><span class="flow__playlabel">Play the flow</span></button><span class="label">5 steps</span></div><ol class="flow__steps"><li><button class="flow__step" type="button" data-nodes="py mirror" data-edges="t1" data-hot=""><span class="flow__n">01</span><span>You pick a problem and an input; the Python is only shown.</span></button></li><li><button class="flow__step" type="button" data-nodes="mirror rec" data-edges="t2" data-hot=""><span class="flow__n">02</span><span>The mirror runs, calling S(…) wherever a Python line would execute.</span></button></li><li><button class="flow__step" type="button" data-nodes="py finder rec" data-edges="t4|t5" data-hot="finder"><span class="flow__n">03</span><span>lineFinder maps each step to its line in the Python, and throws if they disagree.</span></button></li><li><button class="flow__step" type="button" data-nodes="rec steps" data-edges="t3" data-hot=""><span class="flow__n">04</span><span>Each step is stored as a full snapshot.</span></button></li><li><button class="flow__step" type="button" data-nodes="steps render" data-edges="t6" data-hot="render"><span class="flow__n">05</span><span>Back, Next and the scrubber just index the list; nothing is recomputed.</span></button></li></ol></div><figcaption class="flow__caption">Record once, replay by index. Press Play.</figcaption></figure><p>The Python on screen is text. A hand-written JavaScript version of the same algorithm runs on your input, and at every point where a Python line would run it records a complete snapshot: line, phase, both explanations, variables, pointers, call stack and visual state. Back, forward and scrubbing are just indexes into that list.</p></section>
 <section id="decisions" class="cs-section" aria-labelledby="decisions-h"><h2 id="decisions-h" class="cs-section__title">Decisions and trade-offs</h2><div class="decisions"><article class="decision">
-  <p class="decision__n">01</p>
   <h3>Mirror the algorithm instead of interpreting Python</h3>
   <p class="decision__instead"><span class="label">Instead of</span> Shipping a Python runtime to the browser</p>
   <p>A mirror gives exact control over what each step says and shows, with nothing to download. The risk is drift between the shown Python and the mirror, so steps find their line by searching the Python text and throw if it isn't there.</p>
 </article><article class="decision">
-  <p class="decision__n">02</p>
   <h3>Full snapshots per step</h3>
   <p class="decision__instead"><span class="label">Instead of</span> Replaying events forwards and backwards</p>
   <p>Each step is an immutable deep copy. It costs memory, but going back is free and can never desync, and the traces are small by design.</p>
 </article><article class="decision">
-  <p class="decision__n">03</p>
   <h3>Inputs capped to fit the screen</h3>
   <p class="decision__instead"><span class="label">Instead of</span> Accepting any input</p>
   <p>Subsets takes at most four numbers “so the tree fits on screen”; permutations takes three, because four make 24 orderings and hundreds of steps. The limits are explained right where you type.</p>
 </article><article class="decision">
-  <p class="decision__n">04</p>
   <h3>Two voices for one step</h3>
   <p class="decision__instead"><span class="label">Instead of</span> One explanation for everyone</p>
   <p>A technical description with the evaluated condition (<code>i &gt;= n → True</code>) for the learner who wants precision, and Bit's one-liner for the learner who needs encouragement. With voice on, autoplay waits for Bit to finish speaking.</p>
@@ -87,14 +82,14 @@
         </div>
       </div>
 
-      <nav class="next wrap" aria-label="Next project">
-        <a href="/work/algoquest/"><span class="label">Next project</span><strong>AlgoQuest</strong><span class="next__line">Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.</span></a>
+      <nav class="next band c-yellow" aria-label="Next project">
+        <a class="wrap" href="/work/algoquest/"><span class="label">Next project</span><strong>AlgoQuest</strong><span class="next__line">Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.</span></a>
       </nav>
     </article>
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
+    <p>Plain HTML, CSS and JavaScript. Set in Gabarito and Google Sans Flex.</p>
   </footer>
   <script src="/app.js" defer></script>
 </body>

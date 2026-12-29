@@ -4,24 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Adalyn Lou · Software engineer</title>
-  <meta name="description" content="Adalyn Lou is a software engineer who builds AI systems with deterministic guardrails and evals, from agent infrastructure to the product surface. M.S. CS at Northeastern, five years in product design. Seeking a Summer 2027 internship.">
+  <meta name="description" content="Adalyn Lou builds backend and AI infrastructure, after five years as a product designer. Break the projects yourself. Looking for a summer 2027 internship.">
   <meta property="og:title" content="Adalyn Lou · Software engineer">
-  <meta property="og:description" content="Adalyn Lou is a software engineer who builds AI systems with deterministic guardrails and evals, from agent infrastructure to the product surface. M.S. CS at Northeastern, five years in product design. Seeking a Summer 2027 internship.">
+  <meta property="og:description" content="Adalyn Lou builds backend and AI infrastructure, after five years as a product designer. Break the projects yourself. Looking for a summer 2027 internship.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://homiel.github.io/">
   <meta property="og:image" content="https://homiel.github.io/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="theme-color" content="#FFFDF9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#110E0C" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
 </head>
-<body>
+<body class="c-yellow">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav wrap">
+  <header class="nav"><div class="nav__in wrap">
     <a class="nav__name" href="/">Adalyn Lou</a>
     <nav aria-label="Primary">
       <ul class="nav__links">
@@ -31,198 +31,148 @@
       </ul>
     </nav>
     <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
-  </header>
+  </div></header>
   <main id="main">
 
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero__intro">
-        <p class="label">Software engineer</p>
-        <h1 id="hero-title" class="display">Hi, I’m Adalyn.</h1>
-        <p class="lead">I build AI systems with deterministic <mark class="kind">guardrails</mark> and evals, from agent infrastructure to the product surface.</p>
+    <section class="hero band c-yellow" aria-labelledby="hero-title"><div class="wrap band__in">
+      <div class="band__text">
+        <h1 id="hero-title">Adalyn Lou</h1>
+        <p class="hero__lead">I build backend and AI infrastructure. I was a product designer for five years before that, so the projects on this page come with buttons. Go ahead, break them.</p>
+        <p>I’m doing an M.S. in computer science at Northeastern (GPA 4.0), I live in the Bay Area, and I’m looking for a summer 2027 internship.</p>
+        <p class="actions"><a class="push push--on" href="mailto:adalyn.design@gmail.com">Email me</a><a class="push push--line" href="https://github.com/HomieL">GitHub</a><a class="push push--line" href="https://www.linkedin.com/in/adalynlou">LinkedIn</a></p>
       </div>
-      <dl class="facts">
-        <div class="facts__row"><dt>Now</dt><dd>M.S. Computer Science at Northeastern, GPA 4.0</dd></div>
-        <div class="facts__row"><dt>Focus</dt><dd>AI infrastructure, applied AI, UX engineering</dd></div>
-        <div class="facts__row"><dt>Before</dt><dd>Five years in product design, at Comcast and startups</dd></div>
-        <div class="facts__row"><dt>Seeking</dt><dd><span class="dot" aria-hidden="true"></span>Summer 2027 software engineering internship</dd></div>
-        <div class="facts__row"><dt>Based</dt><dd>San Francisco Bay Area</dd></div>
-      </dl>
+      <div class="toy" data-toy="stream"><h3 class="toy__title">A model is thinking. Interrupt it.</h3>
+<p class="say say--me">Is 221 prime?</p>
+<div class="say say--ai">
+  <div class="think"><span class="think__tag">thinking</span><p class="think__text">221 is odd. The digits add up to 5, so 3 is out. It doesn’t end in 0 or 5. 7 × 31 is 217, no. 11 × 20 is 220, no. 13 × 17 is 221. Got it.</p></div>
+  <p class="answer">No. 221 = 13 × 17.</p>
+</div>
+<div class="toy__bar">
+  <span class="http"><i></i>HTTP 200</span>
+  <span class="toy__keys">
+    <button class="push push--red" type="button" data-do="cut">Cut the connection</button>
+    <button class="push" type="button" data-do="text" hidden>Resume from text</button>
+    <button class="push" type="button" data-do="ids" hidden>Resume from token IDs</button>
+    <button class="push push--quiet" type="button" data-do="again" hidden>Again</button>
+  </span>
+</div>
+<p class="verdict" role="status">Cut it before it gets to 13.</p><p class="toy__note">The conversation is scripted. The bug is real: on vLLM, answers cut off mid-thought and resumed from text matched an uninterrupted run <strong>0 times out of 33</strong>. From token IDs, <strong>33 out of 33</strong>. <a href="https://github.com/durable-inference/resume-verify#results">See the runs</a></p></div>
+    </div></section>
+    <div id="work">
+    
+    <section class="band c-blue" aria-labelledby="llm-d-t"><div class="wrap band__in">
+      <div class="band__text">
+        <h2 id="llm-d-t">llm-d</h2>
+        <p>llm-d is an open-source project for running LLMs on Kubernetes, founded by Red Hat, Google Cloud, IBM Research, NVIDIA and CoreWeave.</p><p>I fixed its autoscaling advisor, which trusted a wait-time metric that logs a rejected request as almost no wait. The worse the overload got, the better the number looked. I also taught its vLLM simulator to drop a stream halfway, so the bug above can be tested without a GPU.</p>
+        <p class="big"><b>4</b><span>pull requests merged: <a href="https://github.com/llm-d/llm-d-inference-sim/pull/1040">#1040</a>, <a href="https://github.com/llm-d/llm-d-inference-sim/pull/1094">#1094</a>, <a href="https://github.com/llm-d/llm-d-inference-sim/pull/1108">#1108</a>, <a href="https://github.com/llm-d/llm-d-autoscaling/pull/1717">#1717</a></span></p>
+        <p class="actions"><a class="push push--on" href="/work/llm-d/">How it works</a></p>
+      </div>
+      <div class="toy" data-toy="load"><h3 class="toy__title">Overload the server</h3>
+<div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="keys-row"><span><i class="d d--ok"></i>on time</span><span><i class="d d--late"></i>waited too long</span><span><i class="d d--no"></i>turned away</span></p>
+<label class="slide"><span>Load <b data-out="load">3×</b></span><input id="toy-load" type="range" min="1" max="20" step="0.5" value="3"></label>
+<div class="read">
+  <p><span>The metric says</span><b data-out="pct">67% on time</b></p>
+  <label class="switch"><input id="toy-fix" type="checkbox"><i></i><span>Count the rejections (my fix)</span></label>
+</div>
+<p class="verdict" role="status" data-out="say">Push the load up and watch the number improve.</p><p class="toy__note">A toy model of 100 requests, with room for 1× load. In the pull request’s own simulation the old check read <strong>95% on time at 20× load</strong>. <a href="https://github.com/llm-d/llm-d-autoscaling/pull/1717">Pull request #1717</a></p></div>
+    </div></section>
+    
+    <section class="band c-tomato band--flip" aria-labelledby="unwrite-t"><div class="wrap band__in">
+      <div class="band__text">
+        <h2 id="unwrite-t">Unwrite</h2>
+        <p>A bad deploy sets prices to $0 while people are shopping. You could put the table back the way it was, but that also wipes out every order placed since.</p><p>Unwrite takes out only the bad writes, while traffic keeps coming, and lists the orders a person should look at.</p>
+        <dl class="versus"><div><dt>Unwrite</dt><dd style="--w:0"><b>0</b></dd></div><div><dt>AWS revert-export</dt><dd style="--w:1"><b>723 to 861</b></dd></div></dl><p class="versus__note">Records left wrong with no warning, two runs each on AWS</p>
+        <p class="actions"><a class="push push--on" href="/work/unwrite/">How it works</a></p>
+      </div>
+      <div class="toy" data-toy="shop"><h3 class="toy__title">Break the prices, then fix them</h3>
+<table class="shop"><thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col"><span class="sr">Notes</span></th></tr></thead><tbody><tr><th scope="row">Desk lamp</th><td data-c="price">$48</td><td data-c="stock">12</td><td data-c="flag"></td></tr><tr><th scope="row">Mug</th><td data-c="price">$14</td><td data-c="stock">40</td><td data-c="flag"></td></tr><tr><th scope="row">Chair</th><td data-c="price">$120</td><td data-c="stock">9</td><td data-c="flag"></td></tr><tr><th scope="row">Notebook</th><td data-c="price">$9</td><td data-c="stock">75</td><td data-c="flag"></td></tr></tbody></table>
+<div class="toy__bar">
+  <span class="orders"><b data-out="orders">0</b> orders since the deploy</span>
+  <span class="toy__keys">
+    <button class="push push--red" type="button" data-do="deploy">Ship the bad deploy</button>
+    <button class="push" type="button" data-do="restore" hidden>Restore the backup</button>
+    <button class="push" type="button" data-do="unwrite" hidden>Unwrite it</button>
+    <button class="push push--quiet" type="button" data-do="again" hidden>Again</button>
+  </span>
+</div>
+<p class="verdict" role="status">The shop is open and people are buying.</p><p class="toy__note">Four rows instead of thousands. The numbers next to this come from the real thing, on AWS, with traffic running.</p></div>
+    </div></section>
+    
+    <section class="band c-pink" aria-labelledby="ui-sentinel-t"><div class="wrap band__in">
+      <div class="band__text">
+        <h2 id="ui-sentinel-t">UI Sentinel</h2>
+        <p>Coding agents open UI pull requests now, and sometimes they break things nobody asked them to touch. Screenshot diffs don’t help much, because the change you asked for lights up too.</p><p>UI Sentinel compares the page with what the pull request was supposed to do and flags the rest.</p>
+        <p class="big"><b>10 of 11</b><span>regressions caught on pages it had never seen. A pixel diff caught 2, with 302 false alarms to UI Sentinel’s 22.</span></p>
+        <p class="actions"><a class="push push--on" href="/work/ui-sentinel/">How it works</a></p>
+      </div>
+      <div class="toy" data-toy="spot"><h3 class="toy__title">Find what it broke</h3>
+<p class="ask">An AI agent was asked to <b>make “Buy now” blue</b>. What else did it change?</p>
+<div class="pair">
+  <figure><img src="/img/ui-sentinel/base.png" width="390" height="720" alt="Product page before the change: price $1,299.99, a red Buy now button, and Add to wishlist on its own row." loading="lazy"><figcaption>Before</figcaption></figure>
+  <figure><div class="after"><img data-after src="/img/ui-sentinel/head.png" width="390" height="720" alt="Product page after the change: the Buy now button is blue, Add to wishlist sits beside it, and the price is cut off to a dollar sign and dots." loading="lazy">
+    <button type="button" class="spot__hit" data-hit="price" style="left:4%;top:60%;width:17%;height:9%" aria-label="The price"></button>
+    <button type="button" class="spot__hit" data-hit="buy" style="left:24%;top:60%;width:33%;height:9%" aria-label="The Buy now button"></button>
+    <button type="button" class="spot__hit" data-hit="wish" style="left:60%;top:60%;width:35%;height:9%" aria-label="The Add to wishlist button"></button>
+    <button type="button" class="spot__hit" data-hit="text" style="left:4%;top:70%;width:92%;height:16%" aria-label="The description"></button>
+    <button type="button" class="spot__hit" data-hit="none" style="left:4%;top:2%;width:92%;height:57%" aria-label="The header, photo and title"></button>
+  </div><figcaption>After. Click what’s broken.</figcaption></figure>
+</div>
+<div class="toy__bar">
+  <span class="toy__keys">
+    <button class="push push--quiet" type="button" data-do="show">Just show me</button>
+    <button class="push" type="button" data-do="pixels" hidden>What a pixel diff reports</button>
+    <button class="push push--quiet" type="button" data-do="again" hidden>Again</button>
+  </span>
+</div>
+<p class="verdict" role="status">One thing on the right is broken.</p><p class="toy__note">Both marked-up versions are real output for this page.</p></div>
+    </div></section>
+    
+    <section class="band c-green band--flip" aria-labelledby="kueue-toolset-t"><div class="wrap band__in">
+      <div class="band__text">
+        <h2 id="kueue-toolset-t">Kueue toolset</h2>
+        <p>Kueue decides which GPU and batch jobs get to run on a cluster. When it holds one back, all you see is “Pending”.</p><p>I wrote six tools that let HolmesGPT, an AI on-call agent, dig through the queues and quotas and say why. They can read the cluster but can’t change it.</p>
+        
+        <p class="actions"><a class="push push--on" href="/work/kueue-toolset/">How it works</a></p>
+      </div>
+      <div class="toy" data-toy="jobs"><h3 class="toy__title">Three stuck jobs, one unhelpful word</h3><ul class="jobs"><li><div class="job"><code>gpu-train</code><span class="pend">Pending</span>
+<button class="push push--small" type="button" aria-expanded="false">Ask why</button></div>
+<div class="why" hidden><p>Not enough quota. It asks for 3 GPUs and the queue’s maximum is 2.</p><code>current podset request (3) &gt; maximum capacity (2)</code></div></li><li><div class="job"><code>nightly-eval</code><span class="pend">Pending</span>
+<button class="push push--small" type="button" aria-expanded="false">Ask why</button></div>
+<div class="why" hidden><p>A typo. Its queue points to gpu-cluster-qeue, which doesn’t exist.</p><code>Active: False, reason ClusterQueueDoesNotExist</code></div></li><li><div class="job"><code>lowpri-sweep</code><span class="pend">Pending</span>
+<button class="push push--small" type="button" aria-expanded="false">Ask why</button></div>
+<div class="why" hidden><p>It was running until highpri-train arrived with priority 1000.</p><code>Preempted to accommodate a workload</code></div></li></ul><p class="toy__note">Answers shortened from real HolmesGPT runs on a test cluster.</p></div>
+    </div></section>
+    
+    <section class="band c-lilac" aria-labelledby="tcf-french-learning-platform-t"><div class="wrap band__in">
+      <div class="band__text">
+        <h2 id="tcf-french-learning-platform-t">TCF French</h2>
+        <p>A free French course for the TCF Canada exam, from beginner to B2. It remembers what you got wrong and picks the next lesson from that.</p><p>The AI suggests corrections. The app throws out any that don’t quote what you actually wrote, and the AI never writes to your record.</p>
+        <p class="big"><b>24% to 0.6%</b><span>failed calls on the small model I’m testing as its grader, once I found out why it kept filling answers with blank space</span></p>
+        <p class="actions"><a class="push push--on" href="/work/tcf-french-learning-platform/">How it works</a><a class="push push--line" href="https://frenchlearningplatform.vercel.app">Try it, no account needed</a></p>
+      </div>
+      <a class="screen" href="https://frenchlearningplatform.vercel.app"><img src="/img/tcf/today.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="The Today screen: next lesson, daily goal and weak spots"></a>
+    </div></section>
+    </div>
+
+    <section class="extras wrap" aria-labelledby="extras-t">
+      <h2 id="extras-t">Smaller things</h2>
+      <ul><li><a href="/work/interview-prep/"><span class="extras__img"><img src="/img/prep/coding.jpg" width="1280" height="860" loading="lazy" decoding="async" alt="Coding Practice: a Two Sum problem with an approach box, a four-language editor, hints and Submit for review."></span>
+          <strong>Adalyn Interview Prep</strong><span>A desktop interview coach with a Rust backend, three LLM providers, and parsing that keeps one malformed response from sinking a quiz.</span></a></li><li><a href="/work/trace-run/"><span class="extras__img"><img src="/img/trace/islands.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="trace.run stepping through Number of Islands: pattern tags, Python code, Bit&#x27;s explanation and the grid."></span>
+          <strong>trace.run</strong><span>Interview algorithms, one line at a time, narrated by a small robot named Bit.</span></a></li><li><a href="/work/algoquest/"><span class="extras__img"><img src="/img/algo/map.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="AlgoQuest&#x27;s course map with a friendly green mascot and course cards."></span>
+          <strong>AlgoQuest</strong><span>Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.</span></a></li></ul>
     </section>
 
-    <section id="work" class="section wrap" aria-labelledby="work-title">
-      <div class="section__head">
-        <h2 id="work-title" class="title">Selected work</h2>
-        <p class="label">8 projects · full case studies</p>
-      </div>
-      <p class="section__note">Every number links to a results file in its repo, with method and caveats.</p>
-      <div class="features">
-        <article class="feature">
-          <a class="feature__visual" href="/work/tcf-french-learning-platform/" tabindex="-1" aria-hidden="true"><div class="window "><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>frenchlearningplatform.vercel.app</span></div><div class="window__view"><img src="/img/tcf/today.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="The TCF French Learning Platform&#x27;s Today screen: the next lesson, today&#x27;s plan, a daily goal, weak spots and coming lessons."></div></div></a>
-          <div class="feature__text">
-            <p class="label"><span class="feature__n">01</span> Applied AI · Agent engineering · Human-AI interaction</p>
-            <h3><a href="/work/tcf-french-learning-platform/">TCF French Learning Platform</a></h3>
-            <p class="feature__line">A French learning platform for the TCF Canada exam that remembers what you got wrong, built so the AI can suggest but never write to your learning record.</p>
-            <ul class="proof"><li>Live, try it without an account</li><li>LLM tool calls checked inside a deterministic state machine</li><li>A dictionary first, then a LoRA small grader under evaluation</li></ul>
-            <p class="actions"><a class="btn" href="/work/tcf-french-learning-platform/">Read the case study <span aria-hidden="true">→</span></a></p>
-          </div>
-        </article>
-        <article class="feature feature--flip">
-          <figure class="feature__visual compare-card"><p class="compare-legend" aria-hidden="true"><span class="label">← UI Sentinel</span><span class="label">Pixel diff →</span></p>
-<div class="compare" style="--pos: 55%">
-  <img class="compare__img" src="/img/ui-sentinel/pixels.png" width="390" height="720" alt="Classic pixel diff of the PR: the button, the description and the footer are all outlined in red." loading="eager">
-  <div class="compare__over"><img class="compare__img" src="/img/ui-sentinel/verdict.png" width="390" height="720" alt="UI Sentinel's verdict on the same PR: the button outlined as an intended change, and the truncated price outlined as the one regression." loading="eager"></div>
-  <span class="compare__handle" aria-hidden="true"></span>
-  <input class="compare__range" type="range" min="0" max="100" value="55" aria-label="Slide to compare UI Sentinel's verdict (left) with a classic pixel diff (right)">
-</div><figcaption>Move across the image: the same PR as a classic pixel diff, and as UI Sentinel sees it.</figcaption></figure>
-          <div class="feature__text">
-            <p class="label"><span class="feature__n">02</span> Applied AI · UX engineering · Developer tools</p>
-            <h3><a href="/work/ui-sentinel/">UI Sentinel</a></h3>
-            <p class="feature__line">Checks whether an AI-written UI pull request did what it was asked, and nothing else, with evidence a reviewer can replay.</p>
-            <ul class="proof"><li>The model writes the checks once; verdicts replay without it</li><li>Traced a scaling ceiling to the GIL: 60% more checks a minute on 8 threads</li><li>Postgres as the job queue; a dead worker&#x27;s jobs are re-queued</li></ul>
-            <p class="actions"><a class="btn" href="/work/ui-sentinel/">Read the case study <span aria-hidden="true">→</span></a></p>
-          </div>
-        </article>
-        <article class="feature">
-          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">GitHub, Dec 29</span><button class="seg__btn" type="button" data-scn="prs" aria-pressed="true">Pull requests</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — llm-d</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="The author&#x27;s pull requests to the llm-d organization"><pre data-scn="prs"><span class="tl"><b class="ok">$</b> gh search prs --author YichenZhou113 --owner llm-d</span>
-<span class="tl"> </span>
-<span class="tl"><b class="hot">llm-d-inference-sim  #1040  merged  Support return_token_ids on chat and text completions</b></span>
-<span class="tl"><b class="hot">llm-d-inference-sim  #1094  merged  Use kv_transfer_params.prompt_token_ids as the chat prompt</b></span>
-<span class="tl"><b class="hot">llm-d-inference-sim  #1108  merged  Add mid-stream fault injection for streamed responses</b></span>
-<span class="tl"><b class="hot">llm-d-autoscaling    #1717  merged  scaling advisor: gate the knee&#x27;s low verdict on the Flow Control queue too</b></span>
-<span class="tl">llm-d-benchmark      #2364  open    Measure idle accelerator-minutes and pod overshoot of a run</span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
-          <div class="feature__text">
-            <p class="label"><span class="feature__n">03</span> LLM inference infrastructure · Kubernetes · Open source</p>
-            <h3><a href="/work/llm-d/">Contributions to llm-d</a></h3>
-            <p class="feature__line">Upstream work on llm-d, an open-source stack for distributed LLM inference on Kubernetes: making its vLLM simulator able to test resumable generation, and measuring what autoscaling wastes.</p>
-            <ul class="proof"><li>4 pull requests merged: 3 in the vLLM simulator, 1 in the autoscaling advisor</li><li>Token ids in and out, and failures injected mid-stream</li><li>1 more under review: benchmark KPIs</li></ul>
-            <p class="actions"><a class="btn" href="/work/llm-d/">Read the case study <span aria-hidden="true">→</span></a></p>
-          </div>
-        </article>
-        <article class="feature feature--flip">
-          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="quota" aria-pressed="true">Quota exceeded</button><button class="seg__btn" type="button" data-scn="typo" aria-pressed="false">Queue name typo</button><button class="seg__btn" type="button" data-scn="preempt" aria-pressed="false">Preempted</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — kind-kueue-demo</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real HolmesGPT run on a kind cluster"><pre data-scn="quota"><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;gpu-train&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
-<span class="tl"> </span>
-<span class="tl">The Job gpu-train in namespace ml-team is stuck because insufficient GPU quota is available in the ClusterQueue.</span>
-<span class="tl"> </span>
-<span class="tl dim">Evidence from Workload job-gpu-train-7bf21:</span>
-<span class="tl"><b class="hot">The QuotaReserved condition is False with this message:</b></span>
-<span class="tl">  couldn&#x27;t assign flavors to pod set main: insufficient quota for example.com/fake-gpu in flavor default-flavor, … current podset request (3) &gt; maximum capacity (2)</span>
-<span class="tl"> </span>
-<span class="tl">Fix: 1 Reduce the Job&#x27;s GPU request from 3 to 2 (or fewer)</span>
-<span class="tl">     2 Increase the ClusterQueue&#x27;s GPU quota for the default-flavor to at least 3</span>
-<span class="tl"><b class="root">ROOT_CAUSE: insufficient_quota</b></span></pre><pre data-scn="typo" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;nightly-eval&#x27; in namespace &#x27;ml-team&#x27; has been stuck in Pending for over 20 minutes. …&quot;</span>
-<span class="tl"> </span>
-<span class="tl">The Job &#x27;nightly-eval&#x27; is stuck in Pending due to a queue misconfiguration.</span>
-<span class="tl"> </span>
-<span class="tl"> • LocalQueue team-c-queue points to ClusterQueue gpu-cluster-qeue (typo: &quot;qeue&quot;)</span>
-<span class="tl"> • The actual ClusterQueue is named gpu-cluster-queue (correct spelling: &quot;queue&quot;)</span>
-<span class="tl"><b class="hot"> • LocalQueue status shows: Active: False with reason ClusterQueueDoesNotExist</b></span>
-<span class="tl"> </span>
-<span class="tl dim">Fix:</span>
-<span class="tl"> kubectl patch localqueue team-c-queue -n ml-team --type=&#x27;json&#x27; -p=&#x27;[{&quot;op&quot;: &quot;replace&quot;, &quot;path&quot;: &quot;/spec/clusterQueue&quot;, &quot;value&quot;: &quot;gpu-cluster-queue&quot;}]&#x27;</span>
-<span class="tl"><b class="root">ROOT_CAUSE: queue_misconfigured</b></span></pre><pre data-scn="preempt" hidden><span class="tl"><b class="ok">$</b> holmes ask &quot;Job &#x27;lowpri-sweep&#x27; in namespace &#x27;ml-team&#x27; was running but is now stuck in Pending again. …&quot;</span>
-<span class="tl"> </span>
-<span class="tl">The job lowpri-sweep in namespace ml-team was preempted by a higher-priority job and cannot be re-admitted due to insufficient quota.</span>
-<span class="tl"> </span>
-<span class="tl"> 1 41s ago: lowpri-sweep was initially admitted and started running (priority: 100)</span>
-<span class="tl"> 2 33s ago: Higher-priority job highpri-train (priority: 1000) arrived and needed resources</span>
-<span class="tl"> 3 33s ago: Kueue preempted lowpri-sweep to make room for highpri-train</span>
-<span class="tl"> </span>
-<span class="tl"><b class="hot"> • Evicted: True - &quot;Preempted to accommodate a workload (UID: 6979bbe6-…) due to prioritization in the ClusterQueue&quot;</b></span>
-<span class="tl"> • QuotaReserved: False - &quot;insufficient unused quota for example.com/fake-gpu in flavor default-flavor, 1 more needed&quot;</span>
-<span class="tl"><b class="root">ROOT_CAUSE: preempted_by_higher_priority</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
-          <div class="feature__text">
-            <p class="label"><span class="feature__n">04</span> ML infrastructure · Kubernetes · AI operations</p>
-            <h3><a href="/work/kueue-toolset/">Kueue toolset for HolmesGPT</a></h3>
-            <p class="feature__line">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</p>
-            <ul class="proof"><li>Six read-only tools, from queue to quota to pod</li><li>Every LLM-supplied argument validated before the shell</li><li>Least-privilege RBAC: get and list only</li></ul>
-            <p class="actions"><a class="btn" href="/work/kueue-toolset/">Read the case study <span aria-hidden="true">→</span></a></p>
-          </div>
-        </article>
-        <article class="feature">
-          <div class="feature__visual"><div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">Real runs</span><button class="seg__btn" type="button" data-scn="s1" aria-pressed="true">S1 Bad deploy</button><button class="seg__btn" type="button" data-scn="s2" aria-pressed="false">S2 Wrong-tenant script</button><button class="seg__btn" type="button" data-scn="s3" aria-pressed="false">S3 Bad migration</button><button class="seg__btn" type="button" data-scn="s4" aria-pressed="false">S4 DynamoDB + S3 release</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — unwrite</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="Transcript of a real run of the Unwrite simulation"><pre data-scn="s1"><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S1 --methods pitr,revert-export,unwrite</span>
-<span class="tl"> </span>
-<span class="tl">S1 seed=0 pitr             wrong= 308 silent= 308 (bad 0, lost 222, derived 86) escalated=  0 writes= 282 8.9s</span>
-<span class="tl"> </span>
-<span class="tl">S1 seed=0 revert-export    wrong= 235 silent= 235 (bad 0, lost 150, derived 85) escalated=  0 writes= 191 8.5s</span>
-<span class="tl"> </span>
-<span class="tl"><b class="hot">S1 seed=0 unwrite          wrong=  67 silent=   0 (bad 0, lost 0, derived 0) escalated= 74 writes=  28 19.2s</b></span></pre><pre data-scn="s2" hidden><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S2 --methods pitr,revert-export,unwrite</span>
-<span class="tl"> </span>
-<span class="tl">S2 seed=0 pitr             wrong= 357 silent= 357 (bad 0, lost 357, derived 0) escalated=  0 writes= 431 9.3s</span>
-<span class="tl"> </span>
-<span class="tl">S2 seed=0 revert-export    wrong= 262 silent= 262 (bad 0, lost 262, derived 0) escalated=  0 writes= 337 9.2s</span>
-<span class="tl"> </span>
-<span class="tl"><b class="hot">S2 seed=0 unwrite          wrong=   0 silent=   0 (bad 0, lost 0, derived 0) escalated=  0 writes=  74 14.7s</b></span></pre><pre data-scn="s3" hidden><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S3 --methods pitr,revert-export,unwrite</span>
-<span class="tl"> </span>
-<span class="tl">S3 seed=0 pitr             wrong= 276 silent= 276 (bad 0, lost 257, derived 19) escalated=  0 writes= 271 8.6s</span>
-<span class="tl"> </span>
-<span class="tl">S3 seed=0 revert-export    wrong= 194 silent= 194 (bad 0, lost 171, derived 23) escalated=  0 writes= 183 8.4s</span>
-<span class="tl"> </span>
-<span class="tl"><b class="hot">S3 seed=0 unwrite          wrong=  28 silent=   0 (bad 0, lost 0, derived 0) escalated=151 writes=  54 26.3s</b></span></pre><pre data-scn="s4" hidden><span class="tl"><b class="ok">$</b> uv run python -m eval.run --seeds 1 --scenarios S4 --methods pitr,revert-export,unwrite</span>
-<span class="tl"> </span>
-<span class="tl">S4 seed=0 pitr             wrong= 295 silent= 295 (bad 3, lost 238, derived 54) escalated=  0 writes= 301 24.7s</span>
-<span class="tl"> </span>
-<span class="tl">S4 seed=0 revert-export    wrong= 218 silent= 218 (bad 3, lost 156, derived 59) escalated=  0 writes= 198 23.6s</span>
-<span class="tl"> </span>
-<span class="tl"><b class="hot">S4 seed=0 unwrite          wrong=  47 silent=   0 (bad 0, lost 0, derived 0) escalated= 52 writes=  36 30.7s</b></span></pre><button class="replay" type="button">Replay</button></div></div></div></div></div>
-          <div class="feature__text">
-            <p class="label"><span class="feature__n">05</span> Cloud infrastructure · Distributed systems · Reliability</p>
-            <h3><a href="/work/unwrite/">Unwrite</a></h3>
-            <p class="feature__line">Undoes one bad deploy's writes to DynamoDB and S3 while traffic keeps flowing, keeps every legitimate write, and flags the data derived from the bad ones.</p>
-            <ul class="proof"><li>Reverts one deploy across DynamoDB and S3, keeps later good writes</li><li>Repairs are compare-and-set writes that re-plan on any race</li><li>Every item derived from bad data flagged for a person</li></ul>
-            <p class="actions"><a class="btn" href="/work/unwrite/">Read the case study <span aria-hidden="true">→</span></a></p>
-          </div>
-        </article>
-      </div>
-      <h3 class="subhead label">More projects</h3>
-      <div class="cards">
-        <article class="card">
-          <a href="/work/interview-prep/" class="card__link">
-            <span class="card__img"><img src="/img/prep/coding.jpg" width="1280" height="860" loading="lazy" decoding="async" alt="Coding Practice: a Two Sum problem with an approach box, a four-language editor, hints and Submit for review."></span>
-            <span class="label">Desktop app · Rust · LLM</span>
-            <strong>Adalyn Interview Prep</strong>
-            <span class="card__line">A desktop interview coach with a Rust backend, three LLM providers, and parsing that keeps one malformed response from sinking a quiz.</span>
-            <span class="card__points">Tauri 2 with 21 Rust commands · Claude, Gemini and OpenAI</span>
-          </a>
-        </article>
-        <article class="card">
-          <a href="/work/trace-run/" class="card__link">
-            <span class="card__img"><img src="/img/trace/islands.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="trace.run stepping through Number of Islands: pattern tags, Python code, Bit&#x27;s explanation and the grid."></span>
-            <span class="label">Learning tool · Visualization</span>
-            <strong>trace.run</strong>
-            <span class="card__line">Interview algorithms, one line at a time, narrated by a small robot named Bit.</span>
-            <span class="card__points">11 problems, 781 narrated steps · One file, no build step</span>
-          </a>
-        </article>
-        <article class="card">
-          <a href="/work/algoquest/" class="card__link">
-            <span class="card__img"><img src="/img/algo/map.jpg" width="1600" height="1000" loading="lazy" decoding="async" alt="AlgoQuest&#x27;s course map with a friendly green mascot and course cards."></span>
-            <span class="label">Learning game</span>
-            <strong>AlgoQuest</strong>
-            <span class="card__line">Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.</span>
-            <span class="card__points">43 cards of 8 types · A recursion tree for your own Python</span>
-          </a>
-        </article>
-      </div>
-    </section>
-
-    <section class="section wrap about-teaser" aria-labelledby="about-title">
-      <div class="section__head"><h2 id="about-title" class="title">About</h2></div>
-      <div class="about-teaser__body">
-        <p class="lead">I studied how people think (cognitive science and HCI), then spent five years designing products, from Xfinity onboarding on iOS and Android to conversational flows and an AI telemetry platform. I kept wanting to build the thing myself, so now I do.</p>
-        <p class="actions"><a class="btn" href="/about/">More about me <span aria-hidden="true">→</span></a></p>
-      </div>
-    </section>
-
-    <section id="contact" class="contact wrap" aria-labelledby="contact-title">
-      <h2 id="contact-title" class="display display--small">Let’s talk.</h2>
-      <p class="lead">I’m looking for a Summer 2027 software engineering internship. If your team builds the tools people reach for when they’re stuck, I’d love to hear about it.</p>
-      <p class="links links--big"><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a><a href="https://www.linkedin.com/in/adalynlou">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/HomieL">GitHub <span aria-hidden="true">↗</span></a></p>
-    </section>
+    <section id="contact" class="band c-yellow bye"><div class="wrap">
+      <h2>Hiring for summer 2027?</h2>
+      <p class="hero__lead">I’d like to work on backend or AI infrastructure. <a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> is the fastest way to reach me, and there’s more <a href="/about/">about me here</a>.</p>
+    </div></section>
   </main>
   <footer class="foot wrap">
     <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Set in Fraunces, Google Sans Flex and Google Sans Code. Designed and built by hand, no framework.</p>
+    <p>Plain HTML, CSS and JavaScript. Set in Gabarito and Google Sans Flex.</p>
   </footer>
   <script src="/app.js" defer></script>
+  <script src="/toys.js" defer></script>
 </body>
 </html>

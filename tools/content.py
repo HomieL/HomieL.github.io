@@ -438,16 +438,16 @@ CASES.append({
 # --------------------------------------------------------------------------
 
 EXPERIENCE = [
-    ("2024 — 2026", "Dabbers LLC", "UX/UI Designer", "Built responsive e-commerce pages and reusable components in Shopify Liquid, HTML, CSS and JavaScript, and used Shopify and Google Analytics to find and fix friction in browsing and checkout."),
-    ("2021 — 2024", "Designity", "UX/UI Designer, freelance", "Designed workflows for an AI telemetry and log-analysis platform with backend engineers, defining how context and data move through the LLM inference lifecycle."),
-    ("2021 — 2023", "Comcast / Xfinity", "Product Designer", "Designed cross-platform onboarding and activation for Xfinity products on iOS and Android with engineering, product and content teams, and led the component migration from Sketch to Figma."),
-    ("2020 — 2021", "Slang.AI", "Conversation Designer", "Designed conversational self-service flows in Dialogflow and iterated on feedback and survey flows; reported customer satisfaction rose from 50% to 76%."),
+    ("2024 to 2026", "Dabbers LLC", "UX/UI Designer", "Built responsive e-commerce pages and reusable components in Shopify Liquid, HTML, CSS and JavaScript, and used Shopify and Google Analytics to find and fix friction in browsing and checkout."),
+    ("2021 to 2024", "Designity", "UX/UI Designer, freelance", "Designed workflows for an AI telemetry and log-analysis platform with backend engineers, defining how context and data move through the LLM inference lifecycle."),
+    ("2021 to 2023", "Comcast / Xfinity", "Product Designer", "Designed cross-platform onboarding and activation for Xfinity products on iOS and Android with engineering, product and content teams, and led the component migration from Sketch to Figma."),
+    ("2020 to 2021", "Slang.AI", "Conversation Designer", "Designed conversational self-service flows in Dialogflow and iterated on feedback and survey flows; reported customer satisfaction rose from 50% to 76%."),
 ]
 
 EDUCATION = [
-    ("2026 — 2027", "Northeastern University", "M.S. Computer Science, GPA 4.0/4.0", "Distributed Systems, Cloud Computing, Algorithms, Object-Oriented Design"),
-    ("2019 — 2021", "Pratt Institute", "M.S. Information Experience Design, GPA 3.94/4.0", ""),
-    ("2015 — 2019", "UC San Diego", "B.S. Cognitive Science, specialisation in HCI", ""),
+    ("2026 to 2027", "Northeastern University", "M.S. Computer Science, GPA 4.0/4.0", "Distributed Systems, Cloud Computing, Algorithms, Object-Oriented Design"),
+    ("2019 to 2021", "Pratt Institute", "M.S. Information Experience Design, GPA 3.94/4.0", ""),
+    ("2015 to 2019", "UC San Diego", "B.S. Cognitive Science, specialisation in HCI", ""),
 ]
 
 COURSEWORK = [

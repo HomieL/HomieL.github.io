@@ -25,6 +25,12 @@
   darkQuery.addEventListener("change", renderThemeButton);
   renderThemeButton();
 
+  // ---------- the top bar gets a line under it once the page has moved ----------
+  var bar = document.querySelector(".top");
+  function stick() { bar.classList.toggle("is-stuck", window.scrollY > 8); }
+  window.addEventListener("scroll", stick, { passive: true });
+  stick();
+
   // ---------- figures and transcripts: every state is in the page, a switch shows one ----------
   all("[data-fig]").forEach(function (fig) {
     var buttons = all(".switch button", fig);

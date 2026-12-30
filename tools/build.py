@@ -77,17 +77,17 @@ def page(title: str, desc: str, body: str, current: str, path: str, color: str =
 </head>
 <body class="c-{color}">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav wrap">
+  <header class="top"><div class="nav wrap">
     <a class="nav__name" href="/">Adalyn Lou</a>
     <nav aria-label="Primary">
       <ul>
         {nav_link("/#work", "Work", "work")}
         {nav_link("/about/", "About", "about")}
-        <li><a href="mailto:{C.EMAIL}">Email</a></li>
+        <li><a href="/#contact">Contact</a></li>
       </ul>
     </nav>
     <button class="theme" type="button" aria-label="Switch color theme"><span aria-hidden="true">Dark</span></button>
-  </header>
+  </div></header>
   <main id="main">
 {curly(body)}
   </main>{footer}
@@ -269,8 +269,8 @@ def home() -> str:
     body = f"""
     <section class="intro intro--home wrap split" aria-labelledby="intro">
       <div>
-        <h1 id="intro">Hi, I’m Adalyn. I work on backend and AI infrastructure.</h1>
-        <p class="summary">This December I got four pull requests merged into {to("llm-d", "<span class=nobr>llm-d</span>")}, measured why {to("resume-verify", "resumed LLM answers")} come out different, and built {to("unwrite", "Unwrite")} to undo a bad deploy’s writes on DynamoDB.</p>
+        <h1 id="intro">Hi, I’m Adalyn.</h1>
+        <p class="summary">I work on backend and AI infrastructure. This December I got four pull requests merged into {to("llm-d", "<span class=nobr>llm-d</span>")}, measured why {to("resume-verify", "resumed LLM answers")} come out different, and built {to("unwrite", "Unwrite")} to undo a bad deploy’s writes on DynamoDB.</p>
       </div>
       <dl class="facts">{facts}</dl>
     </section>
@@ -284,7 +284,7 @@ def home() -> str:
       <div><h2>About me</h2>
         <p>I studied cognitive science at UC San Diego and information experience design at Pratt, then designed products for five years: Xfinity onboarding at Comcast, phone conversations at Slang.AI, an AI log-analysis tool at Designity. In 2026 I went back to school for computer science.</p>
         {link_row([("More about me", "/about/")])}</div>
-      <div><h2>Contact</h2>
+      <div><h2 id="contact">Contact</h2>
         <p>I’m looking for a summer 2027 internship in AI infrastructure, backend or AI product. If one of these projects is close to what your team does, I’d like to hear about it.</p>
         {link_row([(C.EMAIL, "mailto:" + C.EMAIL), ("LinkedIn", C.LINKEDIN), ("GitHub", C.GITHUB)])}</div>
     </section>"""

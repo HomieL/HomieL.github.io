@@ -115,6 +115,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; 
 .intro h1 { font: var(--t-title); text-wrap: pretty; }
 .intro h1 a { text-decoration-thickness: 3px; text-decoration-color: var(--c); text-underline-offset: 6px; text-decoration-skip-ink: none; }
 @media (hover: hover) { .intro h1 a:hover { text-decoration-thickness: 6px; } }
+:root[data-theme="dark"] .intro h1 a { text-decoration-color: var(--accent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .intro h1 a { text-decoration-color: var(--accent); } }
 .intro__side { display: grid; gap: 16px; padding-top: 8px; }
 
 .project + .project { margin-top: 112px; }

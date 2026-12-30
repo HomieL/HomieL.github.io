@@ -3,7 +3,7 @@
 
     python tools/build.py
 
-Writes index.html, about/index.html and work/<slug>/index.html. Every page shares
+Writes index.html, one page per area (ai-infra, ai-product, backend), about/index.html and work/<slug>/index.html. Every page shares
 one head, nav and footer, so the system stays consistent.
 """
 
@@ -34,8 +34,8 @@ from components import transcripts  # noqa: E402  (tools/ is on sys.path)
 from diagrams import DIAGRAMS  # noqa: E402
 from flowdefs import FLOWS  # noqa: E402
 from charts import CHARTS  # noqa: E402
-from figures import FIGURES  # noqa: E402
-from home_data import PROJECTS, SMALLER  # noqa: E402
+from figures import ART, FIGURES  # noqa: E402
+from home_data import KV, PROJECTS, RUST, SERVICE, SMALLER, TRACKS  # noqa: E402
 
 esc = html.escape
 
@@ -77,11 +77,11 @@ def page(title: str, desc: str, body: str, current: str, path: str, color: str =
 </head>
 <body class="c-{color}">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="top"><div class="nav wrap">
+  <header class="top{" top--home" if current == "home" else ""}"><div class="nav wrap">
     <a class="nav__name" href="/">Adalyn Lou</a>
     <nav aria-label="Primary">
+      <ul class="nav__areas">{"".join(nav_link(f"/{slug}/", name, slug) for slug, _, name, *_ in TRACKS)}</ul>
       <ul>
-        {nav_link("/#work", "Work", "work")}
         {nav_link("/about/", "About", "about")}
         <li><a href="/#contact">Contact</a></li>
       </ul>
@@ -208,7 +208,7 @@ def case_page(case: dict, nxt: dict) -> str:
         inner = "".join(block(k, v) for k, v in blocks)
         sections += f'<section id="{sid}" class="sec" aria-labelledby="{sid}-h"><h2 id="{sid}-h">{esc(title)}</h2>{inner}</section>\n'
     n = HOME.get(nxt["slug"]) or SMALL[nxt["slug"]]
-    color = info.get("color", "blue")
+    color = info.get("color", "pink")
     body = f"""
     <article class="c-{color}">
       <header class="case wrap split">
@@ -228,7 +228,8 @@ def case_page(case: dict, nxt: dict) -> str:
       </div>
       <nav class="next wrap" aria-label="Next project"><a href="/work/{nxt['slug']}/"><span>Next</span><b>{esc(n['title'])}</b><span class="next__line">{plain(n['summary'])}</span></a></nav>
     </article>"""
-    return page(f"{plain(case['title'])} · Adalyn Lou", plain(info["summary"]), body, "work", f"/work/{slug}/", color)
+    area = next(t[0] for t in TRACKS if slug in t[5] + t[6])
+    return page(f"{plain(case['title'])} · Adalyn Lou", plain(info["summary"]), body, area, f"/work/{slug}/", color)
 
 
 # --------------------------------------------------------------------------
@@ -249,37 +250,30 @@ def project(p: dict) -> str:
           <ul class="did">{did}</ul>
           {link_row(p['links'], lead=True)}
         </div>
-        {FIGURES[p['slug']]()}
+        {FIGURES[p.get('figure', p['slug'])]()}
       </article>"""
 
 
 def home() -> str:
-    def to(slug: str, text: str) -> str:
-        return f'<a class="c-{HOME[slug]["color"]}" href="#{slug}">{text}</a>'
+    def area(slug: str, color: str, name: str, rows: list[tuple[str, str]]) -> str:
+        items = "".join(f"<li><b>{esc(n)}</b><span>{esc(line)}</span></li>" for n, line in rows)
+        return f"""<a class="area c-{color}" href="/{slug}/"><h2>{name}</h2><ul>{items}</ul><div class="area__art" aria-hidden="true">{ART[slug]()}</div></a>"""
 
-    small = "".join(f"""<li><a class="thumb" href="{p['links'][0][1]}" tabindex="-1" aria-hidden="true"><img src="{p['thumb'][0]}" width="800" height="500" loading="lazy" decoding="async" alt=""></a>
-        <h3>{esc(p['title'])}</h3><p class="meta">{esc(p['meta'])}</p><p>{p['summary']}</p>{link_row(p['links'])}</li>""" for p in SMALL.values())
     facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in [
         ("Now", "M.S. in computer science at Northeastern, GPA 4.0"),
-        ("Before", "Product designer for five years, at Comcast, Slang.AI, Designity and Dabbers"),
-        ("Looking for", "Summer 2027 internship in AI infrastructure, backend or AI product"),
+        ("Before", "Product designer for five years, at Comcast and startups"),
+        ("Looking for", "Summer 2027 internship"),
         ("Based in", "San Francisco Bay Area"),
-        ("Contact", f'<a href="mailto:{C.EMAIL}">{C.EMAIL}</a>'),
     ])
     body = f"""
     <section class="intro intro--home wrap split" aria-labelledby="intro">
       <div>
         <h1 id="intro">Hi, I’m Adalyn.</h1>
-        <p class="summary">I work on backend and AI infrastructure. This December I got four pull requests merged into {to("llm-d", "<span class=nobr>llm-d</span>")}, measured why {to("resume-verify", "resumed LLM answers")} come out different, and built {to("unwrite", "Unwrite")} to undo a bad deploy’s writes on DynamoDB.</p>
+        <p class="summary">I build AI infrastructure, AI products and backend systems. Start with the one closest to your team.</p>
       </div>
       <dl class="facts">{facts}</dl>
     </section>
-    <section id="work" class="wrap" aria-label="Work">{"".join(project(p) for p in HOME.values())}
-    </section>
-    <section class="smaller wrap" aria-labelledby="smaller">
-      <h2 id="smaller">Smaller projects</h2>
-      <ul>{small}</ul>
-    </section>
+    <section id="work" class="areas wrap" aria-label="Work">{"".join(area(slug, color, name, rows) for slug, color, name, _, rows, *_ in TRACKS)}</section>
     <section class="closing wrap" aria-label="About and contact">
       <div><h2>About me</h2>
         <p>I studied cognitive science at UC San Diego and information experience design at Pratt, then designed products for five years: Xfinity onboarding at Comcast, phone conversations at Slang.AI, an AI log-analysis tool at Designity. In 2026 I went back to school for computer science.</p>
@@ -289,8 +283,37 @@ def home() -> str:
         {link_row([(C.EMAIL, "mailto:" + C.EMAIL), ("LinkedIn", C.LINKEDIN), ("GitHub", C.GITHUB)])}</div>
     </section>"""
     return page("Adalyn Lou, software engineer",
-                "Backend and AI infrastructure: four pull requests merged into llm-d, a test of resumed LLM answers, and a tool that undoes a bad deploy’s writes on DynamoDB. Looking for a summer 2027 internship.",
+                "AI infrastructure, AI products and backend systems: four pull requests merged into llm-d, a live French course, and an undo for bad deploys on AWS. Looking for a summer 2027 internship.",
                 body, "home", "/", foot=False)
+
+
+# --------------------------------------------------------------------------
+# one page per area
+# --------------------------------------------------------------------------
+
+def small_item(p: dict) -> str:
+    thumb = f"""<a class="thumb" href="{p['links'][0][1]}" tabindex="-1" aria-hidden="true"><img src="{p['thumb'][0]}" width="800" height="500" loading="lazy" decoding="async" alt=""></a>""" if p.get("thumb") else ""
+    return f"""<li>{thumb}<h3>{esc(p['title'])}</h3><p class="meta">{esc(p['meta'])}</p><p>{p['summary']}</p>{link_row(p['links']) if p['links'] else ""}</li>"""
+
+
+def track(slug: str) -> str:
+    _, color, name, intro, _, main, more = next(t for t in TRACKS if t[0] == slug)
+    projects = [HOME[s] | (SERVICE if (slug, s) == ("backend", "ui-sentinel") else {}) for s in main]
+    small = [dict(zip(("title", "meta", "summary"), KV)) | {"links": []} if s == "kv" else SMALL[s] for s in more]
+    if slug == "backend":
+        small = [{k: v for k, v in p.items() if k != "thumb"} | (dict(zip(("meta", "summary"), RUST)) if p["title"].endswith("Interview Prep") else {}) for p in small]
+    smaller = f"""
+    <section class="smaller wrap" aria-labelledby="smaller">
+      <h2 id="smaller">Smaller projects</h2>
+      <ul>{"".join(small_item(p) for p in small)}</ul>
+    </section>""" if small else ""
+    others = "".join(f'<a class="c-{c}" href="/{s}/"><b>{n}</b><span>{", ".join(esc(x) for x, _ in rows)}</span></a>' for s, c, n, _, rows, *_ in TRACKS if s != slug)
+    body = f"""
+    <header class="lead wrap"><h1>{name}</h1><p class="summary">{intro}</p></header>
+    <section class="wrap" aria-label="Projects">{"".join(project(p) for p in projects)}
+    </section>{smaller}
+    <nav class="others wrap" aria-label="Other areas">{others}</nav>"""
+    return page(f"{name} · Adalyn Lou", plain(intro), body, slug, f"/{slug}/", color)
 
 
 # --------------------------------------------------------------------------
@@ -336,8 +359,10 @@ def write(rel: str, text: str) -> None:
 
 def main() -> None:
     write("index.html", home())
+    for slug, *_ in TRACKS:
+        write(f"{slug}/index.html", track(slug))
     write("about/index.html", about())
-    order = [p[0] for p in PROJECTS] + [p[0] for p in SMALLER]
+    order = list(dict.fromkeys(s for t in TRACKS for s in t[5])) + [p[0] for p in SMALLER]   # "Next" stays inside an area while it can
     cases = sorted(C.CASES, key=lambda c: order.index(c["slug"]))
     for i, case in enumerate(cases):
         write(f"work/{case['slug']}/index.html", case_page(case, cases[(i + 1) % len(cases)]))

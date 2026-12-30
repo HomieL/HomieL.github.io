@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI product · Adalyn Lou</title>
+  <meta name="description" content="I was a product designer for five years, so I design these as well as build them. The French course is live, and you can use it without an account.">
+  <meta property="og:title" content="AI product · Adalyn Lou">
+  <meta property="og:description" content="I was a product designer for five years, so I design these as well as build them. The French course is live, and you can use it without an account.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://homiel.github.io/ai-product/">
+  <meta property="og:image" content="https://homiel.github.io/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+</head>
+<body class="c-pink">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="nav wrap">
+    <a class="nav__name" href="/">Adalyn Lou</a>
+    <nav aria-label="Primary">
+      <ul class="nav__areas"><li><a href="/ai-infra/">AI infrastructure</a></li><li><a href="/ai-product/" aria-current="page">AI product</a></li><li><a href="/backend/">Backend</a></li></ul>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch color theme"><span aria-hidden="true">Dark</span></button>
+  </div></header>
+  <main id="main">
+
+    <header class="lead wrap"><h1>AI product</h1><p class="summary">I was a product designer for five years, so I design these as well as build them. The French course is live, and you can use it without an account.</p></header>
+    <section class="wrap" aria-label="Projects">
+      <article class="project split c-pink" id="tcf-french-learning-platform" aria-labelledby="tcf-french-learning-platform-t">
+        <div class="project__text">
+          <h2 id="tcf-french-learning-platform-t">TCF French</h2>
+          <p class="meta">Next.js, Postgres and SGLang, September to December 2026</p>
+          <p class="summary">A French course for the TCF Canada exam, from beginner to B2. I designed it and built it, and it’s live.</p>
+          <ul class="did"><li><span>Planned each day in code, from mistakes and reviews</span></li><li><span>Dropped AI corrections that don’t quote the learner</span></li><li><span>Tuned a 1.7B model to grade answers: 63.6% to 88.5% of errors caught in a synthetic test. It isn’t in the app yet</span></li><li><span>Cut that model’s failed calls from 43 to 1 in 178</span></li></ul>
+          <p class="links"><a class=button href="/work/tcf-french-learning-platform/">Read the case study</a><a href="https://frenchlearningplatform.vercel.app">Open the app</a><a href="https://github.com/HomieL/TCF-Agentic-French-Learning-Platform/blob/main/docs/grading.md">Results</a><a href="https://github.com/HomieL/TCF-Agentic-French-Learning-Platform">Code</a></p>
+        </div>
+        <figure class="plate c-pink" data-fig="tcf"><div class="plate__head"><p class="plate__title">Screens from the live app</p><div class="switch" role="group" aria-label="Which screen"><button type="button" data-to="today" aria-pressed="true">Today</button><button type="button" data-to="path" aria-pressed="false">Path</button><button type="button" data-to="first" aria-pressed="false">First visit</button></div></div><div class="screen"><img data-state="today" src="/img/tcf/today-plan.jpg" width="838" height="784" loading="lazy" decoding="async" alt="The Today page: the next lesson, a 30-minute session length, and a plan with a lesson, new words and a writing task."><img data-state="path" hidden src="/img/tcf/path-units.jpg" width="1004" height="940" loading="lazy" decoding="async" alt="The Path page: the next lesson, then the A1 units with their lessons and what each one teaches."><img data-state="first" hidden src="/img/tcf/first-visit.jpg" width="800" height="748" loading="lazy" decoding="async" alt="The second of three setup questions: how much time per day, with an optional exam date."></div><figcaption><span data-state="today">A new learner’s first day. Once there are mistakes and reviews, the plan is built from those.</span><span data-state="path" hidden>Lessons open in order, and each unit says what you can do after it.</span><span data-state="first" hidden>Three questions, then the first lesson. No account needed.</span></figcaption></figure>
+      </article>
+      <article class="project split c-pink" id="ui-sentinel" aria-labelledby="ui-sentinel-t">
+        <div class="project__text">
+          <h2 id="ui-sentinel-t">UI Sentinel</h2>
+          <p class="meta">Python, Playwright and Postgres, December 2026</p>
+          <p class="summary">Checks whether a coding agent’s UI pull request made the change it was asked for, and whether it broke anything else.</p>
+          <ul class="did"><li><span>Compared page structure first and pixels last, so content that only moved isn’t reported</span></li><li><span>Found 10 of 11 bugs on pages it had never seen, where a pixel diff found 2</span></li><li><span>Cut false alarms on those pages from 302 to 22</span></li></ul>
+          <p class="links"><a class=button href="/work/ui-sentinel/">Read the case study</a><a href="https://github.com/HomieL/ui-sentinel#real-pages-measured-2026-12-10">Results</a><a href="https://github.com/HomieL/ui-sentinel">Code</a></p>
+        </div>
+        <figure class="plate c-pink" data-fig="sentinel"><div class="plate__head"><p class="plate__title">Asked for a blue “Buy now” button. On phones, the pull request also cut off the price.</p></div><div class="review">
+      <div class="compare" style="--pos:60%">
+        <img src="/img/ui-sentinel/phone.png" width="780" height="1080" loading="lazy" decoding="async" alt="A lamp’s product page on a phone. UI Sentinel boxes the price as truncated and the blue button as a style change. The pixel diff marks the whole price row, the description and the footer.">
+        <div class="compare__a"><span class="box box--bug" data-tag="text truncated" style="left:5.38%;top:48.52%;width:16.41%;height:7.41%"></span><span class="box box--want" data-tag="style changed" style="left:24.10%;top:47.41%;width:33.33%;height:9.81%"></span></div>
+        <div class="compare__b"><img src="/img/ui-sentinel/phone-pixels.png" width="780" height="1080" loading="lazy" decoding="async" alt=""><span class="box box--bug" style="left:10.00%;top:47.59%;width:84.62%;height:9.63%"></span><span class="box box--bug" style="left:5.38%;top:59.07%;width:87.69%;height:31.85%"></span><span class="box box--bug" style="left:5.38%;top:93.33%;width:77.69%;height:3.52%"></span></div>
+        <span class="compare__name compare__name--a" aria-hidden="true">UI Sentinel</span><span class="compare__name compare__name--b" aria-hidden="true">Pixel diff</span>
+        <input class="compare__range" type="range" min="0" max="100" value="60" aria-label="Slide between the two reviews">
+        <i class="compare__bar"></i>
+      </div>
+      <div class="tallies"><div><p class="tally__name">UI Sentinel</p>
+          <p class="tally"><b>10</b> of 11 bugs found</p><p class="tally"><b>22</b> false alarms</p></div><div><p class="tally__name">Pixel diff</p>
+          <p class="tally"><b>2</b> of 11 bugs found</p><p class="tally"><b>302</b> false alarms</p></div></div>
+    </div><figcaption>Slide across the page to compare. It’s one of my test cases, redrawn larger from both tools’ output. The counts are from nine other pull requests, on pages the tool had not seen before.</figcaption></figure>
+      </article>
+    </section>
+    <section class="smaller wrap" aria-labelledby="smaller">
+      <h2 id="smaller">Smaller projects</h2>
+      <ul><li><a class="thumb" href="/work/interview-prep/" tabindex="-1" aria-hidden="true"><img src="/img/prep/thumb.jpg" width="800" height="500" loading="lazy" decoding="async" alt=""></a><h3>Adalyn Interview Prep</h3><p class="meta">Rust, Tauri, JavaScript</p><p>A desktop app for practicing interviews. I wrote the Rust backend, the streaming for Claude, Gemini and OpenAI, and a parser that keeps a quiz going when one question comes back broken.</p><p class="links"><a href="/work/interview-prep/">Case study</a><a href="https://github.com/HomieL/adalyn-interview-prep">Code</a></p></li><li><a class="thumb" href="/work/trace-run/" tabindex="-1" aria-hidden="true"><img src="/img/trace/thumb.jpg" width="800" height="500" loading="lazy" decoding="async" alt=""></a><h3>trace.run</h3><p class="meta">JavaScript, SVG</p><p>Steps through 11 interview problems one line at a time, with the data structure drawn next to the code.</p><p class="links"><a href="/work/trace-run/">Case study</a><a href="https://homiel.github.io/trace-run/">Open it</a></p></li><li><a class="thumb" href="/work/algoquest/" tabindex="-1" aria-hidden="true"><img src="/img/algo/thumb.jpg" width="800" height="500" loading="lazy" decoding="async" alt=""></a><h3>AlgoQuest</h3><p class="meta">JavaScript, Python</p><p>Short lessons on algorithm patterns. In the stack game the right move is worked out by running the algorithm on the current stack.</p><p class="links"><a href="/work/algoquest/">Case study</a><a href="https://homiel.github.io/algo-quest/stack-quest.html">Play a lesson</a></p></li></ul>
+    </section>
+    <nav class="others wrap" aria-label="Other areas"><a class="c-blue" href="/ai-infra/"><b>AI infrastructure</b><span>llm-d, resume-verify, Kueue toolset</span></a><a class="c-yellow" href="/backend/"><b>Backend</b><span>Unwrite, UI Sentinel, Interview Prep</span></a></nav>
+  </main>
+  <footer class="foot wrap">
+    <ul><li><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a></li><li><a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a></li><li><a href="https://github.com/HomieL">GitHub</a></li></ul>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

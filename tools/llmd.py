@@ -53,7 +53,7 @@ CASE = {
             ]),
         ]),
         ("evidence", "Testing", [
-            ("p", "Each simulator PR adds unit and end-to-end tests: the ids match <code>/tokenize</code> and usage, every failure type is tested under both engines, and a failure still lands right after token N when chunks carry several tokens. For the fault injection I also broke each behavior on purpose (the writer ignoring the failure, the worker going past N, the header firing every time, and twelve more) and checked that a test failed every time."),
+            ("p", "Each simulator PR adds unit and end-to-end tests: the ids match <code>/tokenize</code> and usage, every failure type is tested under both engines, and a failure still lands right after token N when chunks carry several tokens. For the fault injection I also broke each behavior on purpose (the writer ignoring the failure, the worker going past N, or the header firing every time) and checked that a test failed every time."),
             ("callout", "These pull requests make llm-d-async’s resume testable. They don’t show that it works end to end; those tests live in llm-d-async."),
         ]),
         ("next", "What's next", [

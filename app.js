@@ -140,22 +140,21 @@
       n.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); on(); } });
     });
 
-    // A packet travels along one edge.
+    // A heavier line is drawn over one edge, from its start to its end.
     function travel(path, token) {
       return new Promise(function (resolve) {
         if (!path || reduceMotion.matches) return resolve();
         var len = path.getTotalLength();
-        var dot = svgEl("circle", { r: 6, class: "fl-packet" });
-        svg.appendChild(dot);
+        var line = svgEl("path", { d: path.getAttribute("d"), class: "fl-run", "stroke-dasharray": len, "stroke-dashoffset": len });
+        svg.appendChild(line);
         var start = null;
         var dur = Math.max(450, Math.min(1100, len * 2.2));
         function frame(t) {
-          if (token !== run) { dot.remove(); return resolve(); }
+          if (token !== run) { line.remove(); return resolve(); }
           if (start === null) start = t;
           var k = Math.min(1, (t - start) / dur);
-          var p = path.getPointAtLength(len * ease(k));
-          dot.setAttribute("cx", p.x); dot.setAttribute("cy", p.y);
-          if (k < 1) requestAnimationFrame(frame); else { dot.remove(); resolve(); }
+          line.setAttribute("stroke-dashoffset", len * (1 - ease(k)));
+          if (k < 1) requestAnimationFrame(frame); else { line.remove(); resolve(); }
         }
         requestAnimationFrame(frame);
       });

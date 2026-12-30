@@ -1,4 +1,4 @@
-"""The figure beside each project. Every one is drawn from that project's own results.
+"""The figure beside each project: the requests, answers, tables and screens the project itself produced.
 
 Plain HTML and CSS, so the text stays text and the layout can reflow on a phone. Where a figure
 has a switch, all states are in the page and app.js only changes which one is showing.
@@ -21,120 +21,91 @@ def switch(label: str, options: list[tuple[str, str]]) -> str:
 
 
 # --------------------------------------------------------------------------
-# llm-d: the request the four pull requests touch. Behavior from the simulator's docs/configuration.md
-# and docs/api.md; 95% is the attainment in #1717's simulation at 20 times the load.
+# llm-d: output captured on 2026-12-30 from the simulator's main branch, in echo mode with a dummy model
+# and X-Stream-Failure: <type>;after=4. The query is peak_query() in #1717, with the metric name cut.
 # --------------------------------------------------------------------------
 
+CHUNKS = [("Rolling ", 2374237494), ("deploys ", 513680373), ("can ", 3421906847), ("drop ", 3147695556)]
 BREAKS = [
-    ("disconnect", "Disconnect", "The connection drops. No <code>[DONE]</code>."),
-    ("error_event", "Error frame", "An internal server error arrives in the stream, then <code>[DONE]</code>."),
-    ("abort", "Abort", "The choice ends with finish reason <code>abort</code>."),
-    ("stall", "Stall", "Nothing more arrives and the connection stays open."),
+    ("disconnect", "Disconnect", ["curl: (18) transfer closed with outstanding read data remaining"]),
+    ("error_event", "Error frame", ['data: {"error":{"message":"Internal server error", … "code":500}}', "data: [DONE]"]),
+    ("abort", "Abort", ['data: {"finish_reason":"abort","delta":{}}', "data: [DONE]"]),
+    ("stall", "Stall", ["(nothing more arrives, and the connection stays open)"]),
 ]
 
 
-def _cells(kind: str, n: int) -> str:
-    return f'<i class="tk tk--{kind}"></i>' * n
+def _line(html: str, cls: str = "") -> str:
+    return f'<span class="ln{" " + cls if cls else ""}">{html}</span>'
+
+
+def _chunk(word: str, tid: int) -> str:
+    return f'data: {{"delta":{{"content":"{word}"}},<mark>"token_ids":[{tid}]</mark>}}'
 
 
 def llmd() -> str:
-    notes = "".join(f'<p data-state="{k}"{"" if i == 0 else " hidden"}><code>X-Stream-Failure: {k};after=8</code><span>{text}</span></p>'
-                    for i, (k, _, text) in enumerate(BREAKS))
+    head = "".join(f'<span class="ln" data-state="{k}"{"" if i == 0 else " hidden"}><mark>X-Stream-Failure: {k};after=4</mark></span>' for i, (k, *_) in enumerate(BREAKS))
+    tail = "".join(f'<span class="tail" data-state="{k}"{"" if i == 0 else " hidden"}>{"".join(_line(esc(t, quote=False), "ln--end") for t in lines)}</span>' for i, (k, _, lines) in enumerate(BREAKS))
+    ids = ",".join(str(t) for _, t in CHUNKS)
     body = f"""
-    <div class="stream" data-part="1040 1108">
-      <p class="stream__h">First request</p>
-      <div class="tokens" role="img" aria-label="Six prompt tokens, eight answer tokens received with their IDs, then the stream breaks and eight tokens are lost.">
-        {_cells("prompt", 6)}{_cells("got", 8)}{_cells("lost", 8)}<b class="cut"></b>
-        <span class="s6">prompt</span><span class="s8">received, with IDs</span><span class="s8">never sent</span>
-      </div>
-      <div class="stream__note">{notes}</div>
+    <div class="part" data-part="1040 1108">
+      <pre class="wire">{head}{"".join(_line(_chunk(w, t)) for w, t in CHUNKS)}{tail}</pre>
     </div>
-    <div class="stream" data-part="1094">
-      <p class="stream__h">Retry</p>
-      <div class="tokens" role="img" aria-label="The retry sends the prompt and the eight received tokens back as IDs, and the answer continues from there.">
-        {_cells("prompt", 6)}{_cells("got", 8)}{_cells("new", 8)}
-        <span class="s14">sent as token IDs</span><span class="s8">the rest</span>
-      </div>
+    <div class="part" data-part="1094">
+      <p class="part__h">The retry sends those tokens back as its prompt</p>
+      <pre class="wire">{_line(f'"kv_transfer_params":{{<mark>"prompt_token_ids":[…,{ids}]</mark>}}')}</pre>
     </div>
-    <div class="stream" data-part="1717">
-      <p class="stream__h">Autoscaling check at 20 times the load</p>
-      <div class="tokens tokens--20" role="img" aria-label="Of twenty requests, one is served and nineteen are rejected.">
-        {_cells("got", 1)}{_cells("no", 19)}
-        <span class="s1">served</span><span class="s19">rejected, and logged as almost no wait</span>
-      </div>
-      <dl class="pairs"><div><dt>Before</dt><dd>reads 95% on time</dd></div><div><dt>After</dt><dd>counts all 19 as misses</dd></div></dl>
+    <div class="part" data-part="1717">
+      <p class="part__h">The scaling check, with rejected requests counted as late</p>
+      <pre class="wire">{_line('sum by (le) (rate(…_bucket{<mark>outcome!~"Rejected.*"</mark>}[2m])')}{_line('or rate(…_bucket{le="+Inf"}[2m]))', "ln--in")}</pre>
     </div>"""
-    return plate("llmd", "blue", "One request, and what I changed along the way", body,
-                 "Behavior as documented in the simulator. The 95% is from the simulation in #1717.",
+    return plate("llmd", "blue", "A stream that breaks after four tokens", body,
+                 "Captured from the simulator, with repeated fields cut. The query is from #1717, where a simulation at 20 times the load had read 95% on time.",
                  switch("How the stream breaks", [(k, t) for k, t, _ in BREAKS]))
 
 
 # --------------------------------------------------------------------------
-# resume-verify: results/results_bi1.jsonl, one row per prompt, one mark per cut.
-# "r" marks a cut made while the model was still reasoning, "c" one made in the answer.
+# resume-verify: the "math" prompt cut at token 75, from results/results_bi1.jsonl (A_sample, A_prompt_tail_*,
+# C_equal). Counts are the table in RESULTS.md, batch invariance on.
 # --------------------------------------------------------------------------
-
-RESUMES = [
-    ("Thinking on", [("math", "rrrrrr", 1500), ("logic", "rrrrrr", 1500), ("code", "rrrrrr", 1500), ("planning", "rrrrrr", 1500),
-                     ("counting", "rrrrrc", 1129), ("explaining", "rrrrcc", 558)]),
-    ("Thinking off", [("a list", "cccccc", 164), ("prose", "cccccc", 114), ("whitespace", "cccccc", 78), ("JSON", "cccccc", 52)]),
-]
-
 
 def resume() -> str:
-    rows = ""
-    for group, prompts in RESUMES:
-        rows += f'<tr class="cuts__group"><th scope="rowgroup" colspan="8">{group}</th></tr>'
-        for name, cuts, n in prompts:
-            cells = "".join(
-                f'<td class="{"in-r" if c == "r" else "in-c"}"><i></i><span class="vh">{"cut while reasoning, text resume differs" if c == "r" else "text resume matches"}; token ID resume matches</span></td>'
-                for c in cuts)
-            rows += f'<tr><th scope="row">{name}</th>{cells}<td class="cuts__n">{n:,}</td></tr>'
-    body = f"""
-    <table class="cuts">
-      <thead><tr><th scope="col"><span class="vh">Prompt</span></th>{"".join(f'<th scope="col">{p}%</th>' for p in (5, 20, 40, 60, 80, 95))}<th scope="col" class="cuts__n">tokens</th></tr></thead>
-      <tbody>{rows}</tbody>
-    </table>
-    <p class="key"><span><i class="dot-same"></i>same answer</span><span><i class="dot-diff"></i>different answer</span><span><i class="sw-r"></i>cut while still reasoning</span></p>
-    <p class="plate__say" data-state="text"><b>27 of 60 match.</b> None of the 33 cut during reasoning do.</p>
-    <p class="plate__say" data-state="ids" hidden><b>60 of 60 match,</b> wherever the cut was made.</p>"""
-    return plate("resume", "yellow", "10 answers, each cut at six points and resumed", body,
-                 "Qwen3-1.7B on vLLM 0.35 with batch-invariant mode on. Columns are how far into the answer it was cut.",
-                 switch("Resume the answer from", [("text", "From text"), ("ids", "From token IDs")]))
+    body = """
+    <p class="ask">“A train leaves at 3:40 pm and travels 210 km at 84 km/h. When does it arrive?”</p>
+    <div class="versus">
+      <div><p class="versus__h">Resumed from token IDs</p>
+        <p class="answer-text"><span class="had">… divided by time</span>, so time equals distance divided by speed. The distance is 210 km, and the speed is 84 km/h. So time = 210 / 84. Let me do that division. …</p>
+        <p class="versus__note">Keeps thinking, exactly like the uncut answer.</p></div>
+      <div><p class="versus__h">Resumed from text</p>
+        <p class="answer-text"><span class="had">… divided by time</span> <mark>&lt;/think&gt;</mark> To determine when the train arrives, we first calculate the time it takes to travel 210 km at a speed of 84 km/h. …</p>
+        <p class="versus__note">The chat template closed the thinking block, so it answers early.</p></div>
+    </div>
+    <table class="sheet">
+      <thead><tr><th scope="col">Same as the uncut answer</th><th scope="col">Cut while thinking</th><th scope="col">Cut in the answer</th></tr></thead>
+      <tbody><tr><th scope="row">From token IDs</th><td><b>33</b> of 33</td><td><b>27</b> of 27</td></tr>
+      <tr><th scope="row">From text</th><td><b>0</b> of 33</td><td><b>27</b> of 27</td></tr></tbody>
+    </table>"""
+    return plate("resume", "blue", "One answer, cut at token 75 and resumed two ways", body,
+                 "Qwen3-1.7B on vLLM 0.35 with batch-invariant mode on. Ten prompts, each cut at six points.")
 
 
 # --------------------------------------------------------------------------
-# Unwrite: the worked example is the replay diagram in the case study; the counts are the two S1 runs
-# on AWS (results/aws/runs.jsonl): 299 good writes lost + 562 copies unflagged, 302 + 421, and 0, 0.
+# Unwrite: the product is the replay example in the case study; the counts are the two S1 runs on AWS
+# (results/aws/runs.jsonl).
 # --------------------------------------------------------------------------
 
 def unwrite() -> str:
-    def cell(text: str, ok: bool) -> str:
-        return f"<td>{text}</td>" if ok else f'<td class="bad"><span>{text}<b class="vh"> (wrong)</b></span></td>'
-
-    rows = [("Price", "$20", ("$20", True), ("$20", True)),
-            ("Stock, after one sale", "49", ("50", False), ("49", True)),
-            ("Title, edited since", "new", ("old", False), ("new", True)),
-            ("Order placed at $0", "ask a person", ("no warning", False), ("flagged", True))]
-    trs = "".join(f'<tr><th scope="row">{n}</th><td>{want}</td>{cell(*theirs)}{cell(*mine)}</tr>' for n, want, theirs, mine in rows)
-
-    def bar(name: str, lost: int, copied: int) -> str:
-        total = lost + copied
-        inner = (f'<span class="lost" style="--w:{lost / 861:.4f}"><em>{lost}</em></span><span class="copied" style="--w:{copied / 861:.4f}"><em>{copied}</em></span>'
-                 if total else "")
-        return f'<div class="wrong__row"><dt>{name}</dt><dd><span class="wrong__bar">{inner}</span><b>{total}</b></dd></div>'
-
-    body = f"""
-    <table class="undo">
-      <thead><tr><td></td><th scope="col">Should be</th><th scope="col">revert-export</th><th scope="col">Unwrite</th></tr></thead>
-      <tbody>{trs}</tbody>
-    </table>
-    <div class="wrong">
-      <p class="plate__title">Records left wrong with no warning, two runs each on AWS</p>
-      <dl>{bar("revert-export", 299, 562)}{bar("", 302, 421)}{bar("Unwrite", 0, 0)}{bar("", 0, 0)}</dl>
-      <p class="key"><span><i class="sw-lost"></i>good write lost</span><span><i class="sw-copied"></i>copied a bad value</span></p>
-    </div>"""
-    return plate("unwrite", "tomato", "A deploy sets a price to $0 while people are buying. Then it gets undone.", body,
+    body = """
+    <table class="sheet sheet--undo">
+      <thead><tr><th scope="col">What happened</th><th scope="col">revert-export</th><th scope="col">Unwrite</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A deploy sets the price to $0</th><td>$20 again</td><td>$20 again</td></tr>
+        <tr><th scope="row">One is sold, so stock is 49</th><td><s>49</s> 50</td><td>49</td></tr>
+        <tr><th scope="row">The shop edits the title</th><td><s>new title</s> old title</td><td>new title</td></tr>
+        <tr><th scope="row">The customer’s order says $0</th><td>no warning</td><td>sent to a person</td></tr>
+        <tr class="sheet__big"><th scope="row">Records left wrong with no warning, in two runs on AWS</th><td>861<br>723</td><td>0<br>0</td></tr>
+      </tbody>
+    </table>"""
+    return plate("unwrite", "yellow", "One product, after each way of undoing the deploy", body,
                  "revert-export is the undo tool in AWS’s Bulk Executor. I reimplemented its method to run on the same data. Eight threads kept writing during each repair.")
 
 
@@ -153,45 +124,48 @@ def _boxes(items: list[tuple[int, int, int, int, str]]) -> str:
                    for x0, y0, x1, y1, kind in items)
 
 
-def _marks(n: int, per_row: int = 27, size: int = 5, gap: int = 3) -> str:
-    step = size + gap
-    rows = (n - 1) // per_row + 1
-    rects = "".join(f'<rect x="{i % per_row * step}" y="{i // per_row * step}" width="{size}" height="{size}"/>' for i in range(n))
-    w, h = per_row * step - gap, rows * step - gap
-    return f'<svg class="marks" viewBox="0 0 {w} {h}" style="max-width:{w}px" aria-hidden="true">{rects}</svg>'
-
-
-def _dots(n: int, of: int) -> str:
-    return '<span class="dots" aria-hidden="true">' + "".join(f'<i class="{"on" if i < n else ""}"></i>' for i in range(of)) + "</span>"
-
-
 def sentinel() -> str:
-    def tally(name: str, key: str, found: int, alarms: int) -> str:
-        return f"""<div class="tally">
-          <p class="tally__name">{name}</p>
-          <p class="key">{key}</p>
-          <dl><div><dt>Bugs found</dt><dd><b>{found} of 11</b>{_dots(found, 11)}</dd></div>
-          <div><dt>False alarms</dt><dd><b>{alarms}</b>{_marks(alarms)}</dd></div></dl>
-        </div>"""
+    def tally(name: str, found: int, alarms: int) -> str:
+        return f"""<div><p class="tally__name">{name}</p>
+          <p class="tally"><b>{found}</b> of 11 bugs found</p><p class="tally"><b>{alarms}</b> false alarms</p></div>"""
 
     mine = _boxes([(21, 442, 85, 482, "bug"), (94, 436, 224, 489, "want")])
+    mine = mine.replace('box--bug" ', 'box--bug" data-tag="text truncated" ').replace('box--want" ', 'box--want" data-tag="style changed" ')
     pixel = _boxes([(39, 437, 369, 489, "bug"), (21, 499, 363, 671, "bug"), (21, 684, 324, 703, "bug")])
     body = f"""<div class="review">
       <div class="compare" style="--pos:60%">
-        <img src="/img/ui-sentinel/phone.png" width="780" height="1080" loading="lazy" decoding="async" alt="A lamp’s product page on a phone. UI Sentinel boxes the price, which is cut off, and the blue button that was asked for. The pixel diff marks the whole price row, the description and the footer.">
+        <img src="/img/ui-sentinel/phone.png" width="780" height="1080" loading="lazy" decoding="async" alt="A lamp’s product page on a phone. UI Sentinel boxes the price as truncated and the blue button as a style change. The pixel diff marks the whole price row, the description and the footer.">
         <div class="compare__a">{mine}</div>
         <div class="compare__b"><img src="/img/ui-sentinel/phone-pixels.png" width="780" height="1080" loading="lazy" decoding="async" alt="">{pixel}</div>
         <span class="compare__name compare__name--a" aria-hidden="true">UI Sentinel</span><span class="compare__name compare__name--b" aria-hidden="true">Pixel diff</span>
         <input class="compare__range" type="range" min="0" max="100" value="60" aria-label="Slide between the two reviews">
         <i class="compare__bar"></i>
       </div>
-      <div class="tallies">
-        {tally("UI Sentinel", '<span><i class="sw-bug"></i>price cut off</span><span><i class="sw-want"></i>asked for</span>', 10, 22)}
-        {tally("Pixel diff", '<span><i class="sw-bug"></i>pixels changed</span>', 2, 302)}
-      </div>
+      <div class="tallies">{tally("UI Sentinel", 10, 22)}{tally("Pixel diff", 2, 302)}</div>
     </div>"""
     return plate("sentinel", "pink", "Asked for a blue “Buy now” button. On phones, the pull request also cut off the price.", body,
                  "Slide across the page to compare. It’s one of my test cases, redrawn larger from both tools’ output. The counts are from nine other pull requests, on pages the tool had not seen before.")
+
+
+# --------------------------------------------------------------------------
+# UI Sentinel as a service: README "Load test" (means of two rounds, except the first eight-thread run) and
+# the docker kill test.
+# --------------------------------------------------------------------------
+
+RATES = [("8 threads, Python pixel loop", 20.9), ("8 processes, Python pixel loop", 33.8), ("8 threads, C++ pixel loop", 33.9)]
+KILLED = [("0 s", "I kill the worker in the middle of a check"), ("30 s", "Its heartbeats have stopped, so it counts as dead"),
+          ("then", "A sweep puts its job back in the queue"), ("52 s", "Another worker has finished the job")]
+
+
+def service() -> str:
+    bars = "".join(f'<div class="rate"><dt>{esc(n)}</dt><dd style="--w:{v / 33.9:.3f}"><b>{v}</b></dd></div>' for n, v in RATES)
+    steps = "".join(f'<tr><td>{t}</td><td>{what}</td></tr>' for t, what in KILLED)
+    body = f"""
+    <dl class="rates">{bars}</dl>
+    <div class="part"><p class="part__h">What happens to a check when its worker dies</p>
+      <table class="sheet sheet--log"><tbody>{steps}</tbody></table></div>"""
+    return plate("service", "yellow", "Checks a minute, on eight worker slots", body,
+                 "A burst of 16 checks on one 32-core laptop, each at three screen sizes. The kill test runs in Docker.")
 
 
 # --------------------------------------------------------------------------
@@ -219,7 +193,7 @@ def kueue() -> str:
                        for (kind, tool), fact in zip(HOPS, facts))
         states += (f'<div class="hops" data-state="{key}"{"" if i == 0 else " hidden"}><ol>{hops}</ol>'
                    f'<p class="answer"><span>The agent’s answer</span><code>{cause}</code><b>{fix}</b></p></div>')
-    return plate("kueue", "green", "Three stuck jobs, and what the agent found at each step", states,
+    return plate("kueue", "blue", "Three stuck jobs, and what the agent found at each step", states,
                  "Messages from real runs on a test cluster, shortened. Each row names the tool that read the object.",
                  switch("Why the job is stuck", [(k, t) for k, t, *_ in STUCK]))
 
@@ -238,9 +212,29 @@ def tcf() -> str:
     shots = "".join(f'<img data-state="{k}"{"" if i == 0 else " hidden"} src="{src}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{alt}">'
                     for i, (k, _, src, (w, h), alt, _) in enumerate(SCREENS))
     notes = "".join(f'<span data-state="{k}"{"" if i == 0 else " hidden"}>{note}</span>' for i, (k, *_, note) in enumerate(SCREENS))
-    return plate("tcf", "lilac", "Screens from the live app", f'<div class="screen">{shots}</div>', notes,
+    return plate("tcf", "pink", "Screens from the live app", f'<div class="screen">{shots}</div>', notes,
                  switch("Which screen", [(k, t) for k, t, *_ in SCREENS]))
 
 
-FIGURES = {"llm-d": llmd, "resume-verify": resume, "unwrite": unwrite, "ui-sentinel": sentinel,
+FIGURES = {"llm-d": llmd, "resume-verify": resume, "unwrite": unwrite, "ui-sentinel": sentinel, "ui-sentinel-service": service,
            "kueue-toolset": kueue, "tcf-french-learning-platform": tcf}
+
+
+# --------------------------------------------------------------------------
+# What shows at the foot of each area on the home page: a piece of the work itself.
+# --------------------------------------------------------------------------
+
+def _art_infra() -> str:
+    return '<pre class="art art--wire">' + "".join(_line(f'"{w}" <mark>[{t}]</mark>') for w, t in CHUNKS) + _line("curl: (18) transfer closed") + "</pre>"
+
+
+def _art_product() -> str:
+    return '<img class="art art--screen" src="/img/tcf/today-plan.jpg" width="838" height="784" decoding="async" alt="">'
+
+
+def _art_backend() -> str:
+    rows = [("price 20, stock 50", ""), ("price 0", "deploy v42"), ("stock 49", "customer order"), ("title edited", "shop"), ("order at $0", "sent to a person")]
+    return '<div class="art art--log">' + "".join(f'<p{" class=undone" if who.startswith("deploy") else ""}><span>{what}</span><span>{who}</span></p>' for what, who in rows) + "</div>"
+
+
+ART = {"ai-infra": _art_infra, "ai-product": _art_product, "backend": _art_backend}

@@ -24,8 +24,8 @@
   <header class="top"><div class="nav wrap">
     <a class="nav__name" href="/">Adalyn Lou</a>
     <nav aria-label="Primary">
+      <ul class="nav__areas"><li><a href="/ai-infra/" aria-current="page">AI infrastructure</a></li><li><a href="/ai-product/">AI product</a></li><li><a href="/backend/">Backend</a></li></ul>
       <ul>
-        <li><a href="/#work" aria-current="page">Work</a></li>
         <li><a href="/about/">About</a></li>
         <li><a href="/#contact">Contact</a></li>
       </ul>
@@ -42,30 +42,18 @@
           <p class="links"><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1040">#1040</a><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1094">#1094</a><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1108">#1108</a><a href="https://github.com/llm-d/llm-d-autoscaling/pull/1717">#1717</a></p>
           <dl class="facts"><div><dt>Role</dt><dd>Open-source contributor</dd></div><div><dt>Timeline</dt><dd>Dec 2026</dd></div><div><dt>Stack</dt><dd>Go, Python, vLLM and SGLang OpenAI-compatible APIs, server-sent events, Prometheus and PromQL, Kubernetes</dd></div><div><dt>Status</dt><dd>4 merged (3 in llm-d-inference-sim, 1 in llm-d-autoscaling); 1 open, waiting for review (llm-d-benchmark)</dd></div></dl>
         </div>
-        <figure class="plate c-blue" data-fig="llmd"><div class="plate__head"><p class="plate__title">One request, and what I changed along the way</p><div class="switch" role="group" aria-label="How the stream breaks"><button type="button" data-to="disconnect" aria-pressed="true">Disconnect</button><button type="button" data-to="error_event" aria-pressed="false">Error frame</button><button type="button" data-to="abort" aria-pressed="false">Abort</button><button type="button" data-to="stall" aria-pressed="false">Stall</button></div></div>
-    <div class="stream" data-part="1040 1108">
-      <p class="stream__h">First request</p>
-      <div class="tokens" role="img" aria-label="Six prompt tokens, eight answer tokens received with their IDs, then the stream breaks and eight tokens are lost.">
-        <i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><b class="cut"></b>
-        <span class="s6">prompt</span><span class="s8">received, with IDs</span><span class="s8">never sent</span>
-      </div>
-      <div class="stream__note"><p data-state="disconnect"><code>X-Stream-Failure: disconnect;after=8</code><span>The connection drops. No <code>[DONE]</code>.</span></p><p data-state="error_event" hidden><code>X-Stream-Failure: error_event;after=8</code><span>An internal server error arrives in the stream, then <code>[DONE]</code>.</span></p><p data-state="abort" hidden><code>X-Stream-Failure: abort;after=8</code><span>The choice ends with finish reason <code>abort</code>.</span></p><p data-state="stall" hidden><code>X-Stream-Failure: stall;after=8</code><span>Nothing more arrives and the connection stays open.</span></p></div>
+        <figure class="plate c-blue" data-fig="llmd"><div class="plate__head"><p class="plate__title">A stream that breaks after four tokens</p><div class="switch" role="group" aria-label="How the stream breaks"><button type="button" data-to="disconnect" aria-pressed="true">Disconnect</button><button type="button" data-to="error_event" aria-pressed="false">Error frame</button><button type="button" data-to="abort" aria-pressed="false">Abort</button><button type="button" data-to="stall" aria-pressed="false">Stall</button></div></div>
+    <div class="part" data-part="1040 1108">
+      <pre class="wire"><span class="ln" data-state="disconnect"><mark>X-Stream-Failure: disconnect;after=4</mark></span><span class="ln" data-state="error_event" hidden><mark>X-Stream-Failure: error_event;after=4</mark></span><span class="ln" data-state="abort" hidden><mark>X-Stream-Failure: abort;after=4</mark></span><span class="ln" data-state="stall" hidden><mark>X-Stream-Failure: stall;after=4</mark></span><span class="ln">data: {"delta":{"content":"Rolling "},<mark>"token_ids":[2374237494]</mark>}</span><span class="ln">data: {"delta":{"content":"deploys "},<mark>"token_ids":[513680373]</mark>}</span><span class="ln">data: {"delta":{"content":"can "},<mark>"token_ids":[3421906847]</mark>}</span><span class="ln">data: {"delta":{"content":"drop "},<mark>"token_ids":[3147695556]</mark>}</span><span class="tail" data-state="disconnect"><span class="ln ln--end">curl: (18) transfer closed with outstanding read data remaining</span></span><span class="tail" data-state="error_event" hidden><span class="ln ln--end">data: {"error":{"message":"Internal server error", … "code":500}}</span><span class="ln ln--end">data: [DONE]</span></span><span class="tail" data-state="abort" hidden><span class="ln ln--end">data: {"finish_reason":"abort","delta":{}}</span><span class="ln ln--end">data: [DONE]</span></span><span class="tail" data-state="stall" hidden><span class="ln ln--end">(nothing more arrives, and the connection stays open)</span></span></pre>
     </div>
-    <div class="stream" data-part="1094">
-      <p class="stream__h">Retry</p>
-      <div class="tokens" role="img" aria-label="The retry sends the prompt and the eight received tokens back as IDs, and the answer continues from there.">
-        <i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i>
-        <span class="s14">sent as token IDs</span><span class="s8">the rest</span>
-      </div>
+    <div class="part" data-part="1094">
+      <p class="part__h">The retry sends those tokens back as its prompt</p>
+      <pre class="wire"><span class="ln">"kv_transfer_params":{<mark>"prompt_token_ids":[…,2374237494,513680373,3421906847,3147695556]</mark>}</span></pre>
     </div>
-    <div class="stream" data-part="1717">
-      <p class="stream__h">Autoscaling check at 20 times the load</p>
-      <div class="tokens tokens--20" role="img" aria-label="Of twenty requests, one is served and nineteen are rejected.">
-        <i class="tk tk--got"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i>
-        <span class="s1">served</span><span class="s19">rejected, and logged as almost no wait</span>
-      </div>
-      <dl class="pairs"><div><dt>Before</dt><dd>reads 95% on time</dd></div><div><dt>After</dt><dd>counts all 19 as misses</dd></div></dl>
-    </div><figcaption>Behavior as documented in the simulator. The 95% is from the simulation in #1717.</figcaption></figure>
+    <div class="part" data-part="1717">
+      <p class="part__h">The scaling check, with rejected requests counted as late</p>
+      <pre class="wire"><span class="ln">sum by (le) (rate(…_bucket{<mark>outcome!~"Rejected.*"</mark>}[2m])</span><span class="ln ln--in">or rate(…_bucket{le="+Inf"}[2m]))</span></pre>
+    </div><figcaption>Captured from the simulator, with repeated fields cut. The query is from #1717, where a simulation at 20 times the load had read 95% on time.</figcaption></figure>
       </header>
       <div class="read wrap">
         <nav class="toc" aria-label="On this page"><ol><li><a href="#context">Context</a></li><li><a href="#architecture">What I built</a></li><li><a href="#decisions">Decisions and trade-offs</a></li><li><a href="#evidence">Testing</a></li><li><a href="#next">What’s next</a></li></ol></nav>
@@ -93,12 +81,12 @@
   <p class="decision__instead"><b>Instead of:</b> Reading the queue-time histogram as is</p>
   <p>The router records a near-zero wait for a request it rejects at a queue limit, so heavy shedding looks like a healthy queue: 95% attainment at 20x load in the PR’s simulation. The advisor counts rejections only in the total. The dashboard tile is unchanged.</p>
 </article></div></section>
-<section id="evidence" class="sec" aria-labelledby="evidence-h"><h2 id="evidence-h">Testing</h2><p>Each simulator PR adds unit and end-to-end tests: the ids match <code>/tokenize</code> and usage, every failure type is tested under both engines, and a failure still lands right after token N when chunks carry several tokens. For the fault injection I also broke each behavior on purpose (the writer ignoring the failure, the worker going past N, the header firing every time, and twelve more) and checked that a test failed every time.</p><p class="callout">These pull requests make llm-d-async’s resume testable. They don’t show that it works end to end; those tests live in llm-d-async.</p></section>
+<section id="evidence" class="sec" aria-labelledby="evidence-h"><h2 id="evidence-h">Testing</h2><p>Each simulator PR adds unit and end-to-end tests: the ids match <code>/tokenize</code> and usage, every failure type is tested under both engines, and a failure still lands right after token N when chunks carry several tokens. For the fault injection I also broke each behavior on purpose (the writer ignoring the failure, the worker going past N, or the header firing every time) and checked that a test failed every time.</p><p class="callout">These pull requests make llm-d-async’s resume testable. They don’t show that it works end to end; those tests live in llm-d-async.</p></section>
 <section id="next" class="sec" aria-labelledby="next-h"><h2 id="next-h">What’s next</h2><ul class="bullets"><li>Respond to review on the benchmark PR.</li><li>SGLang’s chat layout for token ids, left out of #1040.</li></ul></section>
 
         </div>
       </div>
-      <nav class="next wrap" aria-label="Next project"><a href="/work/unwrite/"><span>Next</span><b>Unwrite</b><span class="next__line">Takes one bad deploy’s writes back out of DynamoDB and S3 while traffic keeps coming, and keeps everyone else’s.</span></a></nav>
+      <nav class="next wrap" aria-label="Next project"><a href="/work/kueue-toolset/"><span>Next</span><b>Kueue toolset</b><span class="next__line">Six tools that let HolmesGPT, an AI on-call agent, work out why a GPU job is stuck in a Kueue queue.</span></a></nav>
     </article>
   </main>
   <footer class="foot wrap">

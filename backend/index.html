@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend · Adalyn Lou</title>
+  <meta name="description" content="I built an undo for bad deploys on DynamoDB and S3, a check service that survives losing a worker, and the Rust side of a desktop app.">
+  <meta property="og:title" content="Backend · Adalyn Lou">
+  <meta property="og:description" content="I built an undo for bad deploys on DynamoDB and S3, a check service that survives losing a worker, and the Rust side of a desktop app.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://homiel.github.io/backend/">
+  <meta property="og:image" content="https://homiel.github.io/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+</head>
+<body class="c-yellow">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="nav wrap">
+    <a class="nav__name" href="/">Adalyn Lou</a>
+    <nav aria-label="Primary">
+      <ul class="nav__areas"><li><a href="/ai-infra/">AI infrastructure</a></li><li><a href="/ai-product/">AI product</a></li><li><a href="/backend/" aria-current="page">Backend</a></li></ul>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch color theme"><span aria-hidden="true">Dark</span></button>
+  </div></header>
+  <main id="main">
+
+    <header class="lead wrap"><h1>Backend</h1><p class="summary">I built an undo for bad deploys on DynamoDB and S3, a check service that survives losing a worker, and the Rust side of a desktop app.</p></header>
+    <section class="wrap" aria-label="Projects">
+      <article class="project split c-yellow" id="unwrite" aria-labelledby="unwrite-t">
+        <div class="project__text">
+          <h2 id="unwrite-t">Unwrite</h2>
+          <p class="meta">Python and AWS, December 2026</p>
+          <p class="summary">Takes one bad deploy’s writes back out of DynamoDB and S3 while traffic keeps coming, and keeps everyone else’s.</p>
+          <ul class="did"><li><span>Stamped each write with its deploy, for about 25 µs</span></li><li><span>Replayed each record without the bad writes</span></li><li><span>Made repairs compare-and-set, so new writes win</span></li><li><span>Ran it on AWS with traffic still writing, against the method in AWS’s revert-export</span></li></ul>
+          <p class="links"><a class=button href="/work/unwrite/">Read the case study</a><a href="https://github.com/HomieL/unwrite/blob/main/docs/evaluation.md#real-aws">Results</a><a href="https://github.com/HomieL/unwrite">Code</a></p>
+        </div>
+        <figure class="plate c-yellow" data-fig="unwrite"><div class="plate__head"><p class="plate__title">One product, after each way of undoing the deploy</p></div>
+    <table class="sheet sheet--undo">
+      <thead><tr><th scope="col">What happened</th><th scope="col">revert-export</th><th scope="col">Unwrite</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">A deploy sets the price to $0</th><td>$20 again</td><td>$20 again</td></tr>
+        <tr><th scope="row">One is sold, so stock is 49</th><td><s>49</s> 50</td><td>49</td></tr>
+        <tr><th scope="row">The shop edits the title</th><td><s>new title</s> old title</td><td>new title</td></tr>
+        <tr><th scope="row">The customer’s order says $0</th><td>no warning</td><td>sent to a person</td></tr>
+        <tr class="sheet__big"><th scope="row">Records left wrong with no warning, in two runs on AWS</th><td>861<br>723</td><td>0<br>0</td></tr>
+      </tbody>
+    </table><figcaption>revert-export is the undo tool in AWS’s Bulk Executor. I reimplemented its method to run on the same data. Eight threads kept writing during each repair.</figcaption></figure>
+      </article>
+      <article class="project split c-yellow" id="ui-sentinel" aria-labelledby="ui-sentinel-t">
+        <div class="project__text">
+          <h2 id="ui-sentinel-t">UI Sentinel</h2>
+          <p class="meta">Python, Playwright and Postgres, December 2026</p>
+          <p class="summary">The service behind the UI checks: an API, a job queue in Postgres, and workers that each drive a browser.</p>
+          <ul class="did"><li><span>Found why eight threads were slower than eight processes: the pixel loop held Python’s GIL</span></li><li><span>Moved that loop to C++, from 20.9 to 33.9 checks a minute on eight threads</span></li><li><span>Used heartbeats to spot dead workers. I killed one mid-check, and another finished its job 52 seconds later</span></li></ul>
+          <p class="links"><a class=button href="/work/ui-sentinel/">Read the case study</a><a href="https://github.com/HomieL/ui-sentinel/blob/main/docs/adr/0004-check-service-architecture.md#scaling-measured">Load test</a><a href="https://github.com/HomieL/ui-sentinel">Code</a></p>
+        </div>
+        <figure class="plate c-yellow" data-fig="service"><div class="plate__head"><p class="plate__title">Checks a minute, on eight worker slots</p></div>
+    <dl class="rates"><div class="rate"><dt>8 threads, Python pixel loop</dt><dd style="--w:0.617"><b>20.9</b></dd></div><div class="rate"><dt>8 processes, Python pixel loop</dt><dd style="--w:0.997"><b>33.8</b></dd></div><div class="rate"><dt>8 threads, C++ pixel loop</dt><dd style="--w:1.000"><b>33.9</b></dd></div></dl>
+    <div class="part"><p class="part__h">What happens to a check when its worker dies</p>
+      <table class="sheet sheet--log"><tbody><tr><td>0 s</td><td>I kill the worker in the middle of a check</td></tr><tr><td>30 s</td><td>Its heartbeats have stopped, so it counts as dead</td></tr><tr><td>then</td><td>A sweep puts its job back in the queue</td></tr><tr><td>52 s</td><td>Another worker has finished the job</td></tr></tbody></table></div><figcaption>A burst of 16 checks on one 32-core laptop, each at three screen sizes. The kill test runs in Docker.</figcaption></figure>
+      </article>
+    </section>
+    <section class="smaller wrap" aria-labelledby="smaller">
+      <h2 id="smaller">Smaller projects</h2>
+      <ul><li><h3>Adalyn Interview Prep</h3><p class="meta">Rust, Tauri</p><p>The Rust side of a desktop interview app: streaming from Claude, Gemini and OpenAI, and a parser that keeps a quiz going when one question comes back broken.</p><p class="links"><a href="/work/interview-prep/">Case study</a><a href="https://github.com/HomieL/adalyn-interview-prep">Code</a></p></li><li><h3>Replicated key-value store</h3><p class="meta">Java, Spring Boot, EC2, Terraform</p><p>A course project. Leader-follower and quorum replication on ten EC2 nodes behind a load balancer. I load-tested four quorum settings and compared p50, p95 and p99 latency.</p></li></ul>
+    </section>
+    <nav class="others wrap" aria-label="Other areas"><a class="c-blue" href="/ai-infra/"><b>AI infrastructure</b><span>llm-d, resume-verify, Kueue toolset</span></a><a class="c-pink" href="/ai-product/"><b>AI product</b><span>TCF French, UI Sentinel, Interview Prep</span></a></nav>
+  </main>
+  <footer class="foot wrap">
+    <ul><li><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a></li><li><a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a></li><li><a href="https://github.com/HomieL">GitHub</a></li></ul>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -3,8 +3,9 @@
 A Flow is a set of nodes and edges drawn as inline SVG, plus an optional list of steps.
 Without JavaScript it is a complete static diagram with a numbered list. With app.js:
 hovering or focusing a node shows its details; Play walks the steps, highlighting the
-nodes involved and sending a packet along each edge (edges in one group move together,
-groups move one after another). Styling comes from the site's CSS variables.
+nodes involved and drawing over each edge in turn (edges in one group move together,
+groups move one after another). A node is a heavy rule with its text underneath, and sideways
+edges run at the height of the rules, so a row reads as one line. Styling comes from the site's CSS variables.
 """
 
 from __future__ import annotations
@@ -20,7 +21,6 @@ class Flow:
         self.nodes: dict[str, dict] = {}
         self.edges: dict[str, dict] = {}
         self.steps: list[dict] = []
-        self.labels: list[tuple[float, float, str]] = []
 
     # ---- model -------------------------------------------------------------
 
@@ -37,17 +37,14 @@ class Flow:
         hot: nodes to mark as the point of interest (for example where a bug lives)."""
         self.steps.append(dict(caption=caption, nodes=nodes, edges=edges, hot=hot))
 
-    def label(self, x: float, y: float, text: str) -> None:
-        self.labels.append((x, y, text))
-
     # ---- geometry ----------------------------------------------------------
 
     def _anchor(self, n: dict, side: str) -> tuple[float, float]:
-        """side is r, l, t or b, optionally with an offset along that side, e.g. "b-50"."""
-        x, y, w, h = n["x"], n["y"], n["w"], n["h"]
+        """side is r, l, t or b. t and b take an offset along the rule, e.g. "b-50"."""
+        x, y, w = n["x"], n["y"], n["w"]
         off = float(side[1:]) if len(side) > 1 else 0.0
-        return {"r": (x + w, y + h / 2 + off), "l": (x, y + h / 2 + off),
-                "t": (x + w / 2 + off, y), "b": (x + w / 2 + off, y + h)}[side[0]]
+        return {"r": (x + w, y), "l": (x, y), "t": (x + w / 2 + off, y - 2),
+                "b": (x + w / 2 + off, y + 42 + 21 * len(n["lines"]))}[side[0]]
 
     def _auto_sides(self, a: dict, b: dict) -> tuple[str, str]:
         if b["x"] >= a["x"] + a["w"]:
@@ -61,7 +58,18 @@ class Flow:
         sa, sb = e["sides"] or self._auto_sides(a, b)
         p0, p1 = self._anchor(a, sa), self._anchor(b, sb)
         if e["via"]:
-            return [p0, *e["via"], p1]
+            via = list(e["via"])   # written against the middle of a node's side; sideways ends move up to the rule
+            if sa[0] in "rl":
+                via[0] = (via[0][0], p0[1])
+                if len(via) > 1 and abs(e["via"][1][1] - e["via"][0][1]) < 0.5:
+                    via[1] = (via[1][0], p0[1])
+            else:
+                p0 = (via[0][0], p0[1])
+            if sb[0] in "rl":
+                via[-1] = (via[-1][0], p1[1])
+            else:
+                p1 = (via[-1][0], p1[1])
+            return [p0, *via, p1]
         if abs(p0[1] - p1[1]) < 0.5 or abs(p0[0] - p1[0]) < 0.5:
             return [p0, p1]
         sa, sb = sa[0], sb[0]
@@ -76,7 +84,7 @@ class Flow:
         return [p0, (p0[0], p1[1]), p1]
 
     @staticmethod
-    def _path(points: list[tuple[float, float]], r: float = 10) -> str:
+    def _path(points: list[tuple[float, float]], r: float = 4) -> str:
         """Orthogonal polyline with rounded corners."""
         if len(points) == 2:
             (x0, y0), (x1, y1) = points
@@ -95,9 +103,14 @@ class Flow:
 
     # ---- render ------------------------------------------------------------
 
+    def _height(self) -> float:
+        """Just tall enough for the lowest text or line."""
+        ends = [n["y"] + 46 + 21 * len(n["lines"]) for n in self.nodes.values()]
+        return max(ends + [y + 14 for e in self.edges.values() for _, y in e["via"] or []])
+
     def svg(self) -> str:
         k = self.key
-        parts = [f'<defs><marker id="fl-arrow-{k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fl-head"/></marker></defs>']
+        parts = [f'<defs><marker id="fl-arrow-{k}" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="fl-head"/></marker></defs>']
         for eid, e in self.edges.items():
             pts = self._points(e)
             cls = "fl-edge fl-edge--dash" if e["dashed"] else "fl-edge"
@@ -110,18 +123,17 @@ class Flow:
                     parts.append(f'<text class="fl-elabel" x="{(x0 + x1) / 2:.0f}" y="{y0 - 8:.0f}" text-anchor="middle">{esc(e["label"])}</text>')
                 else:
                     parts.append(f'<text class="fl-elabel" x="{x0 + 8:.0f}" y="{(y0 + y1) / 2 + 4:.0f}">{esc(e["label"])}</text>')
-        for x, y, t in self.labels:
-            parts.append(f'<text class="fl-label" x="{x}" y="{y}">{esc(t.upper())}</text>')
         for nid, n in self.nodes.items():
             cls = f"fl-node fl-node--{n['kind']}" if n["kind"] else "fl-node"
             aria = esc(n["title"] + ": " + " ".join(n["lines"]))
-            inner = [f'<rect x="{n["x"] + 0.5}" y="{n["y"] + 0.5}" width="{n["w"] - 1}" height="{n["h"] - 1}" rx="12"/>',
-                     f'<text class="fl-t" x="{n["x"] + 16}" y="{n["y"] + 31}">{esc(n["title"])}</text>']
+            inner = [f'<rect class="fl-hit" x="{n["x"]}" y="{n["y"] - 8}" width="{n["w"]}" height="{n["h"]}"/>',
+                     f'<path class="fl-rule" d="M{n["x"]} {n["y"]} h{n["w"]}"/>',
+                     f'<text class="fl-t" x="{n["x"]}" y="{n["y"] + 27}">{esc(n["title"])}</text>']
             for i, line in enumerate(n["lines"]):
-                inner.append(f'<text class="fl-s" x="{n["x"] + 16}" y="{n["y"] + 57 + i * 21}">{esc(line)}</text>')
+                inner.append(f'<text class="fl-s" x="{n["x"]}" y="{n["y"] + 50 + i * 21}">{esc(line.replace(" · ", ", "))}</text>')
             focus = ' tabindex="0" role="button"' if n["detail"] else ""
             parts.append(f'<g class="{cls}" data-node="{nid}"{focus} aria-label="{aria}">{"".join(inner)}</g>')
-        return (f'<svg class="fl-svg" viewBox="0 0 {W} {self.h}" role="group" aria-labelledby="fl-{k}-t">'
+        return (f'<svg class="fl-svg" viewBox="0 0 {W} {self._height():.0f}" role="group" aria-labelledby="fl-{k}-t">'
                 f'<title id="fl-{k}-t">{esc(self.title)}</title>{"".join(parts)}</svg>')
 
     def html(self) -> str:
@@ -132,7 +144,7 @@ class Flow:
         if self.steps:
             items = "".join(
                 f'<li><button class="flow__step" type="button" data-nodes="{s["nodes"]}" data-edges="{s["edges"]}" data-hot="{s["hot"]}">'
-                f'<span class="flow__n">{i:02d}</span><span>{s["caption"]}</span></button></li>'
+                f'<span class="flow__n">{i}</span><span>{s["caption"]}</span></button></li>'
                 for i, s in enumerate(self.steps, 1))
             steps = (f'<div class="flow__player"><div class="flow__controls"><button class="flow__play" type="button">'
                      f'<span class="flow__icon" aria-hidden="true"></span><span class="flow__playlabel">Play the flow</span></button>'

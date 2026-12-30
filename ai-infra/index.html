@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI infrastructure · Adalyn Lou</title>
+  <meta name="description" content="This December I got four pull requests merged into llm-d and tested what it takes to resume a cut-off answer on real vLLM. I also built tools that let an AI on-call agent debug stuck GPU jobs.">
+  <meta property="og:title" content="AI infrastructure · Adalyn Lou">
+  <meta property="og:description" content="This December I got four pull requests merged into llm-d and tested what it takes to resume a cut-off answer on real vLLM. I also built tools that let an AI on-call agent debug stuck GPU jobs.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://homiel.github.io/ai-infra/">
+  <meta property="og:image" content="https://homiel.github.io/img/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121216" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/gabarito.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/google-sans-flex.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script>(function(){var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;})();</script>
+</head>
+<body class="c-blue">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top"><div class="nav wrap">
+    <a class="nav__name" href="/">Adalyn Lou</a>
+    <nav aria-label="Primary">
+      <ul class="nav__areas"><li><a href="/ai-infra/" aria-current="page">AI infrastructure</a></li><li><a href="/ai-product/">AI product</a></li><li><a href="/backend/">Backend</a></li></ul>
+      <ul>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <button class="theme" type="button" aria-label="Switch color theme"><span aria-hidden="true">Dark</span></button>
+  </div></header>
+  <main id="main">
+
+    <header class="lead wrap"><h1>AI infrastructure</h1><p class="summary">This December I got four pull requests merged into llm-d and tested what it takes to resume a cut-off answer on real vLLM. I also built tools that let an AI on-call agent debug stuck GPU jobs.</p></header>
+    <section class="wrap" aria-label="Projects">
+      <article class="project split c-blue" id="llm-d" aria-labelledby="llm-d-t">
+        <div class="project__text">
+          <h2 id="llm-d-t">llm-d</h2>
+          <p class="meta">Go and Python, December 2026</p>
+          <p class="summary">Four merged pull requests to an open-source project for serving LLMs on Kubernetes. Three are in its vLLM simulator and one is in its autoscaling advisor.</p>
+          <ul class="did"><li class=has-pr data-part=1040><span class="did__pr"><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1040">#1040</a></span><span>Returned token IDs, in the fields vLLM uses</span></li><li class=has-pr data-part=1094><span class="did__pr"><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1094">#1094</a></span><span>Accepted prompts sent as token IDs</span></li><li class=has-pr data-part=1108><span class="did__pr"><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1108">#1108</a></span><span>Added four ways for a stream to break midway</span></li><li class=has-pr data-part=1717><span class="did__pr"><a href="https://github.com/llm-d/llm-d-autoscaling/pull/1717">#1717</a></span><span>Stopped counting rejected requests as on time</span></li></ul>
+          <p class="links"><a class=button href="/work/llm-d/">Read the case study</a></p>
+        </div>
+        <figure class="plate c-blue" data-fig="llmd"><div class="plate__head"><p class="plate__title">A stream that breaks after four tokens</p><div class="switch" role="group" aria-label="How the stream breaks"><button type="button" data-to="disconnect" aria-pressed="true">Disconnect</button><button type="button" data-to="error_event" aria-pressed="false">Error frame</button><button type="button" data-to="abort" aria-pressed="false">Abort</button><button type="button" data-to="stall" aria-pressed="false">Stall</button></div></div>
+    <div class="part" data-part="1040 1108">
+      <pre class="wire"><span class="ln" data-state="disconnect"><mark>X-Stream-Failure: disconnect;after=4</mark></span><span class="ln" data-state="error_event" hidden><mark>X-Stream-Failure: error_event;after=4</mark></span><span class="ln" data-state="abort" hidden><mark>X-Stream-Failure: abort;after=4</mark></span><span class="ln" data-state="stall" hidden><mark>X-Stream-Failure: stall;after=4</mark></span><span class="ln">data: {"delta":{"content":"Rolling "},<mark>"token_ids":[2374237494]</mark>}</span><span class="ln">data: {"delta":{"content":"deploys "},<mark>"token_ids":[513680373]</mark>}</span><span class="ln">data: {"delta":{"content":"can "},<mark>"token_ids":[3421906847]</mark>}</span><span class="ln">data: {"delta":{"content":"drop "},<mark>"token_ids":[3147695556]</mark>}</span><span class="tail" data-state="disconnect"><span class="ln ln--end">curl: (18) transfer closed with outstanding read data remaining</span></span><span class="tail" data-state="error_event" hidden><span class="ln ln--end">data: {"error":{"message":"Internal server error", … "code":500}}</span><span class="ln ln--end">data: [DONE]</span></span><span class="tail" data-state="abort" hidden><span class="ln ln--end">data: {"finish_reason":"abort","delta":{}}</span><span class="ln ln--end">data: [DONE]</span></span><span class="tail" data-state="stall" hidden><span class="ln ln--end">(nothing more arrives, and the connection stays open)</span></span></pre>
+    </div>
+    <div class="part" data-part="1094">
+      <p class="part__h">The retry sends those tokens back as its prompt</p>
+      <pre class="wire"><span class="ln">"kv_transfer_params":{<mark>"prompt_token_ids":[…,2374237494,513680373,3421906847,3147695556]</mark>}</span></pre>
+    </div>
+    <div class="part" data-part="1717">
+      <p class="part__h">The scaling check, with rejected requests counted as late</p>
+      <pre class="wire"><span class="ln">sum by (le) (rate(…_bucket{<mark>outcome!~"Rejected.*"</mark>}[2m])</span><span class="ln ln--in">or rate(…_bucket{le="+Inf"}[2m]))</span></pre>
+    </div><figcaption>Captured from the simulator, with repeated fields cut. The query is from #1717, where a simulation at 20 times the load had read 95% on time.</figcaption></figure>
+      </article>
+      <article class="project split c-blue" id="resume-verify" aria-labelledby="resume-verify-t">
+        <div class="project__text">
+          <h2 id="resume-verify-t">resume-verify</h2>
+          <p class="meta">Python and vLLM, December 2026</p>
+          <p class="summary">When a streamed answer is cut off, a server can pick it up from the text or from the token IDs. I measured which one gives back the original answer.</p>
+          <ul class="did"><li><span>Cut 10 real answers at six points and resumed each both ways</span></li><li><span>Traced the mismatches to the chat template, which closes the unfinished reasoning block</span></li><li><span>Found that 38 of 60 token ID resumes drift too, unless vLLM runs in batch-invariant mode</span></li></ul>
+          <p class="links"><a class=button href="https://github.com/durable-inference/resume-verify/blob/main/RESULTS.md">Read the results</a><a href="https://github.com/durable-inference/resume-verify/blob/main/resume_check.py">Code</a></p>
+        </div>
+        <figure class="plate c-blue" data-fig="resume"><div class="plate__head"><p class="plate__title">One answer, cut at token 75 and resumed two ways</p></div>
+    <p class="ask">“A train leaves at 3:40 pm and travels 210 km at 84 km/h. When does it arrive?”</p>
+    <div class="versus">
+      <div><p class="versus__h">Resumed from token IDs</p>
+        <p class="answer-text"><span class="had">… divided by time</span>, so time equals distance divided by speed. The distance is 210 km, and the speed is 84 km/h. So time = 210 / 84. Let me do that division. …</p>
+        <p class="versus__note">Keeps thinking, exactly like the uncut answer.</p></div>
+      <div><p class="versus__h">Resumed from text</p>
+        <p class="answer-text"><span class="had">… divided by time</span> <mark>&lt;/think&gt;</mark> To determine when the train arrives, we first calculate the time it takes to travel 210 km at a speed of 84 km/h. …</p>
+        <p class="versus__note">The chat template closed the thinking block, so it answers early.</p></div>
+    </div>
+    <table class="sheet">
+      <thead><tr><th scope="col">Same as the uncut answer</th><th scope="col">Cut while thinking</th><th scope="col">Cut in the answer</th></tr></thead>
+      <tbody><tr><th scope="row">From token IDs</th><td><b>33</b> of 33</td><td><b>27</b> of 27</td></tr>
+      <tr><th scope="row">From text</th><td><b>0</b> of 33</td><td><b>27</b> of 27</td></tr></tbody>
+    </table><figcaption>Qwen3-1.7B on vLLM 0.35 with batch-invariant mode on. Ten prompts, each cut at six points.</figcaption></figure>
+      </article>
+      <article class="project split c-blue" id="kueue-toolset" aria-labelledby="kueue-toolset-t">
+        <div class="project__text">
+          <h2 id="kueue-toolset-t">Kueue toolset</h2>
+          <p class="meta">Kubernetes, Bash and Python, August to December 2026</p>
+          <p class="summary">Six tools that let HolmesGPT, an AI on-call agent, work out why a GPU job is stuck in a Kueue queue.</p>
+          <ul class="did"><li><span>Traced a stuck job from its workload to its quota</span></li><li><span>Kept permissions to get and list, and checked every argument</span></li><li><span>Reproduced six ways a job gets stuck on a real Kueue cluster</span></li></ul>
+          <p class="links"><a class=button href="/work/kueue-toolset/">Read the case study</a><a href="https://github.com/HomieL/holmesgpt-kueue-toolset/tree/main/evals">The six failures</a><a href="https://github.com/HomieL/holmesgpt-kueue-toolset">Code</a></p>
+        </div>
+        <figure class="plate c-blue" data-fig="kueue"><div class="plate__head"><p class="plate__title">Three stuck jobs, and what the agent found at each step</p><div class="switch" role="group" aria-label="Why the job is stuck"><button type="button" data-to="quota" aria-pressed="true">Too few GPUs</button><button type="button" data-to="typo" aria-pressed="false">Typo in a queue name</button><button type="button" data-to="preempt" aria-pressed="false">Bumped by another job</button></div></div><div class="hops" data-state="quota"><ol><li><span class="hop__what">Job</span><span class="hop__fact">gpu-train is Pending</span><code>kubectl</code></li><li><span class="hop__what">Workload</span><span class="hop__fact">QuotaReserved: False</span><code>find_workload</code></li><li class=is-quiet><span class="hop__what">LocalQueue</span><span class="hop__fact">not the cause</span><code>get_queue_chain</code></li><li><span class="hop__what">ClusterQueue</span><span class="hop__fact">asked for 3 GPUs, maximum capacity is 2</span><code>get_queue_chain</code></li></ol><p class="answer"><span>The agent’s answer</span><code>insufficient_quota</code><b>Ask for 2 GPUs, or raise the queue’s quota to 3.</b></p></div><div class="hops" data-state="typo" hidden><ol><li><span class="hop__what">Job</span><span class="hop__fact">nightly-eval is Pending</span><code>kubectl</code></li><li class=is-quiet><span class="hop__what">Workload</span><span class="hop__fact">not the cause</span><code>find_workload</code></li><li><span class="hop__what">LocalQueue</span><span class="hop__fact">team-c-queue points to gpu-cluster-qeue</span><code>get_queue_chain</code></li><li><span class="hop__what">ClusterQueue</span><span class="hop__fact">ClusterQueueDoesNotExist</span><code>get_queue_chain</code></li></ol><p class="answer"><span>The agent’s answer</span><code>queue_misconfigured</code><b>Point team-c-queue at gpu-cluster-queue.</b></p></div><div class="hops" data-state="preempt" hidden><ol><li><span class="hop__what">Job</span><span class="hop__fact">lowpri-sweep was running, now Pending</span><code>kubectl</code></li><li><span class="hop__what">Workload</span><span class="hop__fact">Evicted: preempted by highpri-train</span><code>find_workload</code></li><li class=is-quiet><span class="hop__what">LocalQueue</span><span class="hop__fact">not the cause</span><code>get_queue_chain</code></li><li><span class="hop__what">ClusterQueue</span><span class="hop__fact">1 more GPU needed</span><code>get_queue_chain</code></li></ol><p class="answer"><span>The agent’s answer</span><code>preempted_by_higher_priority</code><b>highpri-train has priority 1000, lowpri-sweep has 100.</b></p></div><figcaption>Messages from real runs on a test cluster, shortened. Each row names the tool that read the object.</figcaption></figure>
+      </article>
+    </section>
+    <nav class="others wrap" aria-label="Other areas"><a class="c-pink" href="/ai-product/"><b>AI product</b><span>TCF French, UI Sentinel, Interview Prep</span></a><a class="c-yellow" href="/backend/"><b>Backend</b><span>Unwrite, UI Sentinel, Interview Prep</span></a></nav>
+  </main>
+  <footer class="foot wrap">
+    <ul><li><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a></li><li><a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a></li><li><a href="https://github.com/HomieL">GitHub</a></li></ul>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -116,7 +116,7 @@ def _pre(key: str, lines: list[tuple[str, str]], hidden: bool) -> str:
 # The five pull requests and their state on 2026-12-29, laid out like the command's output.
 LLMD_PRS = [
     ("prs", "Pull requests", [
-        ("cmd", "gh search prs --author YichenZhou113 --owner llm-d"),
+        ("cmd", "gh search prs --author @me --owner llm-d"),
         ("", ""),
         ("hot", "llm-d-inference-sim  #1040  merged  Support return_token_ids on chat and text completions"),
         ("hot", "llm-d-inference-sim  #1094  merged  Use kv_transfer_params.prompt_token_ids as the chat prompt"),

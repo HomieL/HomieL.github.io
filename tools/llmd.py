@@ -1,7 +1,6 @@
 """llm-d contributions case study. Every fact comes from the public pull requests and issues linked
 below (llm-d/llm-d-inference-sim #1040, #1094, #1108; llm-d/llm-d-autoscaling #1717;
-llm-d/llm-d-benchmark #2364). They were opened from the author's second GitHub account,
-YichenZhou113. Status checked 2026-12-29."""
+llm-d/llm-d-benchmark #2364). Status checked 2026-12-29."""
 
 SIM = "https://github.com/llm-d/llm-d-inference-sim/pull/"
 
@@ -14,14 +13,16 @@ CASE = {
     "card_points": ["4 pull requests merged: 3 in the vLLM simulator, 1 in the autoscaling advisor", "Token ids in and out, and failures injected mid-stream", "1 more under review: benchmark KPIs"],
     "cover": None,
     "meta": [
-        ("Role", "Open-source contributor, opened from my second account, YichenZhou113"),
+        ("Role", "Open-source contributor"),
         ("Timeline", "Dec 2026"),
         ("Stack", "Go, Python, vLLM and SGLang OpenAI-compatible APIs, server-sent events, Prometheus and PromQL, Kubernetes"),
         ("Status", "4 merged (3 in llm-d-inference-sim, 1 in llm-d-autoscaling); 1 open, waiting for review (llm-d-benchmark)"),
     ],
     "links": [
-        ("Merged PRs", "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3AYichenZhou113+org%3Allm-d"),
-        ("All llm-d PRs", "https://github.com/pulls?q=is%3Apr+author%3AYichenZhou113+org%3Allm-d"),
+        ("#1040", SIM + "1040"),
+        ("#1094", SIM + "1094"),
+        ("#1108", SIM + "1108"),
+        ("#1717", "https://github.com/llm-d/llm-d-autoscaling/pull/1717"),
     ],
     "glance": {
         "problem": "llm-d-async resumes an interrupted generation from the exact tokens it already has. Its end-to-end tests run on llm-d-inference-sim, a vLLM simulator that needs no GPU, but the simulator could not return token ids, ignored the ids a resume sends back, and could only fail a request before it started streaming.",

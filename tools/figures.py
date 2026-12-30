@@ -135,27 +135,25 @@ def unwrite() -> str:
       <p class="key"><span><i class="sw-lost"></i>good write lost</span><span><i class="sw-copied"></i>copied a bad value</span></p>
     </div>"""
     return plate("unwrite", "tomato", "A deploy sets a price to $0 while people are buying. Then it gets undone.", body,
-                 "revert-export is the undo tool in AWS’s Bulk Executor. Eight threads kept writing during each repair.")
+                 "revert-export is the undo tool in AWS’s Bulk Executor. I reimplemented its method to run on the same data. Eight threads kept writing during each repair.")
 
 
 # --------------------------------------------------------------------------
-# UI Sentinel: boxes sit where the two tools put them on this page (img/ui-sentinel/{verdict,pixels}.png);
-# counts are from the held-out pages in docs/research/eval-v2-heldout-results.md.
+# UI Sentinel: one page under two reviews. phone.png is the sample page rendered at 2x; the boxes and the
+# red overlay follow the two tools' own output for it (img/ui-sentinel/{verdict,pixels}.png). Counts are
+# from the held-out pages in docs/research/eval-v2-heldout-results.md.
 # --------------------------------------------------------------------------
 
-CROP = (0, 352, 390, 260)  # x, y, w, h of the visible part of the 390px page
+TOP, HEIGHT = 180, 540  # the part of the 390px-wide page that is shown
 
 
 def _boxes(items: list[tuple[int, int, int, int, str]]) -> str:
-    x0, y0, w, h = CROP
-    out = ""
-    for x, y, bw, bh, kind in items:
-        style = f"left:{(x - x0) / w:.2%};top:{(y - y0) / h:.2%};width:{bw / w:.2%};height:{min(bh, y0 + h - y + 8) / h:.2%}"
-        out += f'<span class="box box--{kind}" style="{style}"></span>'
-    return out
+    """x0, y0, x1, y1 on the page."""
+    return "".join(f'<span class="box box--{kind}" style="left:{x0 / 390:.2%};top:{(y0 - TOP) / HEIGHT:.2%};width:{(x1 - x0) / 390:.2%};height:{(y1 - y0) / HEIGHT:.2%}"></span>'
+                   for x0, y0, x1, y1, kind in items)
 
 
-def _marks(n: int, per_row: int = 38, size: int = 5, gap: int = 3) -> str:
+def _marks(n: int, per_row: int = 27, size: int = 5, gap: int = 3) -> str:
     step = size + gap
     rows = (n - 1) // per_row + 1
     rects = "".join(f'<rect x="{i % per_row * step}" y="{i // per_row * step}" width="{size}" height="{size}"/>' for i in range(n))
@@ -168,25 +166,32 @@ def _dots(n: int, of: int) -> str:
 
 
 def sentinel() -> str:
-    def side(name: str, alt: str, boxes: str, key: str, found: int, alarms: int) -> str:
-        return f"""<div class="review">
-        <p class="review__name">{name}</p>
-        <div class="review__shot"><img src="/img/ui-sentinel/lamp.png" width="780" height="520" loading="lazy" decoding="async" alt="{alt}">{boxes}</div>
-        <p class="key">{key}</p>
-        <dl><div><dt>Bugs found</dt><dd><b>{found} of 11</b>{_dots(found, 11)}</dd></div>
-        <div><dt>False alarms</dt><dd><b>{alarms}</b>{_marks(alarms)}</dd></div></dl>
-      </div>"""
+    def tally(name: str, key: str, found: int, alarms: int) -> str:
+        return f"""<div class="tally">
+          <p class="tally__name">{name}</p>
+          <p class="key">{key}</p>
+          <dl><div><dt>Bugs found</dt><dd><b>{found} of 11</b>{_dots(found, 11)}</dd></div>
+          <div><dt>False alarms</dt><dd><b>{alarms}</b>{_marks(alarms)}</dd></div></dl>
+        </div>"""
 
-    mine = _boxes([(20, 443, 65, 40, "bug"), (94, 437, 129, 52, "want")])
-    pixel = _boxes([(18, 437, 351, 52, "bug"), (18, 504, 351, 169, "bug")])
-    body = f"""<div class="reviews">
-      {side("UI Sentinel", "The lamp page on a phone. The price is boxed as cut off and the button is boxed as the change that was asked for.", mine,
-            '<span><i class="sw-bug"></i>price cut off</span><span><i class="sw-want"></i>asked for</span>', 10, 22)}
-      {side("Pixel diff", "The same page. One box covers the whole price and button row and another covers the description.", pixel,
-            '<span><i class="sw-bug"></i>pixels changed</span>', 2, 302)}
+    mine = _boxes([(21, 442, 85, 482, "bug"), (94, 436, 224, 489, "want")])
+    pixel = _boxes([(39, 437, 369, 489, "bug"), (21, 499, 363, 671, "bug"), (21, 684, 324, 703, "bug")])
+    body = f"""<div class="review">
+      <div class="compare" style="--pos:60%">
+        <img src="/img/ui-sentinel/phone.png" width="780" height="1080" loading="lazy" decoding="async" alt="A lamp’s product page on a phone. UI Sentinel boxes the price, which is cut off, and the blue button that was asked for. The pixel diff marks the whole price row, the description and the footer.">
+        <div class="compare__a">{mine}</div>
+        <div class="compare__b"><img src="/img/ui-sentinel/phone-pixels.png" width="780" height="1080" loading="lazy" decoding="async" alt="">{pixel}</div>
+        <span class="compare__name compare__name--a" aria-hidden="true">UI Sentinel</span><span class="compare__name compare__name--b" aria-hidden="true">Pixel diff</span>
+        <input class="compare__range" type="range" min="0" max="100" value="60" aria-label="Slide between the two reviews">
+        <i class="compare__bar"></i>
+      </div>
+      <div class="tallies">
+        {tally("UI Sentinel", '<span><i class="sw-bug"></i>price cut off</span><span><i class="sw-want"></i>asked for</span>', 10, 22)}
+        {tally("Pixel diff", '<span><i class="sw-bug"></i>pixels changed</span>', 2, 302)}
+      </div>
     </div>"""
-    return plate("sentinel", "pink", "The pull request was asked to make “Buy now” blue. On phones it also cut off the price.", body,
-                 "The page is one of my test cases. Counts are from nine pull requests on pages the tool had not seen before.")
+    return plate("sentinel", "pink", "Asked for a blue “Buy now” button. On phones, the pull request also cut off the price.", body,
+                 "Slide across the page to compare. It’s one of my test cases, redrawn larger from both tools’ output. The counts are from nine other pull requests, on pages the tool had not seen before.")
 
 
 # --------------------------------------------------------------------------
@@ -215,15 +220,26 @@ def kueue() -> str:
         states += (f'<div class="hops" data-state="{key}"{"" if i == 0 else " hidden"}><ol>{hops}</ol>'
                    f'<p class="answer"><span>The agent’s answer</span><code>{cause}</code><b>{fix}</b></p></div>')
     return plate("kueue", "green", "Three stuck jobs, and what the agent found at each step", states,
-                 "Messages from real runs on a test cluster, shortened. On the right is the tool that reads each object.",
+                 "Messages from real runs on a test cluster, shortened. Each row names the tool that read the object.",
                  switch("Why the job is stuck", [(k, t) for k, t, *_ in STUCK]))
 
 
+SCREENS = [
+    ("today", "Today", "/img/tcf/today-plan.jpg", (838, 784), "The Today page: the next lesson, a 30-minute session length, and a plan with a lesson, new words and a writing task.",
+     "A new learner’s first day. Once there are mistakes and reviews, the plan is built from those."),
+    ("path", "Path", "/img/tcf/path-units.jpg", (1004, 940), "The Path page: the next lesson, then the A1 units with their lessons and what each one teaches.",
+     "Lessons open in order, and each unit says what you can do after it."),
+    ("first", "First visit", "/img/tcf/first-visit.jpg", (800, 748), "The second of three setup questions: how much time per day, with an optional exam date.",
+     "Three questions, then the first lesson. No account needed."),
+]
+
+
 def tcf() -> str:
-    body = ('<a class="screen" href="https://frenchlearningplatform.vercel.app"><img src="/img/tcf/today-plan.jpg" width="838" height="784" loading="lazy" decoding="async" '
-            'alt="The app’s Today page: the next lesson, a 30-minute session length, and a plan with a lesson, new words and a writing task."></a>')
-    return plate("tcf", "lilac", "The Today page, on a learner’s first day", body,
-                 "From the live app. Once there are mistakes and reviews, the plan is built from those.")
+    shots = "".join(f'<img data-state="{k}"{"" if i == 0 else " hidden"} src="{src}" width="{w}" height="{h}" loading="lazy" decoding="async" alt="{alt}">'
+                    for i, (k, _, src, (w, h), alt, _) in enumerate(SCREENS))
+    notes = "".join(f'<span data-state="{k}"{"" if i == 0 else " hidden"}>{note}</span>' for i, (k, *_, note) in enumerate(SCREENS))
+    return plate("tcf", "lilac", "Screens from the live app", f'<div class="screen">{shots}</div>', notes,
+                 switch("Which screen", [(k, t) for k, t, *_ in SCREENS]))
 
 
 FIGURES = {"llm-d": llmd, "resume-verify": resume, "unwrite": unwrite, "ui-sentinel": sentinel,

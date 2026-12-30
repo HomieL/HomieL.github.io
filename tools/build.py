@@ -44,11 +44,16 @@ esc = html.escape
 # shell
 # --------------------------------------------------------------------------
 
-def page(title: str, desc: str, body: str, current: str, path: str, color: str = "blue") -> str:
+def page(title: str, desc: str, body: str, current: str, path: str, color: str = "blue", foot: bool = True) -> str:
     def nav_link(href: str, label: str, key: str) -> str:
         cur = ' aria-current="page"' if key == current else ""
         return f'<li><a href="{href}"{cur}>{label}</a></li>'
 
+    # The home page ends with the contact section, so it has no second row of the same links.
+    footer = f"""
+  <footer class="foot wrap">
+    <ul><li><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></li><li><a href="{C.LINKEDIN}">LinkedIn</a></li><li><a href="{C.GITHUB}">GitHub</a></li></ul>
+  </footer>""" if foot else ""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -85,10 +90,7 @@ def page(title: str, desc: str, body: str, current: str, path: str, color: str =
   </header>
   <main id="main">
 {curly(body)}
-  </main>
-  <footer class="foot wrap">
-    <ul><li><a href="mailto:{C.EMAIL}">{C.EMAIL}</a></li><li><a href="{C.LINKEDIN}">LinkedIn</a></li><li><a href="{C.GITHUB}">GitHub</a></li></ul>
-  </footer>
+  </main>{footer}
   <script src="/app.js" defer></script>
 </body>
 </html>
@@ -165,7 +167,7 @@ def block(kind: str, value) -> str:
 # --------------------------------------------------------------------------
 
 HOME = {p[0]: dict(zip(("slug", "color", "title", "meta", "summary", "did", "links"), p)) for p in PROJECTS}
-SMALL = {p[0]: dict(zip(("slug", "title", "meta", "summary", "links"), p)) for p in SMALLER}
+SMALL = {p[0]: dict(zip(("slug", "title", "meta", "summary", "links", "thumb"), p)) for p in SMALLER}
 
 
 def plain(text: str) -> str:
@@ -186,8 +188,9 @@ def curly(markup: str) -> str:
     return "".join(out)
 
 
-def link_row(links: list[tuple[str, str]]) -> str:
-    return '<p class="links">' + "".join(f'<a href="{u}">{esc(t)}</a>' for t, u in links) + "</p>"
+def link_row(links: list[tuple[str, str]], lead: bool = False) -> str:
+    """lead: the first link is the one to follow, and is drawn as a button."""
+    return '<p class="links">' + "".join(f'<a{" class=button" if lead and i == 0 else ""} href="{u}">{esc(t)}</a>' for i, (t, u) in enumerate(links)) + "</p>"
 
 
 def case_page(case: dict, nxt: dict) -> str:
@@ -244,7 +247,7 @@ def project(p: dict) -> str:
           <p class="meta">{p['meta']}</p>
           <p class="summary">{p['summary']}</p>
           <ul class="did">{did}</ul>
-          {link_row(p['links'])}
+          {link_row(p['links'], lead=True)}
         </div>
         {FIGURES[p['slug']]()}
       </article>"""
@@ -254,25 +257,40 @@ def home() -> str:
     def to(slug: str, text: str) -> str:
         return f'<a class="c-{HOME[slug]["color"]}" href="#{slug}">{text}</a>'
 
-    small = "".join(f"""<li><h3>{esc(p['title'])}</h3><p class="meta">{esc(p['meta'])}</p><p>{p['summary']}</p>{link_row(p['links'])}</li>""" for p in SMALL.values())
+    small = "".join(f"""<li><a class="thumb" href="{p['links'][0][1]}" tabindex="-1" aria-hidden="true"><img src="{p['thumb'][0]}" width="800" height="500" loading="lazy" decoding="async" alt=""></a>
+        <h3>{esc(p['title'])}</h3><p class="meta">{esc(p['meta'])}</p><p>{p['summary']}</p>{link_row(p['links'])}</li>""" for p in SMALL.values())
+    facts = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in [
+        ("Now", "M.S. in computer science at Northeastern, GPA 4.0"),
+        ("Before", "Product designer for five years, at Comcast, Slang.AI, Designity and Dabbers"),
+        ("Looking for", "Summer 2027 internship in AI infrastructure, backend or AI product"),
+        ("Based in", "San Francisco Bay Area"),
+        ("Contact", f'<a href="mailto:{C.EMAIL}">{C.EMAIL}</a>'),
+    ])
     body = f"""
-    <section class="intro wrap split" aria-labelledby="intro">
-      <h1 id="intro">I’m Adalyn Lou, a software engineer working on backend and AI infrastructure. This December I got four pull requests merged into {to("llm-d", "llm-d")}, measured why {to("resume-verify", "resumed LLM answers")} come out different, and built {to("unwrite", "Unwrite")} to undo a bad deploy’s writes on DynamoDB.</h1>
-      <div class="intro__side">
-        <p>I’m doing a master’s in computer science at Northeastern (GPA 4.0). Before that I was a product designer for five years, at Comcast, Slang.AI, Designity and Dabbers.</p>
-        <p>I live in the Bay Area and I’m looking for a summer 2027 internship.</p>
-        {link_row([(C.EMAIL, "mailto:" + C.EMAIL), ("LinkedIn", C.LINKEDIN), ("GitHub", C.GITHUB)])}
+    <section class="intro intro--home wrap split" aria-labelledby="intro">
+      <div>
+        <h1 id="intro">Hi, I’m Adalyn. I work on backend and AI infrastructure.</h1>
+        <p class="summary">This December I got four pull requests merged into {to("llm-d", "<span class=nobr>llm-d</span>")}, measured why {to("resume-verify", "resumed LLM answers")} come out different, and built {to("unwrite", "Unwrite")} to undo a bad deploy’s writes on DynamoDB.</p>
       </div>
+      <dl class="facts">{facts}</dl>
     </section>
     <section id="work" class="wrap" aria-label="Work">{"".join(project(p) for p in HOME.values())}
     </section>
     <section class="smaller wrap" aria-labelledby="smaller">
       <h2 id="smaller">Smaller projects</h2>
       <ul>{small}</ul>
+    </section>
+    <section class="closing wrap" aria-label="About and contact">
+      <div><h2>About me</h2>
+        <p>I studied cognitive science at UC San Diego and information experience design at Pratt, then designed products for five years: Xfinity onboarding at Comcast, phone conversations at Slang.AI, an AI log-analysis tool at Designity. In 2026 I went back to school for computer science.</p>
+        {link_row([("More about me", "/about/")])}</div>
+      <div><h2>Contact</h2>
+        <p>I’m looking for a summer 2027 internship in AI infrastructure, backend or AI product. If one of these projects is close to what your team does, I’d like to hear about it.</p>
+        {link_row([(C.EMAIL, "mailto:" + C.EMAIL), ("LinkedIn", C.LINKEDIN), ("GitHub", C.GITHUB)])}</div>
     </section>"""
     return page("Adalyn Lou, software engineer",
                 "Backend and AI infrastructure: four pull requests merged into llm-d, a test of resumed LLM answers, and a tool that undoes a bad deploy’s writes on DynamoDB. Looking for a summer 2027 internship.",
-                body, "home", "/")
+                body, "home", "/", foot=False)
 
 
 # --------------------------------------------------------------------------

@@ -37,6 +37,19 @@
     buttons.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.to); }); });
   });
 
+  // ---------- comparing two reviews: follows the mouse, drags on touch, arrow keys through the range input ----------
+  var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+  all(".compare").forEach(function (box) {
+    var range = box.querySelector(".compare__range");
+    function set(v) { range.value = v; box.style.setProperty("--pos", v + "%"); }
+    range.addEventListener("input", function () { set(range.value); });
+    box.addEventListener("pointermove", function (e) {
+      if (!finePointer.matches) return;
+      var r = box.getBoundingClientRect();
+      set(Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 1000) / 10);
+    });
+  });
+
   // ---------- pointing at a pull request shows where it sits in the figure ----------
   all(".project").forEach(function (project) {
     var parts = all("[data-part]", project).filter(function (el) { return el.tagName !== "LI"; });

@@ -6,12 +6,7 @@ SIM = "https://github.com/llm-d/llm-d-inference-sim/pull/"
 
 CASE = {
     "slug": "llm-d",
-    "featured": True,
-    "title": "Contributions to llm-d",
-    "kicker": "LLM inference infrastructure · Kubernetes · Open source",
-    "oneliner": "Upstream work on llm-d, an open-source stack for distributed LLM inference on Kubernetes: making its vLLM simulator able to test resumable generation, and measuring what autoscaling wastes.",
-    "card_points": ["4 pull requests merged: 3 in the vLLM simulator, 1 in the autoscaling advisor", "Token ids in and out, and failures injected mid-stream", "1 more under review: benchmark KPIs"],
-    "cover": None,
+    "title": "llm-d",
     "meta": [
         ("Role", "Open-source contributor"),
         ("Timeline", "Dec 2026"),
@@ -24,12 +19,6 @@ CASE = {
         ("#1108", SIM + "1108"),
         ("#1717", "https://github.com/llm-d/llm-d-autoscaling/pull/1717"),
     ],
-    "glance": {
-        "problem": "llm-d-async resumes an interrupted generation from the exact tokens it already has. Its end-to-end tests run on llm-d-inference-sim, a vLLM simulator that needs no GPU, but the simulator could not return token ids, ignored the ids a resume sends back, and could only fail a request before it started streaming.",
-        "built": "Three changes to the simulator, each matching vLLM's behavior and error messages: token ids in responses, a forwarded prompt given as token ids, and four kinds of failure injected after N streamed tokens. Then two changes on the cost side: a scaling-advisor gate that missed a saturated queue, and benchmark KPIs for idle accelerator time.",
-        "evidence": [("4 merged", "pull requests: three in llm-d-inference-sim, one in llm-d-autoscaling"), ("15", "deliberate bugs planted while testing the fault injection; a test failed for each"), ("1 open", "pull request in llm-d-benchmark")],
-    },
-    "hero": {"terminal": "llmd", "caption": "The five pull requests, as GitHub lists them on 2026-12-29."},
     "sections": [
         ("context", "Context", [
             ("p", "llm-d runs LLM inference on Kubernetes: request routing, prefill and decode on separate pods, autoscaling. Its components are tested against <a href=\"https://github.com/llm-d/llm-d-inference-sim\">llm-d-inference-sim</a>, which speaks the vLLM and SGLang HTTP APIs without a GPU or a real model. A simulator is only useful if it behaves like the engine where a client depends on it, so each change below copies vLLM's field placement, edge cases and error text."),
@@ -46,27 +35,26 @@ CASE = {
         ]),
         ("decisions", "Decisions and trade-offs", [
             ("decisions", [
-                {"title": "Match the engine, including its errors",
+                {"title": "Matched the engine, including its errors",
                  "instead": "Accepting any reasonable input and returning a generic error",
                  "why": "A client tested against a lenient simulator breaks on the real engine. Malformed forwarded ids get vLLM's exact 400 and <code>param</code>; a prompt exactly as long as the context gets vLLM's second, different error; keys are matched case-sensitively, as vLLM reads them."},
-                {"title": "Per-engine layout instead of one shape",
+                {"title": "Kept a separate layout for each engine",
                  "instead": "Sending vLLM's token-id fields under both engines",
                  "why": "Review pointed out that SGLang's chat puts the ids per choice and only when not streaming. Chat ids are sent only under <code>--engine vllm</code>; text completions send them under both, because there the layouts agree. Full SGLang chat support is left for a follow-up."},
-                {"title": "A header that fires once",
+                {"title": "Made the failure header fire once",
                  "instead": "Failing every request that carries the header",
-                 "why": "The point is to test a retry. A header value fails only the first request in the process that carries it, so the retry with the same headers goes through; an optional <code>id</code> keeps parallel tests apart."},
-                {"title": "Seeded runs stay identical",
+                 "why": "The header is there to test a retry. A header value fails only the first request in the process that carries it, so the retry with the same headers goes through; an optional <code>id</code> keeps parallel tests apart."},
+                {"title": "Kept seeded runs identical",
                  "instead": "Drawing from the random source on every request",
                  "why": "With the failure rate at 0 nothing is drawn, so existing seeded runs produce the same output as before the change. The existing pre-stream failure check runs first, so a request is never failed twice."},
-                {"title": "Rejected requests count as misses",
+                {"title": "Counted rejected requests as misses",
                  "instead": "Reading the queue-time histogram as is",
                  "why": "The router records a near-zero wait for a request it rejects at a queue limit, so heavy shedding looks like a healthy queue: 95% attainment at 20x load in the PR's simulation. The advisor counts rejections only in the total. The dashboard tile is unchanged."},
             ]),
         ]),
-        ("evidence", "Evidence", [
-            ("stats", [("4", "pull requests merged into llm-d"), ("27", "new end-to-end tests in the fault-injection PR"), ("15", "planted bugs, each caught by a failing test"), ("1", "pull request open, waiting for review")]),
+        ("evidence", "Testing", [
             ("p", "Each simulator PR adds unit and end-to-end tests: the ids match <code>/tokenize</code> and usage, every failure type is tested under both engines, and a failure still lands right after token N when chunks carry several tokens. For the fault injection I also broke each behavior on purpose (the writer ignoring the failure, the worker going past N, the header firing every time, and twelve more) and checked that a test failed every time."),
-            ("callout", "What these PRs do not show: that llm-d-async's resume works end to end. They make it testable; the tests themselves live in llm-d-async."),
+            ("callout", "These pull requests make llm-d-async’s resume testable. They don’t show that it works end to end; those tests live in llm-d-async."),
         ]),
         ("next", "What's next", [
             ("list", [

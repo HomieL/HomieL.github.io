@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contributions to llm-d · Adalyn Lou</title>
-  <meta name="description" content="Upstream work on llm-d, an open-source stack for distributed LLM inference on Kubernetes: making its vLLM simulator able to test resumable generation, and measuring what autoscaling wastes.">
-  <meta property="og:title" content="Contributions to llm-d · Adalyn Lou">
-  <meta property="og:description" content="Upstream work on llm-d, an open-source stack for distributed LLM inference on Kubernetes: making its vLLM simulator able to test resumable generation, and measuring what autoscaling wastes.">
+  <title>llm-d · Adalyn Lou</title>
+  <meta name="description" content="Four merged pull requests to an open-source project for serving LLMs on Kubernetes. Three are in its vLLM simulator and one is in its autoscaling advisor.">
+  <meta property="og:title" content="llm-d · Adalyn Lou">
+  <meta property="og:description" content="Four merged pull requests to an open-source project for serving LLMs on Kubernetes. Three are in its vLLM simulator and one is in its autoscaling advisor.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://homiel.github.io/work/llm-d/">
   <meta property="og:image" content="https://homiel.github.io/img/og.png">
@@ -21,85 +21,88 @@
 </head>
 <body class="c-blue">
   <a class="skip" href="#main">Skip to content</a>
-  <header class="nav"><div class="nav__in wrap">
+  <header class="nav wrap">
     <a class="nav__name" href="/">Adalyn Lou</a>
     <nav aria-label="Primary">
-      <ul class="nav__links">
+      <ul>
         <li><a href="/#work" aria-current="page">Work</a></li>
         <li><a href="/about/">About</a></li>
-        <li><a href="mailto:adalyn.design@gmail.com">Contact</a></li>
+        <li><a href="mailto:adalyn.design@gmail.com">Email</a></li>
       </ul>
     </nav>
-    <button class="theme" type="button" aria-label="Switch color theme"><span class="theme__label" aria-hidden="true">Light</span></button>
-  </div></header>
+    <button class="theme" type="button" aria-label="Switch color theme"><span aria-hidden="true">Dark</span></button>
+  </header>
   <main id="main">
 
-    <article class="case-study">
-      <header class="cs-head band"><div class="wrap">
-        <p class="crumbs"><a href="/#work"><span aria-hidden="true">←</span> All projects</a></p>
-        <h1 class="cs-title">Contributions to llm-d</h1>
-        <p class="cs-lead">Upstream work on llm-d, an open-source stack for distributed LLM inference on Kubernetes: making its vLLM simulator able to test resumable generation, and measuring what autoscaling wastes.</p>
-        <p class="actions"><a class="btn btn--primary" href="https://github.com/llm-d/llm-d-inference-sim/pull/1040">#1040 <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/llm-d/llm-d-inference-sim/pull/1094">#1094 <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/llm-d/llm-d-inference-sim/pull/1108">#1108 <span aria-hidden="true">↗</span></a><a class="btn" href="https://github.com/llm-d/llm-d-autoscaling/pull/1717">#1717 <span aria-hidden="true">↗</span></a></p>
-      </div></header>
-      <dl class="cs-meta wrap"><div><dt>Role</dt><dd>Open-source contributor</dd></div><div><dt>Timeline</dt><dd>Dec 2026</dd></div><div><dt>Stack</dt><dd>Go, Python, vLLM and SGLang OpenAI-compatible APIs, server-sent events, Prometheus and PromQL, Kubernetes</dd></div><div><dt>Status</dt><dd>4 merged (3 in llm-d-inference-sim, 1 in llm-d-autoscaling); 1 open, waiting for review (llm-d-benchmark)</dd></div></dl>
-
-      <figure class="cs-hero wrap">
-        <div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run"><span class="label">GitHub, Dec 29</span><button class="seg__btn" type="button" data-scn="prs" aria-pressed="true">Pull requests</button></div><div class="window window--term"><div class="window__bar" aria-hidden="true"><i></i><i></i><i></i><span>zsh — llm-d</span></div><div class="window__view"><div class="term" data-type aria-live="polite" aria-label="The author&#x27;s pull requests to the llm-d organization"><pre data-scn="prs"><span class="tl"><b class="ok">$</b> gh search prs --author @me --owner llm-d</span>
-<span class="tl"> </span>
-<span class="tl"><b class="hot">llm-d-inference-sim  #1040  merged  Support return_token_ids on chat and text completions</b></span>
-<span class="tl"><b class="hot">llm-d-inference-sim  #1094  merged  Use kv_transfer_params.prompt_token_ids as the chat prompt</b></span>
-<span class="tl"><b class="hot">llm-d-inference-sim  #1108  merged  Add mid-stream fault injection for streamed responses</b></span>
-<span class="tl"><b class="hot">llm-d-autoscaling    #1717  merged  scaling advisor: gate the knee&#x27;s low verdict on the Flow Control queue too</b></span>
-<span class="tl">llm-d-benchmark      #2364  open    Measure idle accelerator-minutes and pod overshoot of a run</span></pre><button class="replay" type="button">Replay</button></div></div></div></div>
-        <figcaption>The five pull requests, as GitHub lists them on 2026-12-29.</figcaption>
-      </figure>
-
-      <section class="glance wrap" data-glow aria-label="At a glance">
-        <div><p class="label">Problem</p><p>llm-d-async resumes an interrupted generation from the exact tokens it already has. Its end-to-end tests run on llm-d-inference-sim, a vLLM simulator that needs no GPU, but the simulator could not return token ids, ignored the ids a resume sends back, and could only fail a request before it started streaming.</p></div>
-        <div><p class="label">What I built</p><p>Three changes to the simulator, each matching vLLM's behavior and error messages: token ids in responses, a forwarded prompt given as token ids, and four kinds of failure injected after N streamed tokens. Then two changes on the cost side: a scaling-advisor gate that missed a saturated queue, and benchmark KPIs for idle accelerator time.</p></div>
-        <div><p class="label">Evidence</p><ul class="evidence"><li><strong>4 merged</strong><span>pull requests: three in llm-d-inference-sim, one in llm-d-autoscaling</span></li><li><strong>15</strong><span>deliberate bugs planted while testing the fault injection; a test failed for each</span></li><li><strong>1 open</strong><span>pull request in llm-d-benchmark</span></li></ul></div>
-      </section>
-
-      <div class="cs-body wrap">
-        <nav class="toc" aria-label="On this page"><p class="label">On this page</p><ol><li><a href="#context">Context</a></li><li><a href="#architecture">What I built</a></li><li><a href="#decisions">Decisions and trade-offs</a></li><li><a href="#evidence">Evidence</a></li><li><a href="#next">What&#x27;s next</a></li></ol></nav>
-        <div class="cs-content">
-<section id="context" class="cs-section" aria-labelledby="context-h"><h2 id="context-h" class="cs-section__title">Context</h2><p>llm-d runs LLM inference on Kubernetes: request routing, prefill and decode on separate pods, autoscaling. Its components are tested against <a href="https://github.com/llm-d/llm-d-inference-sim">llm-d-inference-sim</a>, which speaks the vLLM and SGLang HTTP APIs without a GPU or a real model. A simulator is only useful if it behaves like the engine where a client depends on it, so each change below copies vLLM's field placement, edge cases and error text.</p><p>The driving client was llm-d-async, which resumes a <code>token_exact</code> request after a failure by sending the original prompt ids plus the tokens generated so far. Testing that needs three things the simulator lacked: ids on the way out, ids on the way in, and a stream that breaks partway.</p></section>
-<section id="architecture" class="cs-section" aria-labelledby="architecture-h"><h2 id="architecture-h" class="cs-section__title">What I built</h2><ul class="bullets"><li><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1040"><strong>#1040</strong></a>, token ids out. <code>return_token_ids</code> on chat and text completions, with the ids where vLLM puts them, in streamed and non-streamed responses. Responses do not change when the field is unset. Merged.</li><li><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1094"><strong>#1094</strong></a>, token ids in. With <code>--enable-prompt-token-ids</code>, <code>kv_transfer_params.prompt_token_ids</code> becomes the prompt, so usage, prefix-cache hits and context-length checks follow the forwarded ids, with vLLM's 400s for malformed or over-long input. Merged.</li><li><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1108"><strong>#1108</strong></a>, failures mid-stream. Disconnect, an error frame, an abort, or a stall, after N streamed tokens, set by rate in the config or per request with an <code>X-Stream-Failure</code> header. Merged.</li><li><a href="https://github.com/llm-d/llm-d-autoscaling/pull/1717"><strong>llm-d-autoscaling #1717</strong></a>. The scaling advisor could offer to lower capacity at a saturated peak, because it checked only the engines' queue time, which stays short while the router holds requests. The gate now also requires the Flow Control queue to meet its SLO, and counts rejected requests as misses. Merged.</li><li><a href="https://github.com/llm-d/llm-d-benchmark/pull/2364"><strong>llm-d-benchmark #2364</strong></a>. Idle accelerator-minutes, overshoot ratio and short replica-seconds for a run, against one demand curve for every autoscaling strategy. Open.</li></ul></section>
-<section id="decisions" class="cs-section" aria-labelledby="decisions-h"><h2 id="decisions-h" class="cs-section__title">Decisions and trade-offs</h2><div class="decisions"><article class="decision">
-  <h3>Match the engine, including its errors</h3>
-  <p class="decision__instead"><span class="label">Instead of</span> Accepting any reasonable input and returning a generic error</p>
-  <p>A client tested against a lenient simulator breaks on the real engine. Malformed forwarded ids get vLLM's exact 400 and <code>param</code>; a prompt exactly as long as the context gets vLLM's second, different error; keys are matched case-sensitively, as vLLM reads them.</p>
+    <article class="c-blue">
+      <header class="case wrap split">
+        <div class="case__text">
+          <h1>llm-d</h1>
+          <p class="summary">Four merged pull requests to an open-source project for serving LLMs on Kubernetes. Three are in its vLLM simulator and one is in its autoscaling advisor.</p>
+          <p class="links"><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1040">#1040</a><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1094">#1094</a><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1108">#1108</a><a href="https://github.com/llm-d/llm-d-autoscaling/pull/1717">#1717</a></p>
+          <dl class="facts"><div><dt>Role</dt><dd>Open-source contributor</dd></div><div><dt>Timeline</dt><dd>Dec 2026</dd></div><div><dt>Stack</dt><dd>Go, Python, vLLM and SGLang OpenAI-compatible APIs, server-sent events, Prometheus and PromQL, Kubernetes</dd></div><div><dt>Status</dt><dd>4 merged (3 in llm-d-inference-sim, 1 in llm-d-autoscaling); 1 open, waiting for review (llm-d-benchmark)</dd></div></dl>
+        </div>
+        <figure class="plate c-blue" data-fig="llmd"><div class="plate__head"><p class="plate__title">One request, and what I changed along the way</p><div class="switch" role="group" aria-label="How the stream breaks"><button type="button" data-to="disconnect" aria-pressed="true">Disconnect</button><button type="button" data-to="error_event" aria-pressed="false">Error frame</button><button type="button" data-to="abort" aria-pressed="false">Abort</button><button type="button" data-to="stall" aria-pressed="false">Stall</button></div></div>
+    <div class="stream" data-part="1040 1108">
+      <p class="stream__h">First request</p>
+      <div class="tokens" role="img" aria-label="Six prompt tokens, eight answer tokens received with their IDs, then the stream breaks and eight tokens are lost.">
+        <i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><i class="tk tk--lost"></i><b class="cut"></b>
+        <span class="s6">prompt</span><span class="s8">received, with IDs</span><span class="s8">never sent</span>
+      </div>
+      <div class="stream__note"><p data-state="disconnect"><code>X-Stream-Failure: disconnect;after=8</code><span>The connection drops. No <code>[DONE]</code>.</span></p><p data-state="error_event" hidden><code>X-Stream-Failure: error_event;after=8</code><span>An internal server error arrives in the stream, then <code>[DONE]</code>.</span></p><p data-state="abort" hidden><code>X-Stream-Failure: abort;after=8</code><span>The choice ends with finish reason <code>abort</code>.</span></p><p data-state="stall" hidden><code>X-Stream-Failure: stall;after=8</code><span>Nothing more arrives and the connection stays open.</span></p></div>
+    </div>
+    <div class="stream" data-part="1094">
+      <p class="stream__h">Retry</p>
+      <div class="tokens" role="img" aria-label="The retry sends the prompt and the eight received tokens back as IDs, and the answer continues from there.">
+        <i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--prompt"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--got"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i><i class="tk tk--new"></i>
+        <span class="s14">sent as token IDs</span><span class="s8">the rest</span>
+      </div>
+    </div>
+    <div class="stream" data-part="1717">
+      <p class="stream__h">Autoscaling check at 20 times the load</p>
+      <div class="tokens tokens--20" role="img" aria-label="Of twenty requests, one is served and nineteen are rejected.">
+        <i class="tk tk--got"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i><i class="tk tk--no"></i>
+        <span class="s1">served</span><span class="s19">rejected, and logged as almost no wait</span>
+      </div>
+      <dl class="pairs"><div><dt>Before</dt><dd>reads 95% on time</dd></div><div><dt>After</dt><dd>counts all 19 as misses</dd></div></dl>
+    </div><figcaption>Behavior as documented in the simulator. The 95% is from the simulation in #1717.</figcaption></figure>
+      </header>
+      <div class="read wrap">
+        <nav class="toc" aria-label="On this page"><ol><li><a href="#context">Context</a></li><li><a href="#architecture">What I built</a></li><li><a href="#decisions">Decisions and trade-offs</a></li><li><a href="#evidence">Testing</a></li><li><a href="#next">What’s next</a></li></ol></nav>
+        <div class="read__body">
+<section id="context" class="sec" aria-labelledby="context-h"><h2 id="context-h">Context</h2><p>llm-d runs LLM inference on Kubernetes: request routing, prefill and decode on separate pods, autoscaling. Its components are tested against <a href="https://github.com/llm-d/llm-d-inference-sim">llm-d-inference-sim</a>, which speaks the vLLM and SGLang HTTP APIs without a GPU or a real model. A simulator is only useful if it behaves like the engine where a client depends on it, so each change below copies vLLM’s field placement, edge cases and error text.</p><p>The driving client was llm-d-async, which resumes a <code>token_exact</code> request after a failure by sending the original prompt ids plus the tokens generated so far. Testing that needs three things the simulator lacked: ids on the way out, ids on the way in, and a stream that breaks partway.</p></section>
+<section id="architecture" class="sec" aria-labelledby="architecture-h"><h2 id="architecture-h">What I built</h2><ul class="bullets"><li><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1040"><strong>#1040</strong></a>, token ids out. <code>return_token_ids</code> on chat and text completions, with the ids where vLLM puts them, in streamed and non-streamed responses. Responses do not change when the field is unset. Merged.</li><li><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1094"><strong>#1094</strong></a>, token ids in. With <code>--enable-prompt-token-ids</code>, <code>kv_transfer_params.prompt_token_ids</code> becomes the prompt, so usage, prefix-cache hits and context-length checks follow the forwarded ids, with vLLM’s 400s for malformed or over-long input. Merged.</li><li><a href="https://github.com/llm-d/llm-d-inference-sim/pull/1108"><strong>#1108</strong></a>, failures mid-stream. Disconnect, an error frame, an abort, or a stall, after N streamed tokens, set by rate in the config or per request with an <code>X-Stream-Failure</code> header. Merged.</li><li><a href="https://github.com/llm-d/llm-d-autoscaling/pull/1717"><strong>llm-d-autoscaling #1717</strong></a>. The scaling advisor could offer to lower capacity at a saturated peak, because it checked only the engines’ queue time, which stays short while the router holds requests. The gate now also requires the Flow Control queue to meet its SLO, and counts rejected requests as misses. Merged.</li><li><a href="https://github.com/llm-d/llm-d-benchmark/pull/2364"><strong>llm-d-benchmark #2364</strong></a>. Idle accelerator-minutes, overshoot ratio and short replica-seconds for a run, against one demand curve for every autoscaling strategy. Open.</li></ul></section>
+<section id="decisions" class="sec" aria-labelledby="decisions-h"><h2 id="decisions-h">Decisions and trade-offs</h2><div class="decisions"><article class="decision">
+  <h3>Matched the engine, including its errors</h3>
+  <p class="decision__instead"><b>Instead of:</b> Accepting any reasonable input and returning a generic error</p>
+  <p>A client tested against a lenient simulator breaks on the real engine. Malformed forwarded ids get vLLM’s exact 400 and <code>param</code>; a prompt exactly as long as the context gets vLLM’s second, different error; keys are matched case-sensitively, as vLLM reads them.</p>
 </article><article class="decision">
-  <h3>Per-engine layout instead of one shape</h3>
-  <p class="decision__instead"><span class="label">Instead of</span> Sending vLLM's token-id fields under both engines</p>
-  <p>Review pointed out that SGLang's chat puts the ids per choice and only when not streaming. Chat ids are sent only under <code>--engine vllm</code>; text completions send them under both, because there the layouts agree. Full SGLang chat support is left for a follow-up.</p>
+  <h3>Kept a separate layout for each engine</h3>
+  <p class="decision__instead"><b>Instead of:</b> Sending vLLM’s token-id fields under both engines</p>
+  <p>Review pointed out that SGLang’s chat puts the ids per choice and only when not streaming. Chat ids are sent only under <code>--engine vllm</code>; text completions send them under both, because there the layouts agree. Full SGLang chat support is left for a follow-up.</p>
 </article><article class="decision">
-  <h3>A header that fires once</h3>
-  <p class="decision__instead"><span class="label">Instead of</span> Failing every request that carries the header</p>
-  <p>The point is to test a retry. A header value fails only the first request in the process that carries it, so the retry with the same headers goes through; an optional <code>id</code> keeps parallel tests apart.</p>
+  <h3>Made the failure header fire once</h3>
+  <p class="decision__instead"><b>Instead of:</b> Failing every request that carries the header</p>
+  <p>The header is there to test a retry. A header value fails only the first request in the process that carries it, so the retry with the same headers goes through; an optional <code>id</code> keeps parallel tests apart.</p>
 </article><article class="decision">
-  <h3>Seeded runs stay identical</h3>
-  <p class="decision__instead"><span class="label">Instead of</span> Drawing from the random source on every request</p>
+  <h3>Kept seeded runs identical</h3>
+  <p class="decision__instead"><b>Instead of:</b> Drawing from the random source on every request</p>
   <p>With the failure rate at 0 nothing is drawn, so existing seeded runs produce the same output as before the change. The existing pre-stream failure check runs first, so a request is never failed twice.</p>
 </article><article class="decision">
-  <h3>Rejected requests count as misses</h3>
-  <p class="decision__instead"><span class="label">Instead of</span> Reading the queue-time histogram as is</p>
-  <p>The router records a near-zero wait for a request it rejects at a queue limit, so heavy shedding looks like a healthy queue: 95% attainment at 20x load in the PR's simulation. The advisor counts rejections only in the total. The dashboard tile is unchanged.</p>
+  <h3>Counted rejected requests as misses</h3>
+  <p class="decision__instead"><b>Instead of:</b> Reading the queue-time histogram as is</p>
+  <p>The router records a near-zero wait for a request it rejects at a queue limit, so heavy shedding looks like a healthy queue: 95% attainment at 20x load in the PR’s simulation. The advisor counts rejections only in the total. The dashboard tile is unchanged.</p>
 </article></div></section>
-<section id="evidence" class="cs-section" aria-labelledby="evidence-h"><h2 id="evidence-h" class="cs-section__title">Evidence</h2><dl class="stats"><div><dt>4</dt><dd>pull requests merged into llm-d</dd></div><div><dt>27</dt><dd>new end-to-end tests in the fault-injection PR</dd></div><div><dt>15</dt><dd>planted bugs, each caught by a failing test</dd></div><div><dt>1</dt><dd>pull request open, waiting for review</dd></div></dl><p>Each simulator PR adds unit and end-to-end tests: the ids match <code>/tokenize</code> and usage, every failure type is tested under both engines, and a failure still lands right after token N when chunks carry several tokens. For the fault injection I also broke each behavior on purpose (the writer ignoring the failure, the worker going past N, the header firing every time, and twelve more) and checked that a test failed every time.</p><p class="callout">What these PRs do not show: that llm-d-async's resume works end to end. They make it testable; the tests themselves live in llm-d-async.</p></section>
-<section id="next" class="cs-section" aria-labelledby="next-h"><h2 id="next-h" class="cs-section__title">What&#x27;s next</h2><ul class="bullets"><li>Respond to review on the benchmark PR.</li><li>SGLang's chat layout for token ids, left out of #1040.</li></ul></section>
+<section id="evidence" class="sec" aria-labelledby="evidence-h"><h2 id="evidence-h">Testing</h2><p>Each simulator PR adds unit and end-to-end tests: the ids match <code>/tokenize</code> and usage, every failure type is tested under both engines, and a failure still lands right after token N when chunks carry several tokens. For the fault injection I also broke each behavior on purpose (the writer ignoring the failure, the worker going past N, the header firing every time, and twelve more) and checked that a test failed every time.</p><p class="callout">These pull requests make llm-d-async’s resume testable. They don’t show that it works end to end; those tests live in llm-d-async.</p></section>
+<section id="next" class="sec" aria-labelledby="next-h"><h2 id="next-h">What’s next</h2><ul class="bullets"><li>Respond to review on the benchmark PR.</li><li>SGLang’s chat layout for token ids, left out of #1040.</li></ul></section>
 
         </div>
       </div>
-
-      <nav class="next band c-green" aria-label="Next project">
-        <a class="wrap" href="/work/kueue-toolset/"><span class="label">Next project</span><strong>Kueue toolset for HolmesGPT</strong><span class="next__line">Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.</span></a>
-      </nav>
+      <nav class="next wrap" aria-label="Next project"><a href="/work/unwrite/"><span>Next</span><b>Unwrite</b><span class="next__line">Takes one bad deploy’s writes back out of DynamoDB and S3 while traffic keeps coming, and keeps everyone else’s.</span></a></nav>
     </article>
   </main>
   <footer class="foot wrap">
-    <p><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a> · <a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a> · <a href="https://github.com/HomieL">GitHub</a></p>
-    <p>Plain HTML, CSS and JavaScript. Set in Gabarito and Google Sans Flex.</p>
+    <ul><li><a href="mailto:adalyn.design@gmail.com">adalyn.design@gmail.com</a></li><li><a href="https://www.linkedin.com/in/adalynlou">LinkedIn</a></li><li><a href="https://github.com/HomieL">GitHub</a></li></ul>
   </footer>
   <script src="/app.js" defer></script>
 </body>

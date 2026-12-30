@@ -4,10 +4,10 @@ Portfolio of Adalyn Lou: https://homiel.github.io
 
 Static HTML, CSS and JavaScript, no framework. `python3 tools/build.py` writes every page.
 
-- `tools/build.py` has the page layouts and the home page copy
-- `tools/toys.py` and `toys.js` are the five things you can break on the home page
+- `tools/build.py` has the page layouts and `tools/home_data.py` the home page copy
+- `tools/figures.py` draws the figure beside each project from that project’s results
 - `tools/content.py`, `tools/unwrite.py`, `tools/ui_sentinel.py` and `tools/llmd.py` hold the case studies
-- `tools/diagrams.py` and `tools/flowdefs.py` draw the architecture diagrams as inline SVG
+- `tools/flowdefs.py`, `tools/charts.py` and `tools/diagrams.py` draw the diagrams and charts in the case studies
 
 Each project has one color, set in `styles.css` as a `.c-*` class, with a dark version.
 

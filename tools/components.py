@@ -1,12 +1,8 @@
-"""Interactive components shared by the home page and case studies.
+"""Transcripts of real runs, for the case studies.
 
 The Kueue transcripts are excerpts of real HolmesGPT runs on a kind cluster (kueue-doctor
 cluster/results/*.log, first version of the toolset). Text is unchanged apart from omissions,
 which are marked with an ellipsis.
-
-The Unwrite transcripts are real runs of the project's simulation (`eval.run`, seed 0, Dec 2026);
-the simulation is deterministic, and these lines match results/main in the repo. Blank lines
-between runs are added for readability.
 """
 
 from __future__ import annotations
@@ -56,48 +52,6 @@ SCENARIOS = [
 ]
 
 
-UW_CMD = "uv run python -m eval.run --seeds 1 --scenarios {s} --methods pitr,revert-export,unwrite"
-
-UNWRITE_RUNS = [
-    ("s1", "S1 Bad deploy", [
-        ("cmd", UW_CMD.format(s="S1")),
-        ("", ""),
-        ("", "S1 seed=0 pitr             wrong= 308 silent= 308 (bad 0, lost 222, derived 86) escalated=  0 writes= 282 8.9s"),
-        ("", ""),
-        ("", "S1 seed=0 revert-export    wrong= 235 silent= 235 (bad 0, lost 150, derived 85) escalated=  0 writes= 191 8.5s"),
-        ("", ""),
-        ("hot", "S1 seed=0 unwrite          wrong=  67 silent=   0 (bad 0, lost 0, derived 0) escalated= 74 writes=  28 19.2s"),
-    ]),
-    ("s2", "S2 Wrong-tenant script", [
-        ("cmd", UW_CMD.format(s="S2")),
-        ("", ""),
-        ("", "S2 seed=0 pitr             wrong= 357 silent= 357 (bad 0, lost 357, derived 0) escalated=  0 writes= 431 9.3s"),
-        ("", ""),
-        ("", "S2 seed=0 revert-export    wrong= 262 silent= 262 (bad 0, lost 262, derived 0) escalated=  0 writes= 337 9.2s"),
-        ("", ""),
-        ("hot", "S2 seed=0 unwrite          wrong=   0 silent=   0 (bad 0, lost 0, derived 0) escalated=  0 writes=  74 14.7s"),
-    ]),
-    ("s3", "S3 Bad migration", [
-        ("cmd", UW_CMD.format(s="S3")),
-        ("", ""),
-        ("", "S3 seed=0 pitr             wrong= 276 silent= 276 (bad 0, lost 257, derived 19) escalated=  0 writes= 271 8.6s"),
-        ("", ""),
-        ("", "S3 seed=0 revert-export    wrong= 194 silent= 194 (bad 0, lost 171, derived 23) escalated=  0 writes= 183 8.4s"),
-        ("", ""),
-        ("hot", "S3 seed=0 unwrite          wrong=  28 silent=   0 (bad 0, lost 0, derived 0) escalated=151 writes=  54 26.3s"),
-    ]),
-    ("s4", "S4 DynamoDB + S3 release", [
-        ("cmd", UW_CMD.format(s="S4")),
-        ("", ""),
-        ("", "S4 seed=0 pitr             wrong= 295 silent= 295 (bad 3, lost 238, derived 54) escalated=  0 writes= 301 24.7s"),
-        ("", ""),
-        ("", "S4 seed=0 revert-export    wrong= 218 silent= 218 (bad 3, lost 156, derived 59) escalated=  0 writes= 198 23.6s"),
-        ("", ""),
-        ("hot", "S4 seed=0 unwrite          wrong=  47 silent=   0 (bad 0, lost 0, derived 0) escalated= 52 writes=  36 30.7s"),
-    ]),
-]
-
-
 def _pre(key: str, lines: list[tuple[str, str]], hidden: bool) -> str:
     out = []
     for kind, text in lines:
@@ -110,49 +64,18 @@ def _pre(key: str, lines: list[tuple[str, str]], hidden: bool) -> str:
         else:
             out.append(f'<span class="tl">{esc(text) or " "}</span>')
     attr = " hidden" if hidden else ""
-    return f'<pre data-scn="{key}"{attr}>' + "\n".join(out) + "</pre>"
+    return f'<pre data-state="{key}" tabindex="0"{attr}>' + "\n".join(out) + "</pre>"
 
 
-# The five pull requests and their state on 2026-12-29, laid out like the command's output.
-LLMD_PRS = [
-    ("prs", "Pull requests", [
-        ("cmd", "gh search prs --author @me --owner llm-d"),
-        ("", ""),
-        ("hot", "llm-d-inference-sim  #1040  merged  Support return_token_ids on chat and text completions"),
-        ("hot", "llm-d-inference-sim  #1094  merged  Use kv_transfer_params.prompt_token_ids as the chat prompt"),
-        ("hot", "llm-d-inference-sim  #1108  merged  Add mid-stream fault injection for streamed responses"),
-        ("hot", "llm-d-autoscaling    #1717  merged  scaling advisor: gate the knee's low verdict on the Flow Control queue too"),
-        ("", "llm-d-benchmark      #2364  open    Measure idle accelerator-minutes and pod overshoot of a run"),
-    ]),
-]
-
-TERMINALS = {
-    "kueue": (SCENARIOS, "zsh — kind-kueue-demo", "Transcript of a real HolmesGPT run on a kind cluster"),
-    "unwrite": (UNWRITE_RUNS, "zsh — unwrite", "Transcript of a real run of the Unwrite simulation"),
-    "llmd": (LLMD_PRS, "zsh — llm-d", "The author's pull requests to the llm-d organization", "GitHub, Dec 29"),
+RUNS = {
+    "kueue": (SCENARIOS, "HolmesGPT on a test cluster, with the toolset. Shortened; every omission is marked."),
 }
 
 
-def terminal_switch(window, key: str = "kueue") -> str:
-    """Scenario tabs above a terminal window; app.js swaps the transcript and replays it."""
-    scenarios, url, aria, *rest = TERMINALS[key]
-    seg_label = rest[0] if rest else "Real runs"
-    tabs = "".join(
-        f'<button class="seg__btn" type="button" data-scn="{k}" aria-pressed="{"true" if i == 0 else "false"}">{esc(label)}</button>'
-        for i, (k, label, _) in enumerate(scenarios))
-    pres = "".join(_pre(k, lines, i != 0) for i, (k, _, lines) in enumerate(scenarios))
-    term = (f'<div class="term" data-type aria-live="polite" aria-label="{esc(aria)}">{pres}'
-            f'<button class="replay" type="button">Replay</button></div>')
-    return (f'<div class="term-switch" data-term-switch><div class="seg" role="group" aria-label="Choose a real run">'
-            f'<span class="label">{esc(seg_label)}</span>{tabs}</div>{window(term, url, "window--term")}</div>')
-
-
-def compare() -> str:
-    """Drag to compare UI Sentinel's verdict with a classic pixel diff of the same PR."""
-    return """<p class="compare-legend" aria-hidden="true"><span class="label">← UI Sentinel</span><span class="label">Pixel diff →</span></p>
-<div class="compare" style="--pos: 55%">
-  <img class="compare__img" src="/img/ui-sentinel/pixels.png" width="390" height="720" alt="Classic pixel diff of the PR: the button, the description and the footer are all outlined in red." loading="eager">
-  <div class="compare__over"><img class="compare__img" src="/img/ui-sentinel/verdict.png" width="390" height="720" alt="UI Sentinel's verdict on the same PR: the button outlined as an intended change, and the truncated price outlined as the one regression." loading="eager"></div>
-  <span class="compare__handle" aria-hidden="true"></span>
-  <input class="compare__range" type="range" min="0" max="100" value="55" aria-label="Slide to compare UI Sentinel's verdict (left) with a classic pixel diff (right)">
-</div>"""
+def transcripts(key: str) -> str:
+    """Real terminal output, one run at a time."""
+    runs, caption = RUNS[key]
+    buttons = "".join(f'<button type="button" data-to="{k}" aria-pressed="{"true" if i == 0 else "false"}">{esc(label)}</button>' for i, (k, label, _) in enumerate(runs))
+    pres = "".join(_pre(k, lines, i != 0) for i, (k, _, lines) in enumerate(runs))
+    return (f'<figure class="run" data-fig="run"><div class="switch" role="group" aria-label="Which run">{buttons}</div>'
+            f'{pres}<figcaption>{caption}</figcaption></figure>')

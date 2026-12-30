@@ -18,26 +18,14 @@ REDIRECTS = {"tcf-coach": "tcf-french-learning-platform"}
 
 CASES.append({
     "slug": "tcf-french-learning-platform",
-    "featured": True,
     "title": "TCF French Learning Platform",
-    "kicker": "Applied AI · Agent engineering · Human-AI interaction",
-    "oneliner": "A French learning platform for the TCF Canada exam that remembers what you got wrong, built so the AI can suggest but never write to your learning record.",
-    "card_points": ["Live, try it without an account", "LLM tool calls checked inside a deterministic state machine", "A dictionary first, then a LoRA small grader under evaluation"],
-    "cover": "/img/tcf/today.jpg",
-    "cover_alt": "The TCF French Learning Platform's Today screen: the next lesson, today's plan, a daily goal, weak spots and coming lessons.",
     "meta": [
         ("Role", "Solo: product design and full-stack engineering"),
         ("Timeline", "Sep – Dec 2026"),
         ("Stack", "Next.js 16, React 19, TypeScript, Postgres (Neon), Drizzle, Better Auth, Claude Haiku, Gemini Flash, Lexique 3.83, Qwen3-1.7B with LoRA (PEFT, TRL), SGLang, Vitest, Playwright"),
         ("Status", "Live on Vercel"),
     ],
-    "links": [("Try it, no sign-up", "https://frenchlearningplatform.vercel.app"), ("Source", "https://github.com/HomieL/TCF-Agentic-French-Learning-Platform"), ("Eval results", "https://github.com/HomieL/TCF-Agentic-French-Learning-Platform/blob/main/docs/grading.md#lora-v2-the-same-recipe-on-synth-v2")],
-    "glance": {
-        "problem": "Adults preparing for the TCF Canada exam need NCLC 7 in every skill, usually alongside a full-time job. Language apps give everyone the same sequence; chatbots forget what you struggled with, correct inconsistently, and mix official exam rules with invented advice.",
-        "built": "A learner model (mastery per concept, an error library, spaced review), a deterministic daily planner, AI grading wrapped in a state machine, an offline grader built on a French lexicon, a small fine-tuned grading model, exam facts from a source-tracked rule store, an eval runner, guest mode, and per-user AI budgets.",
-        "evidence": [("319", "passing unit and integration tests, plus 17 Playwright end-to-end tests"), ("63.6 → 88.5%", "error recall of a 1.7B grading model after LoRA fine-tuning, on held-out synthetic answers"), ("93.9%", "B2 vocabulary coverage on 31 held-out government texts")],
-    },
-    "hero": {"img": "/img/tcf/today.jpg", "url": "frenchlearningplatform.vercel.app", "caption": "Today: one plan built from the learner's own reviews, mistakes and next lesson."},
+    "links": [("Try it, no sign-up", "https://frenchlearningplatform.vercel.app"), ("Code", "https://github.com/HomieL/TCF-Agentic-French-Learning-Platform"), ("Eval results", "https://github.com/HomieL/TCF-Agentic-French-Learning-Platform/blob/main/docs/grading.md#lora-v2-the-same-recipe-on-synth-v2")],
     "sections": [
         ("context", "Context", [
             ("p", "I designed the TCF French Learning Platform for one kind of learner: an adult preparing for Canadian immigration who needs NCLC 7 on the TCF and has 15 to 45 minutes a day. The design doc frames the gap as a missing orchestration layer: what was studied, which errors keep coming back, what is about to be forgotten, and what to do today with the time available."),
@@ -46,30 +34,30 @@ CASES.append({
         ("architecture", "Architecture", [
             ("flow", "tcf-arch"),
             ("p", "A modular monolith. Route handlers are thin (23 of them, behind one <code>handle()</code> that requires a session, guests included, and maps domain errors to status codes). Services orchestrate; the domain layer is pure logic with no I/O, which is why the planner, mastery model and grading state machine are easy to test. Postgres holds 23 tables across 9 migrations."),
-            ("p", "The flow that matters most is grading, because it's where a model could quietly corrupt a learner's record:"),
+            ("p", "Grading got the most care, because a model could quietly corrupt a learner’s record there:"),
             ("flow", "tcf-grade"),
         ]),
         ("decisions", "Decisions and trade-offs", [
             ("decisions", [
-                {"title": "The model proposes; the app decides",
+                {"title": "Kept the model away from the learner’s record",
                  "instead": "Letting the model write to the learner record, or running a loop of autonomous agents",
                  "why": "Every answer moves through a state machine (<code>received → validated → analyzing → analyzed → applied</code>) and illegal transitions throw. Claude calls three strict tools, its output is parsed with Zod, and a validator drops any claimed error whose quoted text does not appear verbatim in the learner's answer. Dropped claims are counted as <em>unsupported claims</em> in telemetry."},
-                {"title": "A dictionary before a model",
+                {"title": "Checked words against a dictionary first",
                  "instead": "Sending every wrong answer to the LLM",
                  "why": "An answer that misses the key first goes to an offline analyzer: it aligns the answer with the closest accepted one word by word, then checks each difference against 82,560 French forms from Lexique 3.83. Errors it can prove (auxiliary, person, agreement, elision, accents, homophones through Lexique's pronunciations) are explained with no model call; anything else goes to Claude. Fewer calls means lower cost, lower latency and less learner text leaving the app. I looked for an open French learner-error corpus to train a small grader on and found none with a usable licence, so I generate the training data instead (below)."},
-                {"title": "Exam facts by exact lookup, not retrieval",
+                {"title": "Looked exam facts up by key",
                  "instead": "Semantic search, or trusting the model's knowledge",
                  "why": "Five official records (from France Éducation international and IRCC) carry their source URL and the date I last checked them, and are read by key only. NCLC levels come from the IRCC table, never from a model."},
-                {"title": "Ranges, not fake precision",
+                {"title": "Showed scores as ranges",
                  "instead": "A single score that looks more certain than it is",
                  "why": "Mastery is shown as a 90% interval from a Beta model per concept. Writing estimates are a range at least 3 points wide out of 20, and low-confidence assessments are flagged for human review."},
-                {"title": "Two models, split by privacy",
+                {"title": "Split two models by privacy",
                  "instead": "Sending everything to whichever model is cheapest",
                  "why": "Gemini only generates practice items, and the request is stripped of learner text, because its free tier may use inputs for training. Claude Haiku, the cheapest current Claude model, grades learner writing."},
-                {"title": "AI budget as a product decision",
+                {"title": "Gave each user an AI budget",
                  "instead": "Failing requests once a budget is spent",
                  "why": "Daily caps default to $0.25 per guest, $1 per user and $5 overall. Past a cap, grading falls back to the answer key and the interface says so. Deleting an account anonymizes its model-call records, so nobody can reset the cap by signing up again."},
-                {"title": "Guest first; on conflict, the account wins",
+                {"title": "Let guests start, and let the account win on conflict",
                  "instead": "Merging a guest's progress into an existing account",
                  "why": "Anyone can practise without signing up, and a new account inherits the guest's progress. When the account already has a profile, it wins, because merging two learner models would corrupt mastery and review state."},
             ]),
@@ -101,15 +89,14 @@ CASES.append({
                  "cause": "Dictation compared whole strings, so capitals and punctuation, which you cannot hear, counted as mistakes, and nothing could say which difference mattered.",
                  "fix": "Dictation now ignores punctuation and capitals. The offline grader explains what is left without a model: the missing hyphen in <em>allez-vous</em>, and homophones such as <em>est</em> and <em>et</em>, which it detects from Lexique's pronunciations and explains with each word's meaning.",
                  "ref": "2b07d1a"},
-                {"title": "A fine-tuned grader that learned the generator, not French",
+                {"title": "A fine-tuned grader that learned my generator’s habits",
                  "symptom": "A LoRA fine-tune of Qwen3-1.7B beat the base model on every measure of the held-out synthetic set, then called six wrong answers in my hand-written set correct, among them <em>la ville que je suis née</em> and <em>plus bon</em>.",
                  "cause": "The training data came from rules that change one word of a correct sentence, so it never showed a wrong relative pronoun, a missing article or two errors in one answer. The model learned that distribution. Building the next version also showed that four training items were close to hand-written test cases.",
                  "fix": "Rebuilt the generator with structural errors, two-error answers and short texts, kept every training sentence away from every test sentence, and audited the labels (schema checks, a cross-check against the offline grader, a hand-read sample). Retrained with the same recipe: on the answers the model grades, recall went from 59.5% to 88.5% on the new held-out set and from 42.9% to 60.0% on the hand-written set. It is still not deployed: it finds none of the 10 errors in my hand-written short texts.",
                  "ref": "c87058b"},
             ]),
         ]),
-        ("evidence", "Quality and evidence", [
-            ("stats", [("204", "unit tests"), ("115", "integration tests on in-memory Postgres with a mock model"), ("17", "Playwright end-to-end tests"), ("0", "type or lint errors")]),
+        ("evidence", "Results", [
             ("p", "The integration tests use embedded Postgres, a deterministic mock model and the real auth library, so the full loop (plan, answer, grade, schedule a review) runs without network calls. Typecheck and lint are clean. There is no CI yet; the deploy runs migrations and the build."),
             ("p", "I also built an evaluation runner for the grader that scores error recall, false corrections and unsupported claims, with latency, tokens and cost per run, broken down by item type. It runs on three sets: 57 cases I wrote by hand (including five that try to inject instructions through the learner's answer), and two generated sets of 328 and 462 held-out cases whose labels are known by construction. On the hand-written set, the dictionary explains 11 of the 36 closed answers that miss the key, with no false corrections."),
             ("p", "Small models run locally on SGLang with deterministic inference, so repeated runs give identical results. On the answers it grades, LoRA fine-tuning of Qwen3-1.7B on 3,097 generated examples raised error recall from 63.6% to 88.5% and cut false corrections from 13.6% to 7.8% on the held-out generated set, at about half the base model's latency (1.9 s per call). On my hand-written set recall went from 48.6% to 60.0%, but it finds none of the 10 errors in my hand-written short texts, so it is not deployed. Every label is mine or generated, none is a teacher's, and I haven't paid for a Claude reference run yet."),
@@ -138,29 +125,18 @@ CASES.append({
 
 CASES.append({
     "slug": "kueue-toolset",
-    "featured": True,
     "title": "Kueue toolset for HolmesGPT",
-    "kicker": "ML infrastructure · Kubernetes · AI operations",
-    "oneliner": "Teaching an open-source AI on-call agent to explain why a GPU or batch job is stuck, with evidence an engineer can check.",
-    "card_points": ["Six read-only tools, from queue to quota to pod", "Every LLM-supplied argument validated before the shell", "Least-privilege RBAC: get and list only"],
-    "cover": None,
     "meta": [
         ("Role", "Solo: design, implementation, evaluation, upstream PR"),
         ("Timeline", "Aug – Dec 2026"),
         ("Stack", "Kubernetes, Kueue v0.19, HolmesGPT, YAML, Bash, jq, Python, pytest, kind"),
         ("Status", "Installable as a HolmesGPT custom toolset from its repo"),
     ],
-    "links": [("Source", "https://github.com/HomieL/holmesgpt-kueue-toolset")],
-    "glance": {
-        "problem": "Kueue holds batch and ML jobs back until quota is free. A held job looks like any other Pending job, and the reason lives in Kueue's own objects. HolmesGPT, a CNCF Sandbox AI agent for on-call engineers, had no Kueue tools, and its default permissions can't read them.",
-        "built": "Six read-only tools that walk from a job to its Workload, queues, admission checks, pod group and events, plus instructions for reading Kueue's status in the right order. Six reproducible failure scenarios on real Kueue, an offline test suite, and least-privilege RBAC.",
-        "evidence": [("48 / 48", "injection attempts rejected before kubectl runs (8 payloads × 6 tools)"), ("6", "failure scenarios that reproduce on a kind cluster with Kueue v0.19"), ("get, list", "the only verbs its RBAC grants, enforced by tests")],
-    },
-    "hero": {"terminal": "kueue", "url": "zsh — kind-kueue-demo", "caption": "A real run on a kind cluster: HolmesGPT cites the exact Kueue condition and quota numbers."},
+    "links": [("Code", "https://github.com/HomieL/holmesgpt-kueue-toolset")],
     "sections": [
         ("context", "Context", [
             ("p", "Kueue decides when a batch or ML job may start, based on quota. When it holds one back, the job is suspended or its pods are gated, and nothing useful shows up in pod events. The real reason sits in a <code>Workload</code>, its <code>LocalQueue</code>, the <code>ClusterQueue</code>, the queue's cohort and its admission checks. Diagnosing it means knowing that object model and walking a decision tree with <code>kubectl</code>."),
-            ("p", "I chose HolmesGPT because it already reasons over Kubernetes with tools; what it lacked was a way to see Kueue. The design goal was an agent whose answer an on-call engineer can verify: the exact condition, message and numbers, not just “the job is pending”."),
+            ("p", "I chose HolmesGPT because it already reasons over Kubernetes with tools; what it lacked was a way to see Kueue. I wanted an answer an on-call engineer can verify, with the exact condition, message and numbers."),
             ("p", "Each failure leaves its evidence on a different object, which is what the toolset has to reach:"),
             ("flow", "kq-chain"),
         ]),
@@ -170,21 +146,21 @@ CASES.append({
         ]),
         ("decisions", "Decisions and trade-offs", [
             ("decisions", [
-                {"title": "One call, one focused summary",
+                {"title": "Returned one summary per call",
                  "instead": "My first version: one tool to find the Workload, a second to dump it as raw YAML",
                  "why": "In every real transcript the model had to make both calls, and in one run the raw dump was killed by HolmesGPT's 800 MB memory limit. The rework matches the Workload by name or any owner and returns a <code>jq</code> summary of conditions, admission checks, flavors and eviction history in one call."},
-                {"title": "Bounded output, always",
+                {"title": "Capped every list at 50 entries",
                  "instead": "Listing every queue or event in the namespace or cluster",
                  "why": "The first version returned cluster-wide lists. Now each tool follows one chain (this LocalQueue to its ClusterQueue, events for this Workload) and caps lists at 50 entries, so a large cluster can't flood the model's context."},
-                {"title": "Errors the agent can act on",
+                {"title": "Wrote errors the agent can act on",
                  "instead": "Empty output when nothing matches",
                  "why": "Failures include the exact command and API error. Empty results say what was searched (“No pods in namespace X have the label …”), and a broken queue reference lists the queues that do exist. This came out of code review on the first version."},
-                {"title": "Untrusted parameters, validated once",
+                {"title": "Checked every argument before the shell",
                  "instead": "Interpolating parameters into quoted shell strings",
                  "why": "Tool parameters come from the model. My first version placed them inside quoted strings in four of six tools, the exact pattern HolmesGPT started testing for days after I opened the PR. The rework assigns each parameter once, checks it against the Kubernetes name pattern and only uses it quoted. The <code>KQ_</code> prefix is there because HolmesGPT expands environment variables in the script before rendering it."},
-                {"title": "Read-only by design",
+                {"title": "Kept the tools read-only",
                  "instead": "Tools that could fix what they find",
-                 "why": "An on-call agent should explain, and a person should decide. The RBAC grants only get and list, and tests enforce both that and the scripts' use of <code>kubectl get</code> alone."},
+                 "why": "The agent explains and a person decides what to change. The RBAC grants only get and list, and tests enforce both that and the scripts' use of <code>kubectl get</code> alone."},
             ]),
         ]),
         ("problems", "Hard problems", [
@@ -211,11 +187,11 @@ CASES.append({
                  "ref": "42d55af"},
             ]),
         ]),
-        ("evidence", "Evidence, and what the baseline taught me", [
-            ("stats", [("63", "behavior tests against a stub kubectl"), ("48", "injection attempts, all rejected before kubectl runs"), ("34", "static checks on every tool"), ("28", "consistency checks across RBAC, Helm and scenarios")]),
+        ("evidence", "Results", [
+            ("transcript", "kueue"),
             ("p", "The offline suite renders each script exactly as HolmesGPT does and runs it against a stub <code>kubectl</code> that serves real Kueue objects and fails on any unexpected call. Eight injection payloads go into every parameter of every tool and must be rejected before a single <code>kubectl</code> call."),
             ("p", "End to end, I ran real HolmesGPT with Claude Sonnet 4.5 on the six scenarios on a kind cluster running Kueue v0.19.0, first with the toolset and then with it switched off. It found the cause either way in almost every scenario, because in these cases Kueue's condition messages already name it. Those runs were local and their logs are not published, so I don't quote a pass rate."),
-            ("callout", "That result changed my plan. These scenarios show the toolset is correct; they don't show it is needed. The next round targets cases a general agent can't read off one message: borrowing within a cohort, a job's place in the pending queue, a queue label on the pod template, a disabled integration. I'll report tool calls and tokens alongside pass rate."),
+            ("callout", "So these scenarios show the toolset is correct, but they don’t show it is needed. The next round targets cases a general agent can't read off one message: borrowing within a cohort, a job's place in the pending queue, a queue label on the pod template, a disabled integration. I'll report tool calls and tokens alongside pass rate."),
             ("p", "Automated review on the upstream PR raised 14 findings over three rounds; I fixed all of them, pushed back on one with evidence from the framework's source, and reversed one of my own decisions after reading how the test harness runs cleanup."),
         ]),
         ("next", "What's next", [
@@ -230,25 +206,14 @@ CASES.append({
 
 CASES.append({
     "slug": "interview-prep",
-    "featured": False,
     "title": "Adalyn Interview Prep",
-    "kicker": "Desktop app · Rust · LLM",
-    "oneliner": "A desktop interview coach with a Rust backend, three LLM providers, and parsing that keeps one malformed response from sinking a quiz.",
-    "card_points": ["Tauri 2 with 21 Rust commands", "Claude, Gemini and OpenAI"],
-    "cover": "/img/prep/coding.jpg",
-    "cover_alt": "Coding Practice: a Two Sum problem with an approach box, a four-language editor, hints and Submit for review.",
     "meta": [
         ("Role", "Solo: design and engineering"),
         ("Timeline", "Feb – Sep 2026"),
         ("Stack", "Tauri 2, Rust, Vite, JavaScript, Claude, Gemini, OpenAI, Supabase (optional)"),
         ("Status", "Builds locally; installers not published"),
     ],
-    "links": [("Source", "https://github.com/HomieL/adalyn-interview-prep")],
-    "glance": {
-        "problem": "Interview prep for an SDE internship is spread across coding sites, notes and chatbots, and generic AI feedback isn't calibrated to what an intern interview actually expects.",
-        "built": "One desktop app for coding and OOD practice, resume deep dives, behavioral stories, job-post matching and study notes, with every prompt calibrated against one definition of the intern bar.",
-        "evidence": [("21", "Tauri commands in a 1,042-line Rust backend"), ("17 · 10 · 16", "coding problems, OOD problems and behavioral questions built in"), ("~10.5k", "lines of JavaScript, Rust and CSS")],
-    },
+    "links": [("Code", "https://github.com/HomieL/adalyn-interview-prep")],
     "hero": {"img": "/img/prep/coding.jpg", "url": "Adalyn Interview Prep", "caption": "Coding Practice: say the approach first, then code; the AI reviewer scores five dimensions on a 1–4 scale."},
     "sections": [
         ("context", "Context", [
@@ -269,7 +234,7 @@ CASES.append({
                 {"title": "Local-first data",
                  "instead": "An account and a server from day one",
                  "why": "Everything lives in one local document with JSON backup and restore. Optional Supabase sync does an additive merge in which local wins, so going offline never loses work."},
-                {"title": "Review the code; don't run it",
+                {"title": "Reviewed code without running it",
                  "instead": "Building an online judge",
                  "why": "A deliberate scope cut: the reviewer reads the approach and code like an interviewer would and scores correctness, complexity, edge cases, quality and communication. Running code is listed as out of scope."},
             ]),
@@ -309,25 +274,14 @@ CASES.append({
 
 CASES.append({
     "slug": "trace-run",
-    "featured": False,
     "title": "trace.run",
-    "kicker": "Learning tool · Visualization",
-    "oneliner": "Interview algorithms, one line at a time, narrated by a small robot named Bit.",
-    "card_points": ["11 problems, 781 narrated steps", "One file, no build step"],
-    "cover": "/img/trace/islands.jpg",
-    "cover_alt": "trace.run stepping through Number of Islands: pattern tags, Python code, Bit's explanation and the grid.",
     "meta": [
         ("Role", "Solo: design and engineering"),
         ("Timeline", "Oct 2026"),
         ("Stack", "HTML, CSS, JavaScript, SVG, Web Speech API"),
         ("Status", "Live on GitHub Pages"),
     ],
-    "links": [("Open it", "https://homiel.github.io/trace-run/"), ("Source", "https://github.com/HomieL/trace-run")],
-    "glance": {
-        "problem": "Most algorithm visualizers animate the data structure but leave you to connect it to the code, which is the part interviews test.",
-        "built": "Every step is tied to a line of the real solution, explained twice (once technically, once by Bit), and shown in a visual built for that kind of problem.",
-        "evidence": [("11", "problems across backtracking, graphs, trees and intervals"), ("781", "narrated steps with the default inputs"), ("6", "hand-built SVG visual types")],
-    },
+    "links": [("Open it", "https://homiel.github.io/trace-run/"), ("Code", "https://github.com/HomieL/trace-run")],
     "hero": {"img": "/img/trace/islands.jpg", "url": "homiel.github.io/trace-run", "caption": "Number of Islands, step 53 of 105: the active line, Bit's narration, and the flood fill on the grid."},
     "sections": [
         ("context", "Context", [
@@ -372,25 +326,14 @@ CASES.append({
 
 CASES.append({
     "slug": "algoquest",
-    "featured": False,
     "title": "AlgoQuest",
-    "kicker": "Learning game",
-    "oneliner": "Duolingo-style lessons for algorithm patterns, where every answer is computed by the algorithm itself.",
-    "card_points": ["43 cards of 8 types", "A recursion tree for your own Python"],
-    "cover": "/img/algo/map.jpg",
-    "cover_alt": "AlgoQuest's course map with a friendly green mascot and course cards.",
     "meta": [
         ("Role", "Solo: design and engineering"),
         ("Timeline", "Nov 2026"),
         ("Stack", "HTML, CSS, JavaScript, Web Audio, Brython"),
         ("Status", "Live on GitHub Pages; one of six courses playable"),
     ],
-    "links": [("Play a lesson", "https://homiel.github.io/algo-quest/stack-quest.html"), ("Source", "https://github.com/HomieL/algo-quest")],
-    "glance": {
-        "problem": "Algorithm patterns are usually taught as a wall of text followed by a hard problem. There's no small, repeatable practice in between.",
-        "built": "Short lessons that build to one LeetCode problem, with hearts, XP and streaks; a visualizer that compares brute force with backtracking; and a playground that draws the recursion tree of your own Python.",
-        "evidence": [("43", "cards in 7 lessons, 8 interaction types"), ("127 → 35", "tree nodes, brute force vs. backtracking, n = 3"), ("0", "hand-typed answers in the stack puzzles")],
-    },
+    "links": [("Play a lesson", "https://homiel.github.io/algo-quest/stack-quest.html"), ("Code", "https://github.com/HomieL/algo-quest")],
     "hero": {"img": "/img/algo/mono.jpg", "url": "homiel.github.io/algo-quest", "caption": "The monotonic stack game: pick Pop or Push at each step; the expected move is computed from the live stack."},
     "sections": [
         ("context", "Context", [
@@ -404,7 +347,7 @@ CASES.append({
         ]),
         ("decisions", "Decisions and trade-offs", [
             ("decisions", [
-                {"title": "Answers computed, not typed",
+                {"title": "Computed the answers from the algorithm",
                  "instead": "Hand-written answer keys",
                  "why": "Next-greater-element answers come from running the algorithm on the card's numbers, and the stack game computes the right move from the live stack. A typo in an answer key can't happen."},
                 {"title": "Mistakes come back once",
